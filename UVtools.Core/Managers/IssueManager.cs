@@ -530,7 +530,7 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
                                     }
 
                                     // Confirmed island: now collect its pixels.
-                                    var points = new List<Point>(pixelCount);
+                                    List<Point> points = [with(capacity: pixelCount)];
                                     foreach (var run in runs)
                                     {
                                         var y = labeler.GetRunY(run);
@@ -1487,7 +1487,7 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
             children.Add(issue);
         }
 
-        var result = new List<MainIssue>(groups.Count);
+        List<MainIssue> result = [with(capacity: groups.Count)];
         foreach (var children in groups.Values)
         {
             // A part is always started by an island, which is alone in its issue

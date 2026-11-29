@@ -177,7 +177,7 @@ public class RangeObservableCollection<T> : ObservableCollection<T>
         OnEssentialPropertiesChanged();
 
         /*if (!(collection is IList list))
-            list = new List<T>(collection);
+            list = [.. collection];
 
         OnCollectionChanged(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset, list, index));*/
         OnCollectionReset();
@@ -429,7 +429,7 @@ public class RangeObservableCollection<T> : ObservableCollection<T>
         }
 
         if (collection is not IList<T> list)
-            list = new List<T>(collection);
+            list = [.. collection];
 
         using (BlockReentrancy())
         using (DeferEvents())

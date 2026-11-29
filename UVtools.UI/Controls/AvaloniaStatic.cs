@@ -241,22 +241,17 @@ public static class AvaloniaStatic
 
     public static FilePickerFileType CreateFilePickerFileType(string name, params string[] extensions)
     {
-        var pattern = new List<string>(extensions.Length);
-        var apple = new List<string>(extensions.Length);
+        List<string> pattern = [with(capacity: extensions.Length)];
         foreach (var extension in extensions)
         {
             pattern.Add($"*.{extension}");
-            apple.Add(extension);
         }
 
         return new FilePickerFileType(name)
         {
             Patterns = pattern,
-            AppleUniformTypeIdentifiers = apple,
-            MimeTypes = new List<string>
-            {
-                "application/octet-stream"
-            }
+            AppleUniformTypeIdentifiers = [.. extensions],
+            MimeTypes = ["application/octet-stream"]
         };
     }
 
@@ -267,9 +262,7 @@ public static class AvaloniaStatic
 
     public static List<FilePickerFileType> ToAvaloniaFileFilter(List<KeyValuePair<string, List<string>>> data)
     {
-        var result = new List<FilePickerFileType>(data.Capacity);
-        result.AddRange(data.Select(kv => CreateFilePickerFileType(kv.Key, kv.Value.ToArray())));
-        return result;
+        return [with(capacity: data.Count), .. data.Select(kv => CreateFilePickerFileType(kv.Key, kv.Value.ToArray()))];
     }
 
     public static List<FilePickerFileType>? ToAvaloniaFileFilter(

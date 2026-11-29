@@ -95,7 +95,7 @@ public static class VoxelPreviewIssueMeshBuilder
 
         using var vertices = new PooledBuffer<VoxelPreviewVertex>(1024);
         using var indices = new PooledBuffer<uint>(1536);
-        var ranges = new List<VoxelPreviewIssueDrawRange>(DrawOrder.Length);
+        List<VoxelPreviewIssueDrawRange> ranges = [with(capacity: DrawOrder.Length)];
         var context = new IssueBuildContext(vertices, indices, maximumTriangleCount,
             VoxelPreviewMeshBuilder.GetPreviewPlacement(bounds, slicerFile.Resolution, flip), stride,
             pixelWidth, pixelHeight);

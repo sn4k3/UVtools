@@ -373,6 +373,18 @@ public partial class MainWindow : GenericWindow
 
             var menuItems = new List<MenuItem>();
 
+            bool IsCompatibleWithFile(string? compatibleExtensions)
+            {
+                if (string.IsNullOrWhiteSpace(compatibleExtensions)) return true;
+                foreach (var ext in compatibleExtensions.Split(';',
+                             StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                {
+                    if (SlicerFile!.FileEndsWith($".{ext}")) return true;
+                }
+
+                return false;
+            }
+
             var drives = DriveInfo.GetDrives();
 
             if (drives.Length > 0)
@@ -407,22 +419,7 @@ public partial class MainWindow : GenericWindow
             {
                 foreach (var location in Settings.General.SendToCustomLocations)
                 {
-                    if (!location.IsEnabled) continue;
-
-                    if (!string.IsNullOrWhiteSpace(location.CompatibleExtensions))
-                    {
-                        var extensions = location.CompatibleExtensions.Split(';',
-                            StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-
-                        var found = false;
-                        foreach (var ext in extensions)
-                        {
-                            found = SlicerFile!.FileEndsWith($".{ext}");
-                            if (found) break;
-                        }
-
-                        if (!found) continue;
-                    }
+                    if (!location.IsEnabled || !IsCompatibleWithFile(location.CompatibleExtensions)) continue;
 
                     var menuItem = new MenuItem
                     {
@@ -443,20 +440,7 @@ public partial class MainWindow : GenericWindow
                     if (!remotePrinter.IsEnabled || !remotePrinter.IsValid ||
                         (!remotePrinter.RequestUploadFile.IsValid && !remotePrinter.RequestPrintFile.IsValid)) continue;
 
-                    if (!string.IsNullOrWhiteSpace(remotePrinter.CompatibleExtensions))
-                    {
-                        var extensions = remotePrinter.CompatibleExtensions.Split(';',
-                            StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-
-                        var found = false;
-                        foreach (var ext in extensions)
-                        {
-                            found = SlicerFile!.FileEndsWith($".{ext}");
-                            if (found) break;
-                        }
-
-                        if (!found) continue;
-                    }
+                    if (!IsCompatibleWithFile(remotePrinter.CompatibleExtensions)) continue;
 
                     var menuItem = new MenuItem
                     {
@@ -474,22 +458,7 @@ public partial class MainWindow : GenericWindow
             {
                 foreach (var application in Settings.General.SendToProcess)
                 {
-                    if (!application.IsEnabled) continue;
-
-                    if (!string.IsNullOrWhiteSpace(application.CompatibleExtensions))
-                    {
-                        var extensions = application.CompatibleExtensions.Split(';',
-                            StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-
-                        var found = false;
-                        foreach (var ext in extensions)
-                        {
-                            found = SlicerFile!.FileEndsWith($".{ext}");
-                            if (found) break;
-                        }
-
-                        if (!found) continue;
-                    }
+                    if (!application.IsEnabled || !IsCompatibleWithFile(application.CompatibleExtensions)) continue;
 
                     var menuItem = new MenuItem
                     {

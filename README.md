@@ -261,13 +261,13 @@ not use them, please prefer **UVtoolsCmd**.
         - Click on: Turn Windows features on or off
         - Check the "Media Extensions" and click Ok
 2. 8GB RAM or higher + 512MB per CPU core
-3. 64-bit System
+3. 64-bit System: x64 processor with SSE4.2 (x86-64-v2, about 2009 or newer) or ARM64
 4. 1920 x 1080 @ 100% scale as minimum resolution
 
 ## Linux
 
 1. 8GB RAM or higher + 512MB per CPU core
-2. 64-bit System
+2. 64-bit System: x64 processor with SSE4.2 (x86-64-v2, about 2009 or newer) or ARM64
 3. 1920 x 1080 @ 100% scale as minimum resolution
 
 ### Installing the dependencies

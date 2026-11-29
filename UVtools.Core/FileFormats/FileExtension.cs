@@ -105,24 +105,8 @@ public sealed class FileExtension : IEquatable<FileExtension>, IEquatable<string
         return (Extension.GetHashCode());
     }
 
-    private sealed class ExtensionEqualityComparer : IEqualityComparer<FileExtension>
-    {
-        public bool Equals(FileExtension? x, FileExtension? y)
-        {
-            if (ReferenceEquals(x, y)) return true;
-            if (ReferenceEquals(x, null)) return false;
-            if (ReferenceEquals(y, null)) return false;
-            if (x.GetType() != y.GetType()) return false;
-            return x.Extension == y.Extension;
-        }
-
-        public int GetHashCode(FileExtension obj)
-        {
-            return (obj.Extension.GetHashCode());
-        }
-    }
-
-    public static IEqualityComparer<FileExtension> ExtensionComparer { get; } = new ExtensionEqualityComparer();
+    public static IEqualityComparer<FileExtension> ExtensionComparer { get; } =
+        EqualityComparer<FileExtension>.Create(fileExtension => fileExtension?.Extension);
     #endregion
 
     #region Methods

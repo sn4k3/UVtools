@@ -1179,7 +1179,7 @@ public partial class GCodeBuilder : ObservableObject
         Span<char> thumbnailStackBuffer = stackalloc char[thumbnailStackBufferCapacity];
         using var reader = new StringReader(gcode);
         string? pendingLine = null;
-        while ((pendingLine ?? reader.ReadLine()?.Trim()) is { } line)
+        lineLoop: while ((pendingLine ?? reader.ReadLine()?.Trim()) is { } line)
         {
             pendingLine = null;
             if (string.IsNullOrEmpty(line)) continue;
@@ -1303,17 +1303,14 @@ public partial class GCodeBuilder : ObservableObject
                     continue;
                 }
 
-                bool found = false;
                 foreach (var alias in CommandPauseM25.CommandAlias)
                 {
                     if (StartsWithCommand(line, alias))
                     {
                         layerBlock.Pause = true;
-                        found = true;
-                        break;
+                        continue lineLoop;
                     }
                 }
-                if (found) continue;
             }
             if (CommandChangeResinM600.Enabled &&
                 StartsWithCommand(line, CommandChangeResinM600.Command))

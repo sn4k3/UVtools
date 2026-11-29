@@ -49,6 +49,10 @@
 - (Change) Default layer compression codec from Deflate@Optimal to Zstd@Fastest
 - (Upgrade) AvaloniaUI from 12.1.4 to 12.2.0
 - (Upgrade) .NET from 10.0.13 to 11.0.0
+  - (Breaking) x86/x64 processors must now support x86-64-v2 (SSE4.2 and POPCNT, CPUs from about 2009 onwards), older
+    processors fail to start UVtools with "The current CPU is missing one or more of the baseline instruction sets"
+  - (Change) Files inside ZIP based formats are now checked against their CRC32, a corrupted or truncated file fails
+    to open instead of loading damaged data
 - (Upgrade) EmguCV from 5.0.0 to 5.1.0 (OpenCV 5.1)
 - (Upgrade) Replace Avalonia DataGrid with ProDataGrid 12.2.0, themed to match SukiUI
 - (Upgrade) SukiUI with fluent animations and improved performance 🐟

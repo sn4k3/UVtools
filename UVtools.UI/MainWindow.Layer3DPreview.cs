@@ -1215,7 +1215,7 @@ public partial class MainWindow
             return;
         }
 
-        var markers = new List<LayerModel3DView.CavityMarker3D>(_suctionCupIssues.Count);
+        List<LayerModel3DView.CavityMarker3D> markers = [with(capacity: _suctionCupIssues.Count)];
 
         foreach (var mainIssue in _suctionCupIssues)
         {

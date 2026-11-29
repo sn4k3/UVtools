@@ -1204,7 +1204,7 @@ public sealed class GooV5File : FileFormat
         {
             // Phase 1: serial reads from the file stream
             var batchLayerIndexes = System.Linq.Enumerable.ToArray(batch);
-            var batchRleBlocks = new List<byte[][]>(batchLayerIndexes.Length);
+            List<byte[][]> batchRleBlocks = [with(capacity: batchLayerIndexes.Length)];
 
             for (var bi = 0; bi < batchLayerIndexes.Length; bi++)
             {
@@ -1529,7 +1529,7 @@ public sealed class GooV5File : FileFormat
         if (rawCount > 1024) return [];
         var count = (int)rawCount;
 
-        var entries = new List<IndexTableEntry>(count);
+        List<IndexTableEntry> entries = [with(capacity: count)];
         for (var i = 0; i < count; i++)
         {
             if (fs.Position + 8 > fs.Length) break;

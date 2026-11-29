@@ -141,7 +141,7 @@ public sealed class VoxelObjectSelection
         var bounds = mesh.ModelBounds;
 
         // Keep only component links across the stack and the runs of two neighboring planes.
-        var parents = new List<int>(layers.Length);
+        List<int> parents = [with(capacity: layers.Length)];
         var offsets = new int[layers.Length + 1];
         var current = new RunComponentLabeler();
         var previous = new RunComponentLabeler();

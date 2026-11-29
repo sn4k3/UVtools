@@ -546,8 +546,8 @@ public abstract partial class FileFormat : ObservableObject, IDisposable, IEquat
     private void DrawDrillOperations(DrillOperationState[] operations, OperationProgress progress)
     {
         var lastLayerIndex = (int)LastLayerIndex;
-        var pending = new List<DrillOperationState>(operations.Length);
-        var startLayers = new List<int>(operations.Length);
+        List<DrillOperationState> pending = [with(capacity: operations.Length)];
+        List<int> startLayers = [with(capacity: operations.Length)];
         foreach (var state in operations)
         {
             if (state.StartLayerIndex < 0)

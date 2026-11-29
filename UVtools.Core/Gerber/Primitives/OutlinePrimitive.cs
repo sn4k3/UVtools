@@ -97,7 +97,7 @@ public class OutlinePrimitive : Primitive
     {
         if (!IsParsed || Coordinates.Length < 4) return;
 
-        var points = new List<Point>(Coordinates.Length);
+        List<Point> points = [with(capacity: Coordinates.Length)];
         for (var index = 0; index < Coordinates.Length; index++)
         {
             var coordinate = RotateAroundMacroOrigin(Coordinates[index].X, Coordinates[index].Y, Rotation);
