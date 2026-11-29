@@ -107,7 +107,12 @@ public static class CoreSettings
     /// <remarks>The degree of parallelism is reduced when the workers would not fit in the available memory,
     /// see <see cref="MemoryGovernor.GetMaxDegreeOfParallelism"/>.</remarks>
     public static ParallelOptions ParallelOptions =>
-        new() { MaxDegreeOfParallelism = MemoryGovernor.GetMaxDegreeOfParallelism(MaxDegreeOfParallelism) };
+        new()
+        {
+            MaxDegreeOfParallelism = MemoryGovernor.GetMaxDegreeOfParallelism(
+                MaxDegreeOfParallelism
+            ),
+        };
 
     /// <summary>
     /// Gets the ParallelOptions with <see cref="MaxDegreeOfParallelism"/> set to 1 for debug purposes
@@ -156,12 +161,18 @@ public static class CoreSettings
     /// </summary>
     /// <param name="progress">The progress holding the cancellation token.</param>
     /// <param name="bytesPerWorker">The estimated bytes each worker holds at a time.</param>
-    public static ParallelOptions GetParallelOptions(OperationProgress progress, long bytesPerWorker)
+    public static ParallelOptions GetParallelOptions(
+        OperationProgress progress,
+        long bytesPerWorker
+    )
     {
         return new ParallelOptions
         {
-            MaxDegreeOfParallelism = MemoryGovernor.GetMaxDegreeOfParallelism(MaxDegreeOfParallelism, bytesPerWorker),
-            CancellationToken = progress.Token
+            MaxDegreeOfParallelism = MemoryGovernor.GetMaxDegreeOfParallelism(
+                MaxDegreeOfParallelism,
+                bytesPerWorker
+            ),
+            CancellationToken = progress.Token,
         };
     }
 
@@ -202,7 +213,8 @@ public static class CoreSettings
         {
             field = Math.Max(0, value);
             var store = LayerBlobStore.SessionIfCreated;
-            if (store is not null) store.MaximumBytes = field;
+            if (store is not null)
+                store.MaximumBytes = field;
         }
     }
 
@@ -219,7 +231,10 @@ public static class CoreSettings
                 var cache = Environment.GetEnvironmentVariable("XDG_CACHE_HOME");
                 if (string.IsNullOrWhiteSpace(cache))
                 {
-                    cache = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".cache");
+                    cache = Path.Combine(
+                        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                        ".cache"
+                    );
                 }
 
                 return Path.Combine(cache, About.Software);
@@ -272,7 +287,7 @@ public static class CoreSettings
             field = value;
             MatCompressor.DefaultCompressor = Layer.LayerCompressionCodecToMatCompressor(value);
         }
-    } = LayerCompressionCodec.Deflate;
+    } = LayerCompressionCodec.Zstd;
 
     /// <summary>
     /// Gets or sets the default compression level applied to image layers.
@@ -289,7 +304,7 @@ public static class CoreSettings
             MatCompressor.DefaultCompressionLevel =
                 Layer.LayerCompressionLevelToMatCompressionLevel(value);
         }
-    } = LayerCompressionLevel.Optimal;
+    } = LayerCompressionLevel.Lowest;
 
     /// <summary>
     /// <para>The average resin 1000ml bottle cost, to use when bottle cost is not available.</para>

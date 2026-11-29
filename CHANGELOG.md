@@ -1,6 +1,6 @@
 # Changelog
 
-## /11/2026 - v7.2.0
+## 29/11/2026 - v7.2.0
 
 - **3D preview: Object tool (#1110)**
   - (Add) Object tool: click an object on the 3D model to select its connected group of slice pixels, then move,
@@ -46,9 +46,12 @@
   in mL and grams (#1167)
 - (Fix) PCB exposure: Gerber tracks, arcs and aperture macro vector lines now keep their physical width on printers
   with non-square pixels, preserving gaps between tracks. Macro vector lines now have square ends (#1166)
+- (Change) Default layer compression codec from Deflate@Optimal to Zstd@Fastest
 - (Upgrade) AvaloniaUI from 12.1.4 to 12.2.0
 - (Upgrade) .NET from 10.0.13 to 11.0.0
 - (Upgrade) EmguCV from 5.0.0 to 5.1.0 (OpenCV 5.1)
+- (Upgrade) Replace Avalonia DataGrid with ProDataGrid 12.2.0, themed to match SukiUI
+- (Upgrade) SukiUI with fluent animations and improved performance 🐟
 
 ## 25/10/2026 - v7.1.2
 

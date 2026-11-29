@@ -33,7 +33,6 @@
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
     <PackageReference Include="Avalonia.Controls.ColorPicker" Version="$(AvaloniaVersion)" />
-    <PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
     <PackageReference Include="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="$(AvaloniaVersion)" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
@@ -51,6 +50,7 @@
     <PackageReference Include="Silk.NET.OpenGL" Version="2.23.0" />
     <PackageReference Include="StageKit.Updatum" Version="0.5.0" />
     <PackageReference Include="SukiUI" Version="7.0.2-nightly20261129.533" />
+    <PackageReference Include="SukiUI.ColorPicker" Version="7.0.2-nightly20261129.533" />
     <PackageReference Include="Svg.Controls.Avalonia" Version="12.2.0" />
   </ItemGroup>
 
