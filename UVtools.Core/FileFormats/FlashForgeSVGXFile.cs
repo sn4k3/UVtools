@@ -22,6 +22,7 @@ using System.Threading.Tasks;
 using System.Xml;
 using System.Xml.Serialization;
 using EmguExtensions;
+using UVtools.Core.Exceptions;
 using UVtools.Core.Extensions;
 using UVtools.Core.Layers;
 using UVtools.Core.Operations;
@@ -662,9 +663,29 @@ public sealed class FlashForgeSVGXFile : FileFormat
         if (SVGDocument.PrintParameters.ResolutionX == 0 || SVGDocument.PrintParameters.ResolutionY == 0 ||
             SVGDocument.PrintParameters.DisplayWidth == 0 || SVGDocument.PrintParameters.DisplayHeight == 0)
         {
-            throw new FileLoadException("This file does not contain a resolution and/or display size information needed to generate the layer images.\n" +
-                                        "Note that FlashDLPrint and VoxelPrint slicer is unable to output files with the required information to load in here.\n" +
-                                        "Please use other compatible slicer capable of output the correct information to load the file in here.", FileFullPath);
+            if (FallbackMachine is null || FallbackMachine.ResolutionX == 0 || FallbackMachine.ResolutionY == 0 ||
+                FallbackMachine.DisplayWidth <= 0 || FallbackMachine.DisplayHeight <= 0)
+            {
+                throw new MissingMachineInformationException("This file does not contain a resolution and/or display size information needed to generate the layer images.\n" +
+                                                             "Note that FlashDLPrint and VoxelPrint slicer is unable to output files with the required information to load in here.\n" +
+                                                             "Please use other compatible slicer capable of output the correct information to load the file in here.",
+                    FileFullPath, SVGDocument.PrintParameters.MachineName);
+            }
+
+            // The setters also update the decode memory scope with the new layer size
+            ResolutionX = FallbackMachine.ResolutionX;
+            ResolutionY = FallbackMachine.ResolutionY;
+            DisplayWidth = FallbackMachine.DisplayWidth;
+            DisplayHeight = FallbackMachine.DisplayHeight;
+            if (SVGDocument.PrintParameters.MachineZ <= 0 && FallbackMachine.MachineZ > 0)
+            {
+                MachineZ = FallbackMachine.MachineZ;
+            }
+
+            if (string.IsNullOrWhiteSpace(MachineName) || MachineName == DefaultMachineName)
+            {
+                MachineName = FallbackMachine.Name;
+            }
         }
 
         var halfDisplay = Display.Half();

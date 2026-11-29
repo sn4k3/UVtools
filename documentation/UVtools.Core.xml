@@ -426,6 +426,17 @@
             Generic exception to show only the message instead of the full stack-trace
             </summary>
         </member>
+        <member name="T:UVtools.Core.Exceptions.MissingMachineInformationException">
+            <summary>
+            Thrown while decoding a file that does not store the resolution and/or display size required to generate the
+            layer images. Decode the file again with <see cref="P:UVtools.Core.FileFormats.FileFormat.FallbackMachine"/> set to supply them.
+            </summary>
+        </member>
+        <member name="P:UVtools.Core.Exceptions.MissingMachineInformationException.MachineName">
+            <summary>
+            Gets the machine name stored in the file, if any
+            </summary>
+        </member>
         <member name="M:UVtools.Core.Extensions.ClassExtensions.CopyValuesFrom(System.Object,System.Object)">
             <summary>
             Copies every readable public property value from <paramref name="source"/> onto <paramref name="target"/>,
@@ -3698,6 +3709,14 @@
         <member name="P:UVtools.Core.FileFormats.FileFormat.MachineName">
             <summary>
             Gets the machine name
+            </summary>
+        </member>
+        <member name="P:UVtools.Core.FileFormats.FileFormat.FallbackMachine">
+            <summary>
+            Gets or sets the machine that provides the resolution, display size and Z height when the file does not store
+            the resolution and/or display size, and the <see cref="P:UVtools.Core.FileFormats.FileFormat.MachineName"/> when it is empty or
+            <see cref="F:UVtools.Core.FileFormats.FileFormat.DefaultMachineName"/>. Set it before decoding; formats that cannot work without that information throw
+            <see cref="T:UVtools.Core.Exceptions.MissingMachineInformationException"/> while it is null.
             </summary>
         </member>
         <member name="P:UVtools.Core.FileFormats.FileFormat.GCode">

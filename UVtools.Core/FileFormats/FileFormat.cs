@@ -4486,6 +4486,14 @@ public abstract partial class FileFormat : ObservableObject, IDisposable, IEquat
     }
 
     /// <summary>
+    /// Gets or sets the machine that provides the resolution, display size and Z height when the file does not store
+    /// the resolution and/or display size, and the <see cref="MachineName"/> when it is empty or
+    /// <see cref="DefaultMachineName"/>. Set it before decoding; formats that cannot work without that information throw
+    /// <see cref="MissingMachineInformationException"/> while it is null.
+    /// </summary>
+    public Printer.Machine? FallbackMachine { get; set; }
+
+    /// <summary>
     /// Gets the GCode, returns null if not supported
     /// </summary>
     public GCodeBuilder? GCode { get; set; }

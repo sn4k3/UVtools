@@ -1,0 +1,57 @@
+<windows:GenericWindow xmlns="https://github.com/avaloniaui"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                       xmlns:windows="clr-namespace:UVtools.UI.Windows"
+                       xmlns:suki="https://github.com/kikipoulet/SukiUI"
+                       xmlns:icon="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+                       mc:Ignorable="d" d:DesignWidth="700" d:DesignHeight="300"
+                       x:Class="UVtools.UI.Windows.MachinePresetSelectorWindow"
+                       x:DataType="windows:MachinePresetSelectorWindow"
+                       CanResize="False"
+                       Title="Missing machine information"
+                       SizeToContent="Height"
+                       Width="700"
+                       Padding="10"
+                       WindowStartupLocation="CenterOwner">
+    <suki:SukiMessageBoxHost Header="{Binding DescriptionText}"
+                             UseAlternativeHeaderStyle="True">
+        <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="Auto,*"
+              ColumnSpacing="10" RowSpacing="10">
+            <TextBlock Grid.Row="0" Grid.Column="0"
+                       VerticalAlignment="Center"
+                       Text="Search:" />
+            <TextBox Grid.Row="0" Grid.Column="1"
+                     PlaceholderText="Brand, model or resolution, e.g.: voxelab proxima"
+                     Text="{Binding SearchText}" />
+
+            <TextBlock Grid.Row="1" Grid.Column="0"
+                       VerticalAlignment="Top"
+                       Margin="0,8,0,0"
+                       Text="Printer:" />
+            <ListBox Grid.Row="1" Grid.Column="1"
+                     Height="300"
+                     ItemsSource="{Binding FilteredMachines}"
+                     SelectedItem="{Binding SelectedMachine}" />
+
+            <TextBlock Grid.Row="2" Grid.Column="0"
+                       VerticalAlignment="Center"
+                       IsVisible="{Binding IsMachineNameVisible}"
+                       Text="Machine name:" />
+            <TextBox Grid.Row="2" Grid.Column="1"
+                     IsVisible="{Binding IsMachineNameVisible}"
+                     PlaceholderText="Name to set on the file, empty to use the printer name"
+                     ToolTip.Tip="The machine name to set on the file. It changes to the printer name when you select a printer."
+                     Text="{Binding MachineName}" />
+        </Grid>
+        <suki:SukiMessageBoxHost.ActionButtonsSource>
+            <Button Command="{Binding Select}"
+                    IsDefault="True"
+                    IsEnabled="{Binding SelectedMachine, Converter={x:Static ObjectConverters.IsNotNull}}"
+                    Content="{icon:MaterialIconTextExt Kind=Check, Text='Open'}" />
+            <Button IsCancel="True"
+                    Content="{icon:MaterialIconTextExt Kind=SignOut, Text='Cancel'}"
+                    Command="{Binding Close}" />
+        </suki:SukiMessageBoxHost.ActionButtonsSource>
+    </suki:SukiMessageBoxHost>
+</windows:GenericWindow>

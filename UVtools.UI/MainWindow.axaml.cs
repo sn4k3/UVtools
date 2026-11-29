@@ -1814,7 +1814,7 @@ public partial class MainWindow : GenericWindow
             return;
         }
 
-        await ProcessFile(SlicerFile!.FileFullPath!, SlicerFile.DecodeType, _actualLayer);
+        await ProcessFile(SlicerFile!.FileFullPath!, SlicerFile.DecodeType, _actualLayer, SlicerFile.FallbackMachine);
     }
 
     private Task ProcessFile(string fileName, uint actualLayer = 0)
@@ -1822,7 +1822,8 @@ public partial class MainWindow : GenericWindow
         return ProcessFile(fileName, FileFormat.FileDecodeType.Full, actualLayer);
     }
 
-    private async Task ProcessFile(string fileName, FileFormat.FileDecodeType fileDecodeType, uint actualLayer = 0)
+    private async Task ProcessFile(string fileName, FileFormat.FileDecodeType fileDecodeType, uint actualLayer = 0,
+        Core.Printer.Machine? fallbackMachine = null)
     {
         if (!File.Exists(fileName)) return;
         CloseFile();
@@ -1830,6 +1831,7 @@ public partial class MainWindow : GenericWindow
         var fileNameOnly = Path.GetFileName(fileName);
         SlicerFile = FileFormat.FindByExtensionOrFilePath(fileName, true);
         if (SlicerFile is null) return;
+        SlicerFile.FallbackMachine = fallbackMachine;
 
         IsGUIEnabled = false;
         ShowProgressWindow($"Opening: {fileNameOnly}");
@@ -1847,6 +1849,7 @@ public partial class MainWindow : GenericWindow
         }*/
 
         bool task;
+        MissingMachineInformationException? missingMachineException = null;
         try
         {
             task = await Task.Run(() =>
@@ -1855,6 +1858,10 @@ public partial class MainWindow : GenericWindow
                 {
                     SlicerFile.Decode(fileName, fileDecodeType, Progress);
                     return true;
+                }
+                catch (MissingMachineInformationException ex) when (fallbackMachine is null)
+                {
+                    missingMachineException = ex;
                 }
                 catch (Exception ex)
                 {
@@ -1874,6 +1881,27 @@ public partial class MainWindow : GenericWindow
         {
             SlicerFile.Dispose();
             SlicerFile = null;
+
+            if (missingMachineException is not null)
+            {
+                var machineSelector = new MachinePresetSelectorWindow(missingMachineException, fileNameOnly,
+                    Path.GetExtension(fileName).TrimStart('.'));
+                await machineSelector.ShowDialog(this);
+                var machine = machineSelector.SelectedMachine;
+                if (machineSelector.DialogResult == DialogResults.OK && machine is not null)
+                {
+                    await ProcessFile(fileName, fileDecodeType, actualLayer, machine);
+
+                    // The file had no machine name and the decode set the preset name, replace it with the chosen one
+                    var machineName = machineSelector.MachineName?.Trim();
+                    if (machineSelector.IsMachineNameVisible && !string.IsNullOrEmpty(machineName)
+                        && ReferenceEquals(SlicerFile?.FallbackMachine, machine))
+                    {
+                        SlicerFile.MachineName = machineName;
+                    }
+                }
+            }
+
             return;
         }
 
