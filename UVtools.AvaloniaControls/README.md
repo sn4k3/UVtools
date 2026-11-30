@@ -2,7 +2,7 @@
 
 [![Nuget](https://img.shields.io/nuget/v/UVtools.AvaloniaControls?style=flat-square)](https://www.nuget.org/packages/UVtools.AvaloniaControls)
 
-Targets `net8.0`, `net9.0` and `net10.0`.
+Targets `net8.0`, `net9.0`, `net10.0` and `net11.0`.
 
 ## Usage
 

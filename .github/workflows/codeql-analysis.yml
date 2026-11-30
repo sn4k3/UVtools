@@ -29,6 +29,14 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+          skip-lts-prepass: true
 
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4

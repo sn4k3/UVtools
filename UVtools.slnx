@@ -12,6 +12,7 @@
         <File Path="CHANGELOG.md" />
         <File Path="CREDITS.md" />
         <File Path="Directory.Build.props" />
+        <File Path="global.json" />
         <File Path="LICENSE" />
         <File Path="README.md" />
         <File Path="RELEASE_NOTES.md" />
@@ -28,10 +29,12 @@
         <File Path=".github/ISSUE_TEMPLATE/feature_request_form.yml" />
     </Folder>
     <Folder Name="/root/.github/workflows/">
+        <File Path=".github/workflows/ci.yml" />
         <File Path=".github/workflows/codeql-analysis.yml" />
         <File Path=".github/workflows/devskim.yml" />
         <File Path=".github/workflows/greetings.yml" />
         <File Path=".github/workflows/release.yml" />
+        <File Path=".github/workflows/summary.yml" />
     </Folder>
     <Folder Name="/root/build/">
         <File Path="build/createRelease.ps1" />

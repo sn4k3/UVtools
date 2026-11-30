@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  merge_group:
+  workflow_call:
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "true"
+  NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+          skip-lts-prepass: true
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.NUGET_PACKAGES }}
+          key: ${{ runner.os }}-${{ runner.arch }}-nuget-test-${{ hashFiles('**/*.csproj', '**/*.props', '**/*.targets', 'nuget.config', 'global.json') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-nuget-test-
+
+      - name: Install OpenCV mini runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes libavcodec62 libavformat62 libavutil60 libswscale9 \
+            liblapack3 libblas3 libsqlite3-0 zlib1g
+
+      - name: Restore dependencies
+        run: dotnet restore tests/UVtools.Tests/UVtools.Tests.csproj -p:NuGetAudit=false
+
+      - name: Run tests
+        run: dotnet test tests/UVtools.Tests/UVtools.Tests.csproj --configuration Release --no-restore

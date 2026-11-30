@@ -1,7 +1,7 @@
 # Build scripts and native runtimes
 
-Build with the .NET 10 SDK. Release packaging additionally needs the tools listed in the
-[StageKit.Fallout documentation](https://github.com/sn4k3/StageKit).
+Build with the .NET 11 SDK specified in `global.json`. For release packaging, install the
+tools listed in the [StageKit.Fallout documentation](https://github.com/sn4k3/StageKit).
 
 ## Emgu CV 5 mini runtimes
 
@@ -35,22 +35,21 @@ An explicit `ubuntu-x64` publish uses NuGet's native asset selection directly. `
 remains enabled for that package's distribution-specific RID.
 
 The mini packages still depend on system libraries. Install these runtime dependencies for
-an Ubuntu 24.04 x64 installation:
+an Ubuntu 26.04 x64 installation:
 
 ```sh
 sudo apt-get update
-sudo apt-get install --yes libtiff6 libgeotiff5 libopenjp2-7 \
-  libgstreamer1.0-0 libgstreamer-plugins-base1.0-0 \
-  libavcodec60 libavformat60 libavutil58 libswscale7 \
-  libgtk-3-0t64 liblapack3 libblas3
+sudo apt-get install --yes libavcodec62 libavformat62 libavutil60 libswscale9 \
+  liblapack3 libblas3 libsqlite3-0 zlib1g
 ```
 
 For Debian 13 ARM64, the mini binary requires a different FFmpeg ABI and codec libraries:
 
 ```sh
 sudo apt-get update
-sudo apt-get install --yes libgeotiff5 libavif16 libwebp7 libwebpmux3 libwebpdemux2 \
-  libopenjp2-7 libopenexr-3-1-30 libavcodec61 libavformat61 libavutil59 libswscale8
+sudo apt-get install --yes libavif16 libopenexr-3-1-30 \
+  libgstreamer1.0-0 libgstreamer-plugins-base1.0-0 \
+  libavcodec61 libavformat61 libavutil59 libswscale8 libsqlite3-0 zlib1g
 ```
 
 These lists cover the direct non-base dependencies of the packaged `libcvextern.so`; APT
