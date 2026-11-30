@@ -30,22 +30,25 @@ namespace UVtools.Core.Layers;
 
 public enum LayerCompressionCodec : byte
 {
-    [Description("PNG: Compression=Medium | Speed=Slow (Use with low RAM)")]
+    [Description("PNG: Compression=Medium | Speed=Slow")]
     Png,
 
-    [Description("GZip: Compression=Good | Speed=Fast")]
+    [Description("TIFF: Compression=Low | Speed=Medium")]
+    Tiff,
+
+    [Description("GZip: Compression=Good | Speed=Fast (Use Optimal level or higher)")]
     GZip,
 
-    [Description("Deflate: Compression=Good | Speed=Fast")]
+    [Description("Deflate: Compression=Good | Speed=Fast (Use Optimal level or higher)")]
     Deflate,
 
-    [Description("Brotli: Compression=Good | Speed=Medium (Optimal)")]
+    [Description("Brotli: Compression=High | Speed=Medium (Use Optimal level)")]
     Brotli,
 
-    [Description("LZ4: Compression=Low | Speed=VeryFast (Use with high RAM)")]
+    [Description("LZ4: Compression=Low | Speed=Fast (Use with high RAM)")]
     Lz4,
 
-    [Description("Zstd: Compression=Good | Speed=Fast (Optimal)")]
+    [Description("Zstd: Compression=High | Speed=Fast (Optimal)")]
     Zstd,
     //[Description("None: Compression=None | Speed=Fastest (Your soul belongs to RAM)")]
     //None
@@ -1078,6 +1081,7 @@ public partial class Layer : ObservableObject, IEquatable<Layer>, IEquatable<uin
         return compressionCodec switch
         {
             LayerCompressionCodec.Png => MatCompressorPng.Instance,
+            LayerCompressionCodec.Tiff => MatCompressorTiff.Instance,
             LayerCompressionCodec.GZip => MatCompressorGZip.Instance,
             LayerCompressionCodec.Deflate => MatCompressorDeflate.Instance,
             LayerCompressionCodec.Brotli => MatCompressorBrotli.Instance,

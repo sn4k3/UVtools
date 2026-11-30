@@ -36,19 +36,19 @@ public partial class OperationPCBExposure : Operation
     #region Static
 
     public static string[] ValidExtensions =>
-    [
-        "gbr", // Gerber
-        "gko", // Board outline layer
-        "gtl", // Top layer
-        "gto", // Top silkscreen layer
-        "gts", // Top solder mask layer
-        "gbl", // Bottom layer
-        "gbo", // Bottom silkscreen layer
-        "gbs", // Bottom solder mask layer
-        "gml", // Mechanical layer
-        "drl", // Drill holes
-        "xln" // Eagle drill holes
-    ];
+        [
+            "gbr", // Gerber
+            "gko", // Board outline layer
+            "gtl", // Top layer
+            "gto", // Top silkscreen layer
+            "gts", // Top solder mask layer
+            "gbl", // Bottom layer
+            "gbo", // Bottom silkscreen layer
+            "gbs", // Bottom solder mask layer
+            "gml", // Mechanical layer
+            "drl", // Drill holes
+            "xln", // Eagle drill holes
+        ];
 
     #endregion
 
@@ -56,11 +56,10 @@ public partial class OperationPCBExposure : Operation
 
     public sealed partial class PCBExposureFile : GenericFileRepresentation
     {
-        public PCBExposureFile()
-        {
-        }
+        public PCBExposureFile() { }
 
-        public PCBExposureFile(string filePath, bool invertPolarity = false) : base(filePath)
+        public PCBExposureFile(string filePath, bool invertPolarity = false)
+            : base(filePath)
         {
             InvertPolarity = invertPolarity;
             IsBoardOutline = IsLikelyBoardOutline(filePath);
@@ -91,14 +90,15 @@ public partial class OperationPCBExposure : Operation
 
         private static bool IsLikelyBoardOutline(string filePath)
         {
-            if (Path.GetExtension(filePath).Equals(".gko", StringComparison.OrdinalIgnoreCase)) return true;
+            if (Path.GetExtension(filePath).Equals(".gko", StringComparison.OrdinalIgnoreCase))
+                return true;
 
             var fileName = Path.GetFileNameWithoutExtension(filePath);
-            return fileName.EndsWith("Edge_Cuts", StringComparison.OrdinalIgnoreCase) ||
-                   fileName.EndsWith("Edge-Cuts", StringComparison.OrdinalIgnoreCase) ||
-                   fileName.EndsWith("Edge.Cuts", StringComparison.OrdinalIgnoreCase) ||
-                   fileName.EndsWith("Outline", StringComparison.OrdinalIgnoreCase) ||
-                   fileName.EndsWith("Profile", StringComparison.OrdinalIgnoreCase);
+            return fileName.EndsWith("Edge_Cuts", StringComparison.OrdinalIgnoreCase)
+                || fileName.EndsWith("Edge-Cuts", StringComparison.OrdinalIgnoreCase)
+                || fileName.EndsWith("Edge.Cuts", StringComparison.OrdinalIgnoreCase)
+                || fileName.EndsWith("Outline", StringComparison.OrdinalIgnoreCase)
+                || fileName.EndsWith("Profile", StringComparison.OrdinalIgnoreCase);
         }
     }
 
@@ -111,7 +111,7 @@ public partial class OperationPCBExposure : Operation
         BoardOutline,
 
         [Description("Whole plate, including the background")]
-        Plate
+        Plate,
     }
 
     #endregion
@@ -123,15 +123,13 @@ public partial class OperationPCBExposure : Operation
     public override string Title => "PCB exposure";
 
     public override string Description =>
-        "Converts a gerber file to a pixel perfect image given your printer LCD/resolution to exposure the copper traces.\n" +
-        "Note: When using a placement anchor, provide a board outline/profile file to preserve the board's physical margins.\n" +
-        "The current opened file will be overwritten with this gerber image, use a dummy or a not needed file.";
+        "Converts a gerber file to a pixel perfect image given your printer LCD/resolution to exposure the copper traces.\n"
+        + "Note: When using a placement anchor, provide a board outline/profile file to preserve the board's physical margins.\n"
+        + "The current opened file will be overwritten with this gerber image, use a dummy or a not needed file.";
 
-    public override string ConfirmationText =>
-        "generate the PCB traces?";
+    public override string ConfirmationText => "generate the PCB traces?";
 
-    public override string ProgressTitle =>
-        "Generating PCB traces";
+    public override string ProgressTitle => "Generating PCB traces";
 
     public override string ProgressAction => "Tracing";
 
@@ -139,8 +137,7 @@ public partial class OperationPCBExposure : Operation
     {
         if (SlicerFile.DisplayWidth <= 0 || SlicerFile.DisplayHeight <= 0)
         {
-            return
-                $"{NotSupportedMessage}\nReason: No display size information is available to calculate the correct pixel pitch, and so, it's unable to produce a pixel perfect image.";
+            return $"{NotSupportedMessage}\nReason: No display size information is available to calculate the correct pixel pitch, and so, it's unable to produce a pixel perfect image.";
         }
 
         return null;
@@ -159,18 +156,25 @@ public partial class OperationPCBExposure : Operation
             var hasOutline = false;
             foreach (var file in Files)
             {
-                if (!file.Exists) sb.AppendLine($"The file {file} does not exists");
-                if (file.IsBoardOutline) hasOutline = true;
-                else hasArtworkFile = true;
+                if (!file.Exists)
+                    sb.AppendLine($"The file {file} does not exists");
+                if (file.IsBoardOutline)
+                    hasOutline = true;
+                else
+                    hasArtworkFile = true;
             }
 
             if (!hasArtworkFile)
-                sb.AppendLine("Select at least one artwork file in addition to the board outline/profile");
+                sb.AppendLine(
+                    "Select at least one artwork file in addition to the board outline/profile"
+                );
             else if (!hasOutline && Anchor is not (Anchor.None or Anchor.MiddleCenter))
-                sb.AppendLine($"""
-                               The anchor {Anchor} requires at least one board outline/profile file to preserve the physical margins, please add the board outline/profile (Edge_Cuts or .gko) to ensure correct margins from sides.
-                               The MiddleCenter or original from board requires no outline/profile file.
-                               """);
+                sb.AppendLine(
+                    $"""
+                    The anchor {Anchor} requires at least one board outline/profile file to preserve the physical margins, please add the board outline/profile (Edge_Cuts or .gko) to ensure correct margins from sides.
+                    The MiddleCenter or original from board requires no outline/profile file.
+                    """
+                );
         }
 
         return sb.ToString();
@@ -180,7 +184,8 @@ public partial class OperationPCBExposure : Operation
     {
         var result =
             $"{string.Join(" / ", Files)} [Exposure: {ExposureTime}s] [Rounding: {SizeMidpointRounding}] [Mirror: {Mirror}] [Invert: {InvertColor}]";
-        if (!string.IsNullOrEmpty(ProfileName)) result = $"{ProfileName}: {result}";
+        if (!string.IsNullOrEmpty(ProfileName))
+            result = $"{ProfileName}: {result}";
         return result;
     }
 
@@ -199,14 +204,15 @@ public partial class OperationPCBExposure : Operation
 
     #region Constructor
 
-    public OperationPCBExposure()
-    {
-    }
+    public OperationPCBExposure() { }
 
-    public OperationPCBExposure(FileFormat slicerFile) : base(slicerFile)
+    public OperationPCBExposure(FileFormat slicerFile)
+        : base(slicerFile)
     {
-        if (LayerHeight <= 0) LayerHeight = (decimal)SlicerFile.LayerHeight;
-        if (ExposureTime <= 0) ExposureTime = (decimal)SlicerFile.BottomExposureTime;
+        if (LayerHeight <= 0)
+            LayerHeight = (decimal)SlicerFile.LayerHeight;
+        if (ExposureTime <= 0)
+            ExposureTime = (decimal)SlicerFile.BottomExposureTime;
         //Mirror = SlicerFile.DisplayMirror != FlipDirection.None;
     }
 
@@ -214,7 +220,8 @@ public partial class OperationPCBExposure : Operation
 
     #region Properties
 
-    [ObservableProperty] public partial RangeObservableCollection<PCBExposureFile> Files { get; set; } = [];
+    [ObservableProperty]
+    public partial RangeObservableCollection<PCBExposureFile> Files { get; set; } = [];
 
     /// <summary>
     /// Gets or sets the gerber files to use.
@@ -232,7 +239,8 @@ public partial class OperationPCBExposure : Operation
 
     public uint FileCount => (uint)Files.Count;
 
-    [ObservableProperty] public partial bool MergeFiles { get; set; }
+    [ObservableProperty]
+    public partial bool MergeFiles { get; set; }
 
     public decimal LayerHeight
     {
@@ -247,15 +255,20 @@ public partial class OperationPCBExposure : Operation
     }
 
     [ObservableProperty]
-    public partial MidpointRoundingType SizeMidpointRounding { get; set; } = MidpointRoundingType.AwayFromZero;
+    public partial MidpointRoundingType SizeMidpointRounding { get; set; } =
+        MidpointRoundingType.AwayFromZero;
 
-    [ObservableProperty] public partial decimal OffsetX { get; set; }
+    [ObservableProperty]
+    public partial decimal OffsetX { get; set; }
 
-    [ObservableProperty] public partial decimal OffsetY { get; set; }
+    [ObservableProperty]
+    public partial decimal OffsetY { get; set; }
 
-    [ObservableProperty] public partial bool Mirror { get; set; }
+    [ObservableProperty]
+    public partial bool Mirror { get; set; }
 
-    [ObservableProperty] public partial bool InvertColor { get; set; }
+    [ObservableProperty]
+    public partial bool InvertColor { get; set; }
 
     /// <summary>
     /// Gets or sets the area <see cref="InvertColor"/> covers.
@@ -267,7 +280,8 @@ public partial class OperationPCBExposure : Operation
     [ObservableProperty]
     public partial InvertAreaType InvertArea { get; set; }
 
-    [ObservableProperty] public partial bool EnableAntiAliasing { get; set; }
+    [ObservableProperty]
+    public partial bool EnableAntiAliasing { get; set; }
 
     /// <summary>
     /// Gets or sets to flip the drawn artwork along the vertical axis.
@@ -320,20 +334,32 @@ public partial class OperationPCBExposure : Operation
 
     protected bool Equals(OperationPCBExposure other)
     {
-        return Files.Equals(other.Files) && MergeFiles == other.MergeFiles && LayerHeight == other.LayerHeight &&
-               ExposureTime == other.ExposureTime && SizeMidpointRounding == other.SizeMidpointRounding &&
-               OffsetX == other.OffsetX && OffsetY == other.OffsetY && Mirror == other.Mirror &&
-               InvertColor == other.InvertColor && InvertArea == other.InvertArea &&
-               EnableAntiAliasing == other.EnableAntiAliasing &&
-               FlipVertically == other.FlipVertically && Anchor == other.Anchor && FillPlate == other.FillPlate &&
-               FillSpacingX == other.FillSpacingX && FillSpacingY == other.FillSpacingY;
+        return Files.Equals(other.Files)
+            && MergeFiles == other.MergeFiles
+            && LayerHeight == other.LayerHeight
+            && ExposureTime == other.ExposureTime
+            && SizeMidpointRounding == other.SizeMidpointRounding
+            && OffsetX == other.OffsetX
+            && OffsetY == other.OffsetY
+            && Mirror == other.Mirror
+            && InvertColor == other.InvertColor
+            && InvertArea == other.InvertArea
+            && EnableAntiAliasing == other.EnableAntiAliasing
+            && FlipVertically == other.FlipVertically
+            && Anchor == other.Anchor
+            && FillPlate == other.FillPlate
+            && FillSpacingX == other.FillSpacingX
+            && FillSpacingY == other.FillSpacingY;
     }
 
     public override bool Equals(object? obj)
     {
-        if (ReferenceEquals(null, obj)) return false;
-        if (ReferenceEquals(this, obj)) return true;
-        if (obj.GetType() != GetType()) return false;
+        if (ReferenceEquals(null, obj))
+            return false;
+        if (ReferenceEquals(this, obj))
+            return true;
+        if (obj.GetType() != GetType())
+            return false;
         return Equals((OperationPCBExposure)obj);
     }
 
@@ -343,14 +369,21 @@ public partial class OperationPCBExposure : Operation
 
     public void AddFilesFromZip(string zipFile)
     {
-        if (!File.Exists(zipFile) || !zipFile.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) return;
+        if (!File.Exists(zipFile) || !zipFile.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
+            return;
         using var zip = ZipFile.Open(zipFile, ZipArchiveMode.Read);
 
         var tmpPath = PathExtensions.GetTemporaryDirectory($"{About.Software}.");
         foreach (var entry in zip.Entries)
         {
-            if (!ValidExtensions.AsValueEnumerable().Any(extension =>
-                    entry.Name.EndsWith($".{extension}", StringComparison.OrdinalIgnoreCase))) continue;
+            if (
+                !ValidExtensions
+                    .AsValueEnumerable()
+                    .Any(extension =>
+                        entry.Name.EndsWith($".{extension}", StringComparison.OrdinalIgnoreCase)
+                    )
+            )
+                continue;
 
             var filePath = entry.ImprovedExtractToFile(tmpPath, false);
             if (!string.IsNullOrEmpty(filePath))
@@ -362,17 +395,26 @@ public partial class OperationPCBExposure : Operation
 
     public void AddFile(string filePath, bool handleZipFiles = true)
     {
-        if (!File.Exists(filePath)) return;
+        if (!File.Exists(filePath))
+            return;
         if (filePath.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
         {
-            if (handleZipFiles) AddFilesFromZip(filePath);
+            if (handleZipFiles)
+                AddFilesFromZip(filePath);
             return;
         }
 
-        if (!ValidExtensions.AsValueEnumerable()
-                .Any(extension => filePath.EndsWith($".{extension}", StringComparison.OrdinalIgnoreCase))) return;
+        if (
+            !ValidExtensions
+                .AsValueEnumerable()
+                .Any(extension =>
+                    filePath.EndsWith($".{extension}", StringComparison.OrdinalIgnoreCase)
+                )
+        )
+            return;
         var file = new PCBExposureFile(filePath);
-        if (Files.Contains(file)) return;
+        if (Files.Contains(file))
+            return;
         Files.Add(file);
     }
 
@@ -424,13 +466,19 @@ public partial class OperationPCBExposure : Operation
 
         foreach (var file in Files)
         {
-            if (!file.Exists || (useBoardOutline && !file.IsBoardOutline)) continue;
+            if (!file.Exists || (useBoardOutline && !file.IsBoardOutline))
+                continue;
 
             var bounds = IsDrillFile(file)
-                ? ExcellonDrillFormat.ParseAndDraw(file, measureMat, SlicerFile.Ppmm, SizeMidpointRounding).BoundsMm
-                : GerberFormat.ParseAndDraw(file, measureMat, SlicerFile.Ppmm, SizeMidpointRounding).BoundsMm;
+                ? ExcellonDrillFormat
+                    .ParseAndDraw(file, measureMat, SlicerFile.Ppmm, SizeMidpointRounding)
+                    .BoundsMm
+                : GerberFormat
+                    .ParseAndDraw(file, measureMat, SlicerFile.Ppmm, SizeMidpointRounding)
+                    .BoundsMm;
 
-            if (bounds is null) continue;
+            if (bounds is null)
+                continue;
             result = result is null ? bounds : RectangleF.Union(result.Value, bounds.Value);
         }
 
@@ -454,21 +502,24 @@ public partial class OperationPCBExposure : Operation
         var x = anchor switch
         {
             Anchor.TopLeft or Anchor.MiddleLeft or Anchor.BottomLeft => -boundsMm.Left,
-            Anchor.TopCenter or Anchor.MiddleCenter or Anchor.BottomCenter =>
-                plateWidthMm / 2f - (boundsMm.Left + boundsMm.Width / 2f),
-            Anchor.TopRight or Anchor.MiddleRight or Anchor.BottomRight => plateWidthMm - boundsMm.Right,
-            _ => 0
+            Anchor.TopCenter or Anchor.MiddleCenter or Anchor.BottomCenter => plateWidthMm / 2f
+                - (boundsMm.Left + boundsMm.Width / 2f),
+            Anchor.TopRight or Anchor.MiddleRight or Anchor.BottomRight => plateWidthMm
+                - boundsMm.Right,
+            _ => 0,
         };
 
         var y = anchor switch
         {
-            Anchor.TopLeft or Anchor.TopCenter or Anchor.TopRight =>
-                FlipVertically ? plateHeightMm - boundsMm.Bottom : -boundsMm.Top,
-            Anchor.MiddleLeft or Anchor.MiddleCenter or Anchor.MiddleRight =>
-                plateHeightMm / 2f - (boundsMm.Top + boundsMm.Height / 2f),
-            Anchor.BottomLeft or Anchor.BottomCenter or Anchor.BottomRight =>
-                FlipVertically ? -boundsMm.Top : plateHeightMm - boundsMm.Bottom,
-            _ => 0
+            Anchor.TopLeft or Anchor.TopCenter or Anchor.TopRight => FlipVertically
+                ? plateHeightMm - boundsMm.Bottom
+                : -boundsMm.Top,
+            Anchor.MiddleLeft or Anchor.MiddleCenter or Anchor.MiddleRight => plateHeightMm / 2f
+                - (boundsMm.Top + boundsMm.Height / 2f),
+            Anchor.BottomLeft or Anchor.BottomCenter or Anchor.BottomRight => FlipVertically
+                ? -boundsMm.Top
+                : plateHeightMm - boundsMm.Bottom,
+            _ => 0,
         };
 
         return new SizeF(x, y);
@@ -482,7 +533,8 @@ public partial class OperationPCBExposure : Operation
     {
         using var mat = SlicerFile.CreateMat();
         DrawBoundsReference(mat, centerOffsetMm);
-        if (FlipVertically) FlipMatVertically(mat);
+        if (FlipVertically)
+            FlipMatVertically(mat);
         return CvInvoke.BoundingRectangle(mat);
     }
 
@@ -493,13 +545,15 @@ public partial class OperationPCBExposure : Operation
         // Match execution order so subtractive drill files affect the measured result in the same way.
         foreach (var file in Files)
         {
-            if (IsDrillFile(file) || (useBoardOutline && !file.IsBoardOutline)) continue;
+            if (IsDrillFile(file) || (useBoardOutline && !file.IsBoardOutline))
+                continue;
             DrawMat(file, mat, false, offsetMm);
         }
 
         foreach (var file in Files)
         {
-            if (!IsDrillFile(file) || (useBoardOutline && !file.IsBoardOutline)) continue;
+            if (!IsDrillFile(file) || (useBoardOutline && !file.IsBoardOutline))
+                continue;
             DrawMat(file, mat, false, offsetMm);
         }
     }
@@ -515,9 +569,11 @@ public partial class OperationPCBExposure : Operation
     public SizeF GetDrawOffsetMillimeters()
     {
         var offset = new SizeF((float)OffsetX, (float)OffsetY);
-        if (Anchor == Anchor.None) return offset;
+        if (Anchor == Anchor.None)
+            return offset;
 
-        if (GetBoundsMillimeters() is not { } bounds) return offset;
+        if (GetBoundsMillimeters() is not { } bounds)
+            return offset;
 
         // Centering the declared coordinates keeps a fitting drawing fully visible while its real pixel bounds are
         // measured. Those bounds include flashes, line thickness, arcs, macros and anti-aliasing.
@@ -526,7 +582,10 @@ public partial class OperationPCBExposure : Operation
         if (renderedBounds.Width <= 0 || renderedBounds.Height <= 0)
         {
             var anchorOffset = GetAnchorOffsetMillimeters(bounds);
-            return new SizeF(offset.Width + anchorOffset.Width, offset.Height + anchorOffset.Height);
+            return new SizeF(
+                offset.Width + anchorOffset.Width,
+                offset.Height + anchorOffset.Height
+            );
         }
 
         var availableX = SlicerFile.ResolutionX - renderedBounds.Width;
@@ -536,23 +595,25 @@ public partial class OperationPCBExposure : Operation
             Anchor.TopLeft or Anchor.MiddleLeft or Anchor.BottomLeft => 0,
             Anchor.TopCenter or Anchor.MiddleCenter or Anchor.BottomCenter => availableX / 2,
             Anchor.TopRight or Anchor.MiddleRight or Anchor.BottomRight => availableX,
-            _ => renderedBounds.X
+            _ => renderedBounds.X,
         };
         var targetY = Anchor switch
         {
             Anchor.TopLeft or Anchor.TopCenter or Anchor.TopRight => 0,
             Anchor.MiddleLeft or Anchor.MiddleCenter or Anchor.MiddleRight => availableY / 2,
             Anchor.BottomLeft or Anchor.BottomCenter or Anchor.BottomRight => availableY,
-            _ => renderedBounds.Y
+            _ => renderedBounds.Y,
         };
 
         var correctionX = (targetX - renderedBounds.X) / SlicerFile.Ppmm.Width;
         var correctionY = (targetY - renderedBounds.Y) / SlicerFile.Ppmm.Height;
-        if (FlipVertically) correctionY = -correctionY;
+        if (FlipVertically)
+            correctionY = -correctionY;
 
         return new SizeF(
             offset.Width + centerOffset.Width + correctionX,
-            offset.Height + centerOffset.Height + correctionY);
+            offset.Height + centerOffset.Height + correctionY
+        );
     }
 
     /// <summary>
@@ -578,7 +639,8 @@ public partial class OperationPCBExposure : Operation
     {
         var cell = source ?? CvInvoke.BoundingRectangle(mat);
         var grid = GetFillGrid(mat.Size, cell);
-        if (grid.Length == 0) return 0;
+        if (grid.Length == 0)
+            return 0;
 
         using var copy = mat.Roi(cell).Clone();
 
@@ -606,7 +668,8 @@ public partial class OperationPCBExposure : Operation
     /// </remarks>
     private Rectangle[] GetFillGrid(Size plate, Rectangle cell)
     {
-        if (cell.Width <= 0 || cell.Height <= 0) return [];
+        if (cell.Width <= 0 || cell.Height <= 0)
+            return [];
 
         var gapX = (int)Math.Round((double)FillSpacingX * SlicerFile.Ppmm.Width);
         var gapY = (int)Math.Round((double)FillSpacingY * SlicerFile.Ppmm.Height);
@@ -614,7 +677,8 @@ public partial class OperationPCBExposure : Operation
         // n copies span n * size + (n - 1) * gap, so the largest n that still fits is (plate + gap) / (size + gap)
         var columns = (plate.Width + gapX) / (cell.Width + gapX);
         var rows = (plate.Height + gapY) / (cell.Height + gapY);
-        if (columns <= 1 && rows <= 1) return [];
+        if (columns <= 1 && rows <= 1)
+            return [];
 
         // Center the grid rather than growing outwards from wherever the original sits, otherwise the
         // margins left over on the anchored side go to waste and fewer copies fit than the plate allows
@@ -629,7 +693,9 @@ public partial class OperationPCBExposure : Operation
                 grid[row * columns + column] = new Rectangle(
                     startX + column * (cell.Width + gapX),
                     startY + row * (cell.Height + gapY),
-                    cell.Width, cell.Height);
+                    cell.Width,
+                    cell.Height
+                );
             }
         }
 
@@ -650,8 +716,10 @@ public partial class OperationPCBExposure : Operation
 
         // Drawn unmirrored on purpose. Apply the plate transforms a single time afterwards.
         DrawBoundsReference(mat, offset);
-        if (FlipVertically) FlipMatVertically(mat);
-        if (canMirror && Mirror) MirrorMat(mat);
+        if (FlipVertically)
+            FlipMatVertically(mat);
+        if (canMirror && Mirror)
+            MirrorMat(mat);
 
         var rectangle = CvInvoke.BoundingRectangle(mat);
         return rectangle is { Width: > 0, Height: > 0 } ? rectangle : null;
@@ -675,12 +743,17 @@ public partial class OperationPCBExposure : Operation
     private void MirrorMat(Mat mat)
     {
         var flip = SlicerFile.DisplayMirror;
-        if (flip == FlipDirection.None) flip = FlipDirection.Horizontally;
+        if (flip == FlipDirection.None)
+            flip = FlipDirection.Horizontally;
         CvInvoke.Flip(mat, mat, (FlipType)flip);
     }
 
-    public Mat GetMat(PCBExposureFile file, bool canMirror = true, SizeF? drawOffsetMm = null,
-        Rectangle? fillSource = null)
+    public Mat GetMat(
+        PCBExposureFile file,
+        bool canMirror = true,
+        SizeF? drawOffsetMm = null,
+        Rectangle? fillSource = null
+    )
     {
         return GetMat(file, out _, canMirror, drawOffsetMm, fillSource);
     }
@@ -698,58 +771,86 @@ public partial class OperationPCBExposure : Operation
     /// <param name="canMirror">Apply the display mirror</param>
     /// <param name="drawOffsetMm">Offset to draw with, defaults to <see cref="GetDrawOffsetMillimeters"/></param>
     /// <param name="fillSource">Grid cell to tile, defaults to one measured across every file</param>
-    public Mat GetMat(PCBExposureFile file, out Rectangle contentBounds, bool canMirror = true,
-        SizeF? drawOffsetMm = null, Rectangle? fillSource = null)
+    public Mat GetMat(
+        PCBExposureFile file,
+        out Rectangle contentBounds,
+        bool canMirror = true,
+        SizeF? drawOffsetMm = null,
+        Rectangle? fillSource = null
+    )
     {
         // Resolve the offset before allocating the final plate because anchor measurement uses a temporary plate.
         var offset = drawOffsetMm ?? GetDrawOffsetMillimeters();
         var mat = SlicerFile.CreateMat();
         DrawMat(file, mat, canMirror, offset);
-        if (FlipVertically) FlipMatVertically(mat);
+        if (FlipVertically)
+            FlipMatVertically(mat);
 
         // Measured across every file, not just this one: a drill layer covers a smaller area than the
         // copper it belongs to, and sizing each layer grid on its own content pulls the copies out of line.
         // Resolved once here, since both the tiling and the board sized inversion need it.
-        var boardCell = FillPlate || (InvertColor && InvertArea == InvertAreaType.BoardOutline)
-            ? fillSource ?? GetFillSourceRectangle(offset, canMirror)
-            : null;
+        var boardCell =
+            FillPlate || (InvertColor && InvertArea == InvertAreaType.BoardOutline)
+                ? fillSource ?? GetFillSourceRectangle(offset, canMirror)
+                : null;
 
-        if (FillPlate) FillPlateWithCopies(mat, boardCell);
+        if (FillPlate)
+            FillPlateWithCopies(mat, boardCell);
 
         // Measured before inverting: afterwards the lit pixels are the background, not the artwork
         contentBounds = CvInvoke.BoundingRectangle(mat);
 
         // Last, so everything above still sees the drawn area rather than a lit plate
-        if (InvertColor) InvertColors(mat, GetInvertAreas(mat.Size, boardCell));
+        if (InvertColor)
+            InvertColors(mat, GetInvertAreas(mat.Size, boardCell));
 
         return mat;
     }
 
-    public void DrawMat(PCBExposureFile file, Mat mat, bool canMirror = true, SizeF? drawOffsetMm = null)
+    public void DrawMat(
+        PCBExposureFile file,
+        Mat mat,
+        bool canMirror = true,
+        SizeF? drawOffsetMm = null
+    )
     {
-        if (!file.Exists) return;
+        if (!file.Exists)
+            return;
 
         var offset = drawOffsetMm ?? GetDrawOffsetMillimeters();
 
         if (IsDrillFile(file))
         {
-            ExcellonDrillFormat.ParseAndDraw(file, mat, SlicerFile.Ppmm, SizeMidpointRounding,
-                offset, EnableAntiAliasing);
+            ExcellonDrillFormat.ParseAndDraw(
+                file,
+                mat,
+                SlicerFile.Ppmm,
+                SizeMidpointRounding,
+                offset,
+                EnableAntiAliasing
+            );
         }
         else
         {
-            GerberFormat.ParseAndDraw(file, mat, SlicerFile.Ppmm, SizeMidpointRounding,
-                offset, EnableAntiAliasing);
+            GerberFormat.ParseAndDraw(
+                file,
+                mat,
+                SlicerFile.Ppmm,
+                SizeMidpointRounding,
+                offset,
+                EnableAntiAliasing
+            );
         }
 
-        if (Mirror && canMirror) MirrorMat(mat);
+        if (Mirror && canMirror)
+            MirrorMat(mat);
     }
 
     /// <summary>
     /// Inverts the plate so the artwork is dark against a lit background.
     /// </summary>
     /// <param name="mat">Plate to invert</param>
-    /// <param name="area">Region to light, or null for the whole plate</param>
+    /// <param name="areas">Regions to light, or null for the whole plate</param>
     /// <remarks>
     /// <para>Must run once per plate, never per file. Composing several files applies it once each, and every
     /// pass flips the area again: an even number of files cancels out, and whatever was drawn after the first
@@ -762,7 +863,8 @@ public partial class OperationPCBExposure : Operation
     {
         // Nothing was drawn, so there is nothing to invert. Lighting the plate here would turn an empty
         // result into a full power exposure of the entire screen.
-        if (!CvInvoke.HasNonZero(mat)) return;
+        if (!CvInvoke.HasNonZero(mat))
+            return;
 
         if (areas is null || areas.Length == 0)
         {
@@ -772,7 +874,8 @@ public partial class OperationPCBExposure : Operation
 
         foreach (var area in areas)
         {
-            if (area is not { Width: > 0, Height: > 0 }) continue;
+            if (area is not { Width: > 0, Height: > 0 })
+                continue;
             using var roi = mat.Roi(area);
             CvInvoke.BitwiseNot(roi, roi);
         }
@@ -791,8 +894,10 @@ public partial class OperationPCBExposure : Operation
     /// </remarks>
     private Rectangle[]? GetInvertAreas(Size plate, Rectangle? boardCell)
     {
-        if (InvertArea != InvertAreaType.BoardOutline || boardCell is not { } cell) return null;
-        if (!FillPlate) return [cell];
+        if (InvertArea != InvertAreaType.BoardOutline || boardCell is not { } cell)
+            return null;
+        if (!FillPlate)
+            return [cell];
 
         var grid = GetFillGrid(plate, cell);
         return grid.Length > 0 ? grid : [cell];
@@ -800,13 +905,16 @@ public partial class OperationPCBExposure : Operation
 
     protected override bool ExecuteInternally(OperationProgress progress)
     {
-        if (Files.Count == 0) return false;
+        if (Files.Count == 0)
+            return false;
         var layers = new List<Layer>();
 
         //var orderFiles = Files.OrderBy(file => file.IsExtension(".drl") || file.IsExtension(".xln")).ToArray();
-        var orderFiles = Files.AsValueEnumerable()
+        var orderFiles = Files
+            .AsValueEnumerable()
             .Where(file => !file.IsBoardOutline)
-            .OrderBy(IsDrillFile).ToArray();
+            .OrderBy(IsDrillFile)
+            .ToArray();
         progress.ItemCount = (uint)orderFiles.Length;
 
         // Measured once and shared by every file, per file centering would misalign the layers against each other
@@ -822,19 +930,22 @@ public partial class OperationPCBExposure : Operation
         }
 
         // Once the whole plate is composed, so every file is treated the same way
-        if (FlipVertically) FlipMatVertically(mergeMat);
+        if (FlipVertically)
+            FlipMatVertically(mergeMat);
 
-        if (progress.Token.IsCancellationRequested) return false;
+        if (progress.Token.IsCancellationRequested)
+            return false;
 
         // Nothing to expose. Reported rather than returned quietly, since the cause is actionable and the
         // thumbnail below would otherwise throw an opaque OpenCV "!_src.empty()" on the empty Mat
         if (!CvInvoke.HasNonZero(mergeMat))
         {
             throw new InvalidOperationException(
-                "The generated image is empty, nothing was rendered onto the build area.\n" +
-                "This usually means the artwork does not fit the plate, or that it sits outside it because " +
-                "placement is set to None and the file uses coordinates far from the origin.\n" +
-                "Select a placement anchor, or set the Offset X/Y to bring the artwork onto the plate, and try again.");
+                "The generated image is empty, nothing was rendered onto the build area.\n"
+                    + "This usually means the artwork does not fit the plate, or that it sits outside it because "
+                    + "placement is set to None and the file uses coordinates far from the origin.\n"
+                    + "Select a placement anchor, or set the Offset X/Y to bring the artwork onto the plate, and try again."
+            );
         }
 
         // The composed plate is the grid cell for every layer. Taken before mirroring and before the plate is
@@ -853,18 +964,22 @@ public partial class OperationPCBExposure : Operation
 
                 // Drawn unmirrored so the cell above still applies, then mirrored once the plate is laid out
                 using var mat = GetMat(file, false, drawOffset, fillSource);
-                if (!CvInvoke.HasNonZero(mat)) continue;
+                if (!CvInvoke.HasNonZero(mat))
+                    continue;
 
-                if (Mirror) MirrorMat(mat);
+                if (Mirror)
+                    MirrorMat(mat);
                 layers.Add(new Layer(mat, SlicerFile));
             }
         }
 
-        if (fillSource is not null) FillPlateWithCopies(mergeMat, fillSource);
+        if (fillSource is not null)
+            FillPlateWithCopies(mergeMat, fillSource);
 
         // Mirrored whether or not the files were merged, so the composed plate keeps the same orientation as
         // the layers above and can stand in for them when measuring below
-        if (Mirror) MirrorMat(mergeMat);
+        if (Mirror)
+            MirrorMat(mergeMat);
 
         // Where the artwork sits, with every geometric step applied and nothing inverted yet. Inverting lights
         // the background, so from here on the drawn pixels are no longer the content and must not be measured.
@@ -875,42 +990,48 @@ public partial class OperationPCBExposure : Operation
         // maps it onto itself and the cells are the same either way.
         if (InvertColor)
         {
-            var boardCell = InvertArea == InvertAreaType.BoardOutline
-                ? fillSource ?? GetFillSourceRectangle(drawOffset, true)
-                : null;
+            var boardCell =
+                InvertArea == InvertAreaType.BoardOutline
+                    ? fillSource ?? GetFillSourceRectangle(drawOffset, true)
+                    : null;
             InvertColors(mergeMat, GetInvertAreas(mergeMat.Size, boardCell));
         }
 
-        if (MergeFiles) layers.Add(new Layer(mergeMat, SlicerFile));
+        if (MergeFiles)
+            layers.Add(new Layer(mergeMat, SlicerFile));
 
-        if (progress.Token.IsCancellationRequested || layers.Count == 0) return false;
-        SlicerFile.SuppressRebuildPropertiesWork(() =>
-        {
-            SlicerFile.LayerHeight = (float)LayerHeight;
-            SlicerFile.TransitionLayerCount = 0;
-            SlicerFile.BottomLayerCount = 1;
-            SlicerFile.BottomExposureTime = (float)ExposureTime;
-            SlicerFile.ExposureTime = (float)ExposureTime;
-
-            if (SlicerFile.SupportGCode)
+        if (progress.Token.IsCancellationRequested || layers.Count == 0)
+            return false;
+        SlicerFile.SuppressRebuildPropertiesWork(
+            () =>
             {
-                SlicerFile.BottomLiftHeightTotal = 0;
-                SlicerFile.LiftHeightTotal = 0;
-            }
-            else
-            {
-                SlicerFile.BottomLiftHeightTotal = 0.1f;
-                SlicerFile.LiftHeightTotal = 0.1f;
-            }
+                SlicerFile.LayerHeight = (float)LayerHeight;
+                SlicerFile.TransitionLayerCount = 0;
+                SlicerFile.BottomLayerCount = 1;
+                SlicerFile.BottomExposureTime = (float)ExposureTime;
+                SlicerFile.ExposureTime = (float)ExposureTime;
 
-            /*SlicerFile.BottomLiftSpeed = 300;
-            SlicerFile.BottomLiftSpeed2 = 300;
-            SlicerFile.LiftSpeed = 300;
-            SlicerFile.LiftSpeed2 = 300;*/
-            SlicerFile.SetNoDelays();
+                if (SlicerFile.SupportGCode)
+                {
+                    SlicerFile.BottomLiftHeightTotal = 0;
+                    SlicerFile.LiftHeightTotal = 0;
+                }
+                else
+                {
+                    SlicerFile.BottomLiftHeightTotal = 0.1f;
+                    SlicerFile.LiftHeightTotal = 0.1f;
+                }
 
-            SlicerFile.Layers = layers.ToArray();
-        }, true);
+                /*SlicerFile.BottomLiftSpeed = 300;
+                SlicerFile.BottomLiftSpeed2 = 300;
+                SlicerFile.LiftSpeed = 300;
+                SlicerFile.LiftSpeed2 = 300;*/
+                SlicerFile.SetNoDelays();
+
+                SlicerFile.Layers = layers.ToArray();
+            },
+            true
+        );
 
         if (Mirror) // Reposition layers
         {
@@ -919,11 +1040,12 @@ public partial class OperationPCBExposure : Operation
             using var op = new OperationMove(SlicerFile, Anchor.TopLeft)
             {
                 MarginLeft = contentBounds.X,
-                MarginTop = contentBounds.Y
+                MarginTop = contentBounds.Y,
             };
 
             var flip = SlicerFile.DisplayMirror;
-            if (flip == FlipDirection.None) flip = FlipDirection.Horizontally;
+            if (flip == FlipDirection.None)
+                flip = FlipDirection.Horizontally;
             switch (flip)
             {
                 case FlipDirection.Horizontally:

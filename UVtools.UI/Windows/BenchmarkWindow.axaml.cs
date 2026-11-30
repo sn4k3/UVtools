@@ -74,6 +74,8 @@ public partial class BenchmarkWindow : GenericWindow
                     /*PW0 8K Encode*/new BenchmarkTestResult(238.1f, 3030.3f),
                     /*PNG 4K Compress*/new BenchmarkTestResult(25.58f, 373.69f),
                     /*PNG 8K Compress*/new BenchmarkTestResult(6.37f, 89.73f),
+                    /*TIFF 4K Compress*/new BenchmarkTestResult(55.1f, 1014.2f),
+                    /*TIFF 8K Compress*/new BenchmarkTestResult(15.22f, 272.33f),
                     /*GZip 4K Compress*/new BenchmarkTestResult(400f, 5882.35f),
                     /*GZip 8K Compress*/new BenchmarkTestResult(101.52f, 1510.57f),
                     /*Deflate 4K Compress*/new BenchmarkTestResult(400f, 5952.38f),
@@ -103,6 +105,8 @@ public partial class BenchmarkWindow : GenericWindow
                     /*PW0 8K Encode*/new BenchmarkTestResult(21.05f, 221.63f),
                     /*PNG 4K Compress*/new BenchmarkTestResult(55.25f, 501.00f),
                     /*PNG 8K Compress*/new BenchmarkTestResult(14.28f, 124.10f),
+                    /*TIFF 4K Compress*/new BenchmarkTestResult(0, 0),
+                    /*TIFF 8K Compress*/new BenchmarkTestResult(0, 0),
                     /*GZip 4K Compress*/new BenchmarkTestResult(169.49f, 1506.02f),
                     /*GZip 8K Compress*/new BenchmarkTestResult(45.77f, 397.47f),
                     /*Deflate 4K Compress*/new BenchmarkTestResult(170.94f, 1592.36f),
@@ -132,6 +136,8 @@ public partial class BenchmarkWindow : GenericWindow
             new("PW0 8K Encode", "TestPW0Encode", BenchmarkResolution.Resolution8K),
             new("PNG 4K Compress", "TestPNGCompress", BenchmarkResolution.Resolution4K),
             new("PNG 8K Compress", "TestPNGCompress", BenchmarkResolution.Resolution8K),
+            new("TIFF 4K Compress", "TestTIFFCompress", BenchmarkResolution.Resolution4K),
+            new("TIFF 8K Compress", "TestTIFFCompress", BenchmarkResolution.Resolution8K),
             new("GZip 4K Compress", "TestGZipCompress", BenchmarkResolution.Resolution4K),
             new("GZip 8K Compress", "TestGZipCompress", BenchmarkResolution.Resolution8K),
             new("Deflate 4K Compress", "TestDeflateCompress", BenchmarkResolution.Resolution4K),
@@ -568,6 +574,11 @@ public partial class BenchmarkWindow : GenericWindow
     }
 
     public void TestPNGDecompress(BenchmarkResolution resolution) { }
+
+    public void TestTIFFCompress(BenchmarkResolution resolution)
+    {
+        MatCompressorTiff.Instance.Compress(Mats[resolution], CompressionLevel.Fastest);
+    }
 
     public void TestGZipCompress(BenchmarkResolution resolution)
     {

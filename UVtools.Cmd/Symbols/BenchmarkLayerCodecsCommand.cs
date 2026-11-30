@@ -67,12 +67,16 @@ internal static class BenchmarkLayerCodecsCommand
             ? (Math.Pow(CompressionRatio, 1.5) * 100.0) / (Elapsed.TotalMilliseconds + 1.0)
             : 0;
 
-        public override string ToString()
+        public override string ToString() => ToString(weighted: false);
+
+        public string ToString(bool weighted)
         {
             return $"{Codec} @ {Level} | Size: {LayersCacheSizeString} | " +
                    $"Ratio: {CompressionRatio:F2}x | Saved: {CompressionPercent:F2}% | " +
                    $"Time: {Elapsed} | Speed: {CompressionMBps:F2} MB/s | " +
-                   $"Efficiency: {EfficiencyScore:F2}";
+                   (weighted
+                       ? $"Weighted efficiency: {WeightedEfficiencyScore:F2}"
+                       : $"Efficiency: {EfficiencyScore:F2}");
         }
     }
 
@@ -100,8 +104,9 @@ internal static class BenchmarkLayerCodecsCommand
                 Console.WriteLine($"*** Compressing with {codec} ***");
                 foreach (var level in Enum.GetValues<LayerCompressionLevel>())
                 {
-                    // Warning: Skip Brotli highest level due to extreme slowness!!
-                    if (codec == LayerCompressionCodec.Brotli && level == LayerCompressionLevel.Highest) continue;
+                    // Warning: Skip Brotli and Zstd highest level due to extreme slowness (Zstd took ~100x Optimal)!!
+                    if (codec is LayerCompressionCodec.Brotli or LayerCompressionCodec.Zstd
+                        && level == LayerCompressionLevel.Highest) continue;
                     CoreSettings.DefaultLayerCompressionLevel = level;
                     
                     watch.Restart();
@@ -198,32 +203,41 @@ internal static class BenchmarkLayerCodecsCommand
             
             foreach (var resultCompression in bestWeightedEfficiency)
             {
-                Console.WriteLine(resultCompression);
+                Console.WriteLine(resultCompression.ToString(weighted: true));
             }
 
             // Display the optimal choices
             var bestOverall = bestEfficiency.First();
             var bestSpeed = fastestResults.First();
             var bestWeighted = bestWeightedEfficiency.First();
-            
+            var bestCompression = results.AsValueEnumerable()
+                .OrderByDescending(benchmarkResult => benchmarkResult.CompressionRatio)
+                .First();
+
             Console.WriteLine("");
             Console.WriteLine("*** RECOMMENDED CHOICES: ***");
             Console.WriteLine($"Best balanced (speed + compression): {bestOverall.Codec} @ {bestOverall.Level}");
-            Console.WriteLine($"  - Compression: {bestOverall.LayersCacheSizeString}, {bestWeighted.LayersCacheSizeString} {bestOverall.CompressionRatio:F2}x ({bestOverall.CompressionPercent:F2}% saved)");
+            Console.WriteLine($"  - Compression: {bestOverall.LayersCacheSizeString}, {bestOverall.CompressionRatio:F2}x ({bestOverall.CompressionPercent:F2}% saved)");
             Console.WriteLine($"  - Speed: {bestOverall.CompressionMBps:F2} MB/s");
             Console.WriteLine($"  - Efficiency: {bestOverall.EfficiencyScore:F2}");
 
             Console.WriteLine("");
-            Console.WriteLine($"Best for speed: {bestSpeed.Codec} @ {bestSpeed.Level} (Use with high RAM)");
-            Console.WriteLine($"  - Compression: {bestSpeed.LayersCacheSizeString}, {bestSpeed.CompressionRatio:F2}x ({bestSpeed.CompressionPercent:F2}% saved)");
-            Console.WriteLine($"  - Speed: {bestSpeed.CompressionMBps:F2} MB/s");
-            Console.WriteLine($"  - Weighted efficiency: {bestSpeed.WeightedEfficiencyScore:F2}");
-
-            Console.WriteLine("");
-            Console.WriteLine($"Best for maximum compression: {bestWeighted.Codec} @ {bestWeighted.Level}");
+            Console.WriteLine($"Best balanced, favoring compression: {bestWeighted.Codec} @ {bestWeighted.Level}");
             Console.WriteLine($"  - Compression: {bestWeighted.LayersCacheSizeString}, {bestWeighted.CompressionRatio:F2}x ({bestWeighted.CompressionPercent:F2}% saved)");
             Console.WriteLine($"  - Speed: {bestWeighted.CompressionMBps:F2} MB/s");
             Console.WriteLine($"  - Weighted efficiency: {bestWeighted.WeightedEfficiencyScore:F2}");
+
+            Console.WriteLine("");
+            Console.WriteLine($"Best for speed: {bestSpeed.Codec} @ {bestSpeed.Level}");
+            Console.WriteLine($"  - Compression: {bestSpeed.LayersCacheSizeString}, {bestSpeed.CompressionRatio:F2}x ({bestSpeed.CompressionPercent:F2}% saved)");
+            Console.WriteLine($"  - Speed: {bestSpeed.CompressionMBps:F2} MB/s");
+            Console.WriteLine($"  - Efficiency: {bestSpeed.EfficiencyScore:F2}");
+
+            Console.WriteLine("");
+            Console.WriteLine($"Best for maximum compression: {bestCompression.Codec} @ {bestCompression.Level}");
+            Console.WriteLine($"  - Compression: {bestCompression.LayersCacheSizeString}, {bestCompression.CompressionRatio:F2}x ({bestCompression.CompressionPercent:F2}% saved)");
+            Console.WriteLine($"  - Speed: {bestCompression.CompressionMBps:F2} MB/s");
+            Console.WriteLine($"  - Efficiency: {bestCompression.EfficiencyScore:F2}");
         });
 
         return command;

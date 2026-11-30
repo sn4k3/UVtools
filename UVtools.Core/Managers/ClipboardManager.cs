@@ -6,7 +6,6 @@
  *  of this license document, but changing it is not allowed.
  */
 using System;
-using CommunityToolkit.Mvvm.ComponentModel;
 using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -14,6 +13,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Threading;
 using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.ComponentModel;
 using UVtools.Core.Extensions;
 using UVtools.Core.FileFormats;
 using UVtools.Core.Layers;
@@ -56,7 +56,6 @@ public sealed class ClipboardItem : List<Layer>
     /// </summary>
     public bool CanRerun { get; internal set; } = true;
 
-
     public Operation Operation
     {
         get => _operation;
@@ -70,15 +69,21 @@ public sealed class ClipboardItem : List<Layer>
     #endregion
 
     #region Constructor
-    public ClipboardItem(FileFormat slicerFile, Operation operation, bool isFullBackup = false) : this(slicerFile, string.Empty, isFullBackup)
+    public ClipboardItem(FileFormat slicerFile, Operation operation, bool isFullBackup = false)
+        : this(slicerFile, string.Empty, isFullBackup)
     {
         Operation = operation;
         string description = operation.ToString();
-        if (!description.StartsWith(operation.Title)) description = $"{operation.Title}: {description}";
+        if (!description.StartsWith(operation.Title))
+            description = $"{operation.Title}: {description}";
         Description = description;
     }
 
-    public ClipboardItem(FileFormat slicerFile, string? description = null, bool isFullBackup = false)
+    public ClipboardItem(
+        FileFormat slicerFile,
+        string? description = null,
+        bool isFullBackup = false
+    )
     {
         LayerCount = slicerFile.LayerCount;
         LayerHeight = slicerFile.LayerHeight;
@@ -110,26 +115,31 @@ public sealed class ClipboardItem : List<Layer>
     internal static ClipboardItem Merge(ClipboardItem older, ClipboardItem newer)
     {
         // A full backup does not depend on the clips before it
-        if (newer.IsFullBackup) return newer;
+        if (newer.IsFullBackup)
+            return newer;
 
         var layers = new Layer?[newer.LayerCount];
         foreach (var layer in older)
         {
-            if (layer.Index < layers.Length) layers[layer.Index] = layer;
+            if (layer.Index < layers.Length)
+                layers[layer.Index] = layer;
         }
 
         foreach (var layer in newer)
         {
-            if (layer.Index < layers.Length) layers[layer.Index] = layer;
+            if (layer.Index < layers.Length)
+                layers[layer.Index] = layer;
         }
 
         var merged = new ClipboardItem(newer, older.IsFullBackup);
         foreach (var layer in layers)
         {
-            if (layer is not null) merged.Add(layer);
+            if (layer is not null)
+                merged.Add(layer);
         }
 
-        if (merged.Count == merged.LayerCount) merged.IsFullBackup = true;
+        if (merged.Count == merged.LayerCount)
+            merged.IsFullBackup = true;
         return merged;
     }
     #endregion
@@ -142,7 +152,10 @@ public sealed class ClipboardItem : List<Layer>
     #endregion
 }
 
-public sealed partial class ClipboardManager : ObservableObject, IList<ClipboardItem>, IMemoryTrimmable
+public sealed partial class ClipboardManager
+    : ObservableObject,
+        IList<ClipboardItem>,
+        IMemoryTrimmable
 {
     #region Properties
 
@@ -151,14 +164,17 @@ public sealed partial class ClipboardManager : ObservableObject, IList<Clipboard
     public FileFormat SlicerFile { get; set; } = null!;
 
     private int _currentIndex = -1;
+
     /// <summary>
     /// Gets the index of current item
     /// </summary>
-    public int CurrentIndex {
+    public int CurrentIndex
+    {
         get => _currentIndex;
         set
         {
-            if (_currentIndex == value) return;
+            if (_currentIndex == value)
+                return;
             value = Math.Clamp(value, -1, Count - 1);
             _currentIndex = value;
             if (value >= 0 && !SuppressRestore)
@@ -169,7 +185,8 @@ public sealed partial class ClipboardManager : ObservableObject, IList<Clipboard
                 Layer[] layers;
                 if (targetClip.IsFullBackup)
                 {
-                    if (!ReallocatedLayerCount && SlicerFile.LayerCount != targetClip.Count) ReallocatedLayerCount = true;
+                    if (!ReallocatedLayerCount && SlicerFile.LayerCount != targetClip.Count)
+                        ReallocatedLayerCount = true;
                     layers = targetClip.ToArray();
                 }
                 else
@@ -243,7 +260,8 @@ public sealed partial class ClipboardManager : ObservableObject, IList<Clipboard
         }
     }
 
-    public string CurrentIndexCountString => string.Format($"{{0:D{Count.DigitCount()}}}", CurrentIndex + 1);
+    public string CurrentIndexCountString =>
+        string.Format($"{{0:D{Count.DigitCount()}}}", CurrentIndex + 1);
 
     [ObservableProperty]
     public partial bool SuppressRestore { get; set; }
@@ -254,7 +272,8 @@ public sealed partial class ClipboardManager : ObservableObject, IList<Clipboard
     [ObservableProperty]
     public partial Layer[]? SnapshotLayers { get; private set; }
 
-    public ClipboardItem? CurrentClip => _currentIndex < 0 || _currentIndex >= Count ? null : this[_currentIndex];
+    public ClipboardItem? CurrentClip =>
+        _currentIndex < 0 || _currentIndex >= Count ? null : this[_currentIndex];
 
     public bool CanUndo => CurrentIndex < Count - 1;
     public bool CanRedo => CurrentIndex > 0;
@@ -262,8 +281,7 @@ public sealed partial class ClipboardManager : ObservableObject, IList<Clipboard
     #endregion
 
     #region Singleton
-    private static readonly Lazy<ClipboardManager> InstanceHolder =
-        new(() => []);
+    private static readonly Lazy<ClipboardManager> InstanceHolder = new(() => []);
 
     public static ClipboardManager Instance => InstanceHolder.Value;
     #endregion
@@ -293,7 +311,8 @@ public sealed partial class ClipboardManager : ObservableObject, IList<Clipboard
             return;
         }
 
-        if (Count == 0) return;
+        if (Count == 0)
+            return;
 
         Init(SlicerFile);
     }
@@ -306,6 +325,7 @@ public sealed partial class ClipboardManager : ObservableObject, IList<Clipboard
 
     public int Count => Items.Count;
     public bool IsReadOnly => false;
+
     public int IndexOf(ClipboardItem item) => Items.IndexOf(item);
 
     public void Insert(int index, ClipboardItem item) => Items.Insert(index, item);
@@ -352,7 +372,8 @@ public sealed partial class ClipboardManager : ObservableObject, IList<Clipboard
     {
         Clear();
         SlicerFile = slicerFile;
-        if (slicerFile is null || slicerFile.DecodeType == FileFormat.FileDecodeType.Partial) return;
+        if (slicerFile is null || slicerFile.DecodeType == FileFormat.FileDecodeType.Partial)
+            return;
         MemoryGovernor.Register(this);
         SuppressRestoreWork(() =>
         {
@@ -375,7 +396,8 @@ public sealed partial class ClipboardManager : ObservableObject, IList<Clipboard
 
     public void RestoreSnapshot()
     {
-        if (SnapshotLayers is null) return;
+        if (SnapshotLayers is null)
+            return;
         SlicerFile.Layers = SnapshotLayers;
         SnapshotLayers = null;
     }
@@ -389,7 +411,8 @@ public sealed partial class ClipboardManager : ObservableObject, IList<Clipboard
     /// <returns>The layer, or <see langword="null"/> when the clip doesn't exist or didn't have that layer.</returns>
     public Layer? GetLayerAtClip(int clipIndex, uint layerIndex)
     {
-        if (clipIndex < 0 || clipIndex >= Count) return null;
+        if (clipIndex < 0 || clipIndex >= Count)
+            return null;
 
         // The clips store the layers that changed, restoring one replays them from the nearest older full backup, so
         // the layer is the one of the newest clip, from the target to older clips, that has it
@@ -402,11 +425,13 @@ public sealed partial class ClipboardManager : ObservableObject, IList<Clipboard
             }
 
             // A clip with fewer layers truncated the older ones
-            if (layerIndex >= clip.LayerCount) return null;
+            if (layerIndex >= clip.LayerCount)
+                return null;
 
             foreach (var layer in clip)
             {
-                if (layer.Index == layerIndex) return layer;
+                if (layer.Index == layerIndex)
+                    return layer;
             }
         }
 
@@ -416,13 +441,19 @@ public sealed partial class ClipboardManager : ObservableObject, IList<Clipboard
     /// <summary>
     /// Collect differences and create a clip
     /// </summary>
-    public ClipboardItem? Clip(string? description = null, Layer[]? layers = null, bool doFullBackup = false)
+    public ClipboardItem? Clip(
+        string? description = null,
+        Layer[]? layers = null,
+        bool doFullBackup = false
+    )
     {
         ClipboardItem? safeClip = null;
         if (!doFullBackup)
         {
-            if (layers is not null) Snapshot(layers);
-            if (SnapshotLayers is null) throw new InvalidOperationException("A snapshot is required before perform a clip");
+            if (layers is not null)
+                Snapshot(layers);
+            if (SnapshotLayers is null)
+                throw new InvalidOperationException("A snapshot is required before perform a clip");
 
             if (SnapshotLayers.Length != SlicerFile.LayerCount)
             {
@@ -446,13 +477,15 @@ public sealed partial class ClipboardManager : ObservableObject, IList<Clipboard
         else
         {
             int layerIndex = 0;
-            for (;
-                 layerIndex < SlicerFile.LayerCount
-                 && layerIndex < SnapshotLayers!.Length;
-                 layerIndex++)
+            for (
+                ;
+                layerIndex < SlicerFile.LayerCount && layerIndex < SnapshotLayers!.Length;
+                layerIndex++
+            )
             {
                 //if(SnapshotLayers.Count - 1 < layerIndex) break;
-                if (SnapshotLayers[layerIndex].Equals(SlicerFile[layerIndex])) continue;
+                if (SnapshotLayers[layerIndex].Equals(SlicerFile[layerIndex]))
+                    continue;
                 clip.Add(SlicerFile[layerIndex].Clone());
             }
 
@@ -474,7 +507,7 @@ public sealed partial class ClipboardManager : ObservableObject, IList<Clipboard
 
         if (clip.Count == 0)
         {
-            if(Count > 0 && this[0].LayerCount == clip.LayerCount)
+            if (Count > 0 && this[0].LayerCount == clip.LayerCount)
                 return null;
         }
 
@@ -501,7 +534,8 @@ public sealed partial class ClipboardManager : ObservableObject, IList<Clipboard
             CurrentIndex = 0;
         });
 
-        if (CoreSettings.StoreUndoHistoryOnDisk) QueueMoveHistoryToDisk();
+        if (CoreSettings.StoreUndoHistoryOnDisk)
+            QueueMoveHistoryToDisk();
 
         return clip;
     }
@@ -513,7 +547,8 @@ public sealed partial class ClipboardManager : ObservableObject, IList<Clipboard
     private void LimitHistory()
     {
         var maximum = CoreSettings.MaximumUndoHistory;
-        if (maximum <= 0) return;
+        if (maximum <= 0)
+            return;
 
         // The oldest clip holds the original layers and is always kept
         while (Count > maximum + 1 && Count >= 3)
@@ -522,7 +557,8 @@ public sealed partial class ClipboardManager : ObservableObject, IList<Clipboard
             var newerIndex = olderIndex - 1;
             var merged = ClipboardItem.Merge(this[olderIndex], this[newerIndex]);
             merged.CanRerun = false;
-            if (!ReferenceEquals(merged, this[newerIndex])) this[newerIndex] = merged;
+            if (!ReferenceEquals(merged, this[newerIndex]))
+                this[newerIndex] = merged;
             RemoveAt(olderIndex);
         }
     }
@@ -563,7 +599,8 @@ public sealed partial class ClipboardManager : ObservableObject, IList<Clipboard
     public long MoveHistoryToDisk(LayerBlobStore? store, bool includeShared = false)
     {
         var slicerFile = SlicerFile;
-        if (store is null || slicerFile is null) return 0;
+        if (store is null || slicerFile is null)
+            return 0;
 
         HashSet<byte[]>? inUse = null;
         if (!includeShared)
@@ -573,44 +610,53 @@ public sealed partial class ClipboardManager : ObservableObject, IList<Clipboard
             foreach (var layer in fileLayers)
             {
                 // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
-                if (layer is not null) inUse.Add(layer.CompressedArrayInMemory);
+                if (layer is not null)
+                    inUse.Add(layer.CompressedArrayInMemory);
             }
         }
 
         long released = 0;
         void Move(Layer? layer)
         {
-            if (layer is null || layer.IsOnDisk) return;
-            if (inUse is not null && inUse.Contains(layer.CompressedArrayInMemory)) return;
+            if (layer is null || layer.IsOnDisk)
+                return;
+            if (inUse is not null && inUse.Contains(layer.CompressedArrayInMemory))
+                return;
             released += layer.TryMoveToDisk(store);
         }
 
         foreach (var clip in GetClipsCopy())
         {
-            for (var i = 0; i < clip.Count; i++) Move(clip[i]);
+            for (var i = 0; i < clip.Count; i++)
+                Move(clip[i]);
         }
 
         var snapshot = SnapshotLayers;
         if (snapshot is not null)
         {
-            foreach (var layer in snapshot) Move(layer);
+            foreach (var layer in snapshot)
+                Move(layer);
         }
 
         return released;
     }
 
     /// <summary>
-    /// Runs <see cref="MoveHistoryToDisk"/> in background, coalescing requests made while it runs.
+    /// Runs <see cref="MoveHistoryToDisk(bool)"/> in background, coalescing requests made while it runs.
     /// </summary>
     private void QueueMoveHistoryToDisk()
     {
-        if (LayerBlobStore.Session is null) return;
+        if (LayerBlobStore.Session is null)
+            return;
         while (true)
         {
             var state = Volatile.Read(ref _moveHistoryToDiskState);
-            if (state == 2) return;
-            if (Interlocked.CompareExchange(ref _moveHistoryToDiskState, state + 1, state) != state) continue;
-            if (state == 1) return; // The running task will run again
+            if (state == 2)
+                return;
+            if (Interlocked.CompareExchange(ref _moveHistoryToDiskState, state + 1, state) != state)
+                continue;
+            if (state == 1)
+                return; // The running task will run again
             break;
         }
 
@@ -642,12 +688,18 @@ public sealed partial class ClipboardManager : ObservableObject, IList<Clipboard
     /// <summary>
     /// Collect differences and create a clip
     /// </summary>
-    public ClipboardItem? Clip(Operation operation, Layer[]? layersSnapshot = null, bool doFullBackup = false)
+    public ClipboardItem? Clip(
+        Operation operation,
+        Layer[]? layersSnapshot = null,
+        bool doFullBackup = false
+    )
     {
         string description = operation.ToString();
-        if (!description.StartsWith(operation.Title)) description = $"{operation.Title}: {description}";
+        if (!description.StartsWith(operation.Title))
+            description = $"{operation.Title}: {description}";
         var clip = Clip(description, layersSnapshot, doFullBackup);
-        if (clip is null) return null;
+        if (clip is null)
+            return null;
         clip.Operation = operation;
         clip.CanRerun = operation is not OperationEditVoxelObject;
         return clip;
@@ -655,17 +707,20 @@ public sealed partial class ClipboardManager : ObservableObject, IList<Clipboard
 
     public void Undo()
     {
-        if (!CanUndo) return;
+        if (!CanUndo)
+            return;
         CurrentIndex++;
     }
 
     public void Redo()
     {
-        if (!CanRedo) return;
+        if (!CanRedo)
+            return;
         CurrentIndex--;
     }
 
-    public void SetToOldest() => CurrentIndex = Count-1;
+    public void SetToOldest() => CurrentIndex = Count - 1;
+
     public void SetToNewest() => CurrentIndex = 0;
 
     #endregion

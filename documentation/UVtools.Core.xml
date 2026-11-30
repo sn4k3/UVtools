@@ -10616,7 +10616,7 @@
             Inverts the plate so the artwork is dark against a lit background.
             </summary>
             <param name="mat">Plate to invert</param>
-            <param name="area">Region to light, or null for the whole plate</param>
+            <param name="areas">Regions to light, or null for the whole plate</param>
             <remarks>
             <para>Must run once per plate, never per file. Composing several files applies it once each, and every
             pass flips the area again: an even number of files cancels out, and whatever was drawn after the first

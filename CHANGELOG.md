@@ -44,6 +44,8 @@
   values instead of failing. When the file has no machine name, the chosen name is set on the file (#1168)
 - (Add) The 3D Model Estimates HUD shows estimated resin used through the selected layer and resin remaining
   in mL and grams (#1167)
+- (Add) Layer compression codec: TIFF (lossless, Adobe Deflate). It compresses layers less than PNG and is slower to
+  decompress, it is only an alternative for testing and comparison
 - (Fix) PCB exposure: Gerber tracks, arcs and aperture macro vector lines now keep their physical width on printers
   with non-square pixels, preserving gaps between tracks. Macro vector lines now have square ends (#1166)
 - (Change) Default layer compression codec from Deflate@Optimal to Zstd@Fastest
