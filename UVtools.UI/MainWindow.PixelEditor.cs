@@ -6,6 +6,8 @@
  *  of this license document, but changing it is not allowed.
  */
 
+#region
+
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -20,12 +22,14 @@ using Emgu.CV.CvEnum;
 using EmguExtensions;
 using SkiaSharp;
 using SukiUI.MessageBox;
+using UVtools.Core.Extensions;
 using UVtools.Core.Layers;
 using UVtools.Core.PixelEditor;
-using UVtools.Core.Extensions;
 using UVtools.UI.Extensions;
 using UVtools.UI.Structures;
 using DrawingExtensions = UVtools.Core.Extensions.DrawingExtensions;
+
+#endregion
 
 namespace UVtools.UI;
 
@@ -40,6 +44,7 @@ public partial class MainWindow
     public PixelDrainHole DrawingPixelDrainHole { get; } = new();
 
     private PixelStroke? _pendingPixelStroke;
+    private bool _drawingSelectionRefreshPending;
 
     public RangeObservableCollection<PixelOperation> DrawingPixelDrawingProfiles { get; } = [];
     public RangeObservableCollection<PixelOperation> DrawingPixelTextProfiles { get; } = [];
@@ -75,31 +80,62 @@ public partial class MainWindow
 
     private void DrawingsGrid_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (DrawingsGrid.SelectedItem is not PixelOperation operation)
+        if (_drawingSelectionRefreshPending || Drawings.Count == 0)
         {
-            ShowLayer();
             return;
         }
 
-        var location = operation.Location;
+        // Refreshing the layer can update other grids while ProDataGrid is still updating its rows.
+        _drawingSelectionRefreshPending = true;
+        Dispatcher.UIThread.Post(
+            () =>
+            {
+                _drawingSelectionRefreshPending = false;
+                // Applying or clearing all edits already refreshes the preview.
+                if (!IsPixelEditorActive || Drawings.Count == 0)
+                {
+                    return;
+                }
 
-        if (Settings.LayerPreview.ZoomIssues ^ ((_globalModifiers & KeyModifiers.Alt) != 0))
-        {
-            CenterLayerAt(new Rectangle(location, operation.Size), AppSettings.LockedZoomLevel);
-        }
-        else
-        {
-            CenterLayerAt(location);
-        }
+                if (DrawingsGrid.SelectedItem is not PixelOperation operation)
+                {
+                    ShowLayer();
+                    return;
+                }
 
+                var location = operation.Location;
+                if (Settings.LayerPreview.ZoomIssues ^ ((_globalModifiers & KeyModifiers.Alt) != 0))
+                {
+                    CenterLayerAt(
+                        new Rectangle(location, operation.Size),
+                        AppSettings.LockedZoomLevel
+                    );
+                }
+                else
+                {
+                    CenterLayerAt(location);
+                }
 
-        ForceUpdateActualLayer(operation.LayerIndex);
+                ForceUpdateActualLayer(operation.LayerIndex);
+            },
+            DispatcherPriority.Loaded
+        );
     }
 
-    private void DrawingsGrid_OnCellPointerPressed(object? sender, DataGridCellPointerPressedEventArgs e)
+    private void DrawingsGrid_OnCellPointerPressed(
+        object? sender,
+        DataGridCellPointerPressedEventArgs e
+    )
     {
-        if (e.PointerPressedEventArgs.ClickCount == 2) return;
-        if (DrawingsGrid.SelectedItem is not MainIssue) return;
+        if (e.PointerPressedEventArgs.ClickCount == 2)
+        {
+            return;
+        }
+
+        if (DrawingsGrid.SelectedItem is not MainIssue)
+        {
+            return;
+        }
         // Double-clicking an issue will center and zoom into the
         // selected issue. Left-click on an issue will zoom to fit.
 
@@ -125,9 +161,10 @@ public partial class MainWindow
                 foreach (var item in Drawings)
                 {
                     if (!selectedItems.Contains(item))
+                    {
                         DrawingsGrid.SelectedItems.Add(item);
+                    }
                 }
-
 
                 break;
             case Key.Delete:
@@ -139,7 +176,11 @@ public partial class MainWindow
     [RelayCommand]
     public void OnClickDrawingRemove()
     {
-        if (DrawingsGrid.SelectedItems.Count == 0) return;
+        if (DrawingsGrid.SelectedItems.Count == 0)
+        {
+            return;
+        }
+
         Drawings.RemoveRange(DrawingsGrid.SelectedItems.Cast<PixelOperation>());
         ShowLayer();
     }
@@ -147,9 +188,21 @@ public partial class MainWindow
     [RelayCommand]
     public async Task OnClickDrawingClear()
     {
-        if (Drawings.Count == 0) return;
-        if (await this.MessageBoxQuestion($"Are you sure you want to clear {Drawings.Count} operations?",
-                "Clear pixel editor operations?") != SukiMessageBoxResult.Yes) return;
+        if (Drawings.Count == 0)
+        {
+            return;
+        }
+
+        if (
+            await this.MessageBoxQuestion(
+                $"Are you sure you want to clear {Drawings.Count} operations?",
+                "Clear pixel editor operations?"
+            ) != SukiMessageBoxResult.Yes
+        )
+        {
+            return;
+        }
+
         Drawings.Clear();
         ShowLayer();
     }
@@ -161,13 +214,15 @@ public partial class MainWindow
 
         if ((keyModifiers & KeyModifiers.Control) != 0)
         {
-            if (Drawings.RemoveAll(operation =>
+            if (
+                Drawings.RemoveAll(operation =>
                 {
                     Rectangle rect = new(operation.Location, operation.Size);
                     rect.X -= operation.Size.Width / 2;
                     rect.Y -= operation.Size.Height / 2;
                     return rect.Contains(location);
-                }) > 0)
+                }) > 0
+            )
             {
                 ShowLayer();
             }
@@ -200,7 +255,7 @@ public partial class MainWindow
                 PixelBrightness = DrawingPixelDrawing.PixelBrightness,
                 IsAdd = isAdd,
                 LayersBelow = DrawingPixelDrawing.LayersBelow,
-                LayersAbove = DrawingPixelDrawing.LayersAbove
+                LayersAbove = DrawingPixelDrawing.LayersAbove,
             };
             if (_pendingPixelStroke.AddPoint(location))
             {
@@ -211,19 +266,36 @@ public partial class MainWindow
         }
         else if (SelectedPixelOperationTabIndex == (byte)PixelOperation.PixelOperationType.Text)
         {
-            if (string.IsNullOrEmpty(DrawingPixelText.Text) || DrawingPixelText.FontScale < 0.2) return;
+            if (string.IsNullOrEmpty(DrawingPixelText.Text) || DrawingPixelText.FontScale < 0.2)
+            {
+                return;
+            }
 
             var drawings = new List<PixelOperation>();
-            var minLayer = SlicerFile!.SanitizeLayerIndex((int)ActualLayer - (int)DrawingPixelText.LayersBelow);
-            var maxLayer = SlicerFile!.SanitizeLayerIndex(ActualLayer + DrawingPixelText.LayersAbove);
+            var minLayer = SlicerFile!.SanitizeLayerIndex(
+                (int)ActualLayer - (int)DrawingPixelText.LayersBelow
+            );
+            var maxLayer = SlicerFile!.SanitizeLayerIndex(
+                ActualLayer + DrawingPixelText.LayersAbove
+            );
 
             for (var layerIndex = minLayer; layerIndex <= maxLayer; layerIndex++)
             {
-                var operationText = new PixelText(layerIndex, location, DrawingPixelText.LineType,
-                    DrawingPixelText.Font, DrawingPixelText.FontScale, DrawingPixelText.Thickness,
-                    DrawingPixelText.Text, DrawingPixelText.Mirror, DrawingPixelText.LineAlignment,
-                    DrawingPixelText.Angle, DrawingPixelText.RemovePixelBrightness, DrawingPixelText.PixelBrightness,
-                    isAdd);
+                var operationText = new PixelText(
+                    layerIndex,
+                    location,
+                    DrawingPixelText.LineType,
+                    DrawingPixelText.Font,
+                    DrawingPixelText.FontScale,
+                    DrawingPixelText.Thickness,
+                    DrawingPixelText.Text,
+                    DrawingPixelText.Mirror,
+                    DrawingPixelText.LineAlignment,
+                    DrawingPixelText.Angle,
+                    DrawingPixelText.RemovePixelBrightness,
+                    DrawingPixelText.PixelBrightness,
+                    isAdd
+                );
 
                 //if (PixelHistory.Contains(operation)) continue;
                 //PixelHistory.Add(operation);
@@ -248,15 +320,27 @@ public partial class MainWindow
         }
         else if (SelectedPixelOperationTabIndex == (byte)PixelOperation.PixelOperationType.Fill)
         {
-            if (!isAdd && LayerCache.Image!.GetByte(location) == 0) return;
+            if (!isAdd && LayerCache.Image!.GetByte(location) == 0)
+            {
+                return;
+            }
 
             var drawings = new List<PixelOperation>();
-            var minLayer = SlicerFile!.SanitizeLayerIndex((int)ActualLayer - (int)DrawingPixelFill.LayersBelow);
-            var maxLayer = SlicerFile!.SanitizeLayerIndex(ActualLayer + DrawingPixelFill.LayersAbove);
+            var minLayer = SlicerFile!.SanitizeLayerIndex(
+                (int)ActualLayer - (int)DrawingPixelFill.LayersBelow
+            );
+            var maxLayer = SlicerFile!.SanitizeLayerIndex(
+                ActualLayer + DrawingPixelFill.LayersAbove
+            );
             for (var layerIndex = minLayer; layerIndex <= maxLayer; layerIndex++)
             {
-                var operationFill = new PixelFill(layerIndex, location, DrawingPixelFill.ErasePixelBrightness,
-                    DrawingPixelFill.PixelBrightness, isAdd);
+                var operationFill = new PixelFill(
+                    layerIndex,
+                    location,
+                    DrawingPixelFill.ErasePixelBrightness,
+                    DrawingPixelFill.PixelBrightness,
+                    isAdd
+                );
 
                 //if (PixelHistory.Contains(operation)) continue;
                 drawings.Add(operationFill);
@@ -282,31 +366,56 @@ public partial class MainWindow
         }
         else if (SelectedPixelOperationTabIndex == (byte)PixelOperation.PixelOperationType.Supports)
         {
-            if (_actualLayer == 0) return;
-            var operationSupport = new PixelSupport(ActualLayer, location,
-                DrawingPixelSupport.TipDiameter, DrawingPixelSupport.PillarDiameter,
-                DrawingPixelSupport.BaseDiameter, DrawingPixelSupport.PixelBrightness);
+            if (_actualLayer == 0)
+            {
+                return;
+            }
+
+            var operationSupport = new PixelSupport(
+                ActualLayer,
+                location,
+                DrawingPixelSupport.TipDiameter,
+                DrawingPixelSupport.PillarDiameter,
+                DrawingPixelSupport.BaseDiameter,
+                DrawingPixelSupport.PixelBrightness
+            );
 
             //if (PixelHistory.Contains(operation)) return;
             AddDrawing(operationSupport);
 
-            LayerCache.ImageBgra.DrawCircle(location,
+            LayerCache.ImageBgra.DrawCircle(
+                location,
                 SlicerFile!.PixelsToNormalizedPitch(operationSupport.TipDiameter / 2),
-                Settings.PixelEditor.SupportsColor.ToMCvScalar(), -1);
+                Settings.PixelEditor.SupportsColor.ToMCvScalar(),
+                -1
+            );
             RefreshLayerImage();
             return;
         }
-        else if (SelectedPixelOperationTabIndex == (byte)PixelOperation.PixelOperationType.DrainHole)
+        else if (
+            SelectedPixelOperationTabIndex == (byte)PixelOperation.PixelOperationType.DrainHole
+        )
         {
-            if (_actualLayer == 0) return;
-            var operationDrainHole = new PixelDrainHole(ActualLayer, location, DrawingPixelDrainHole.Diameter);
+            if (_actualLayer == 0)
+            {
+                return;
+            }
+
+            var operationDrainHole = new PixelDrainHole(
+                ActualLayer,
+                location,
+                DrawingPixelDrainHole.Diameter
+            );
 
             //if (PixelHistory.Contains(operation)) return;
             AddDrawing(operationDrainHole);
 
-            LayerCache.ImageBgra.DrawCircle(location,
+            LayerCache.ImageBgra.DrawCircle(
+                location,
                 SlicerFile!.PixelsToNormalizedPitch(operationDrainHole.Diameter / 2),
-                Settings.PixelEditor.DrainHoleColor.ToMCvScalar(), -1);
+                Settings.PixelEditor.DrainHoleColor.ToMCvScalar(),
+                -1
+            );
             RefreshLayerImage();
             return;
         }
@@ -324,14 +433,20 @@ public partial class MainWindow
     /// <param name="isAdd">True to add pixels, false to remove.</param>
     private void DrawPixelBrushPreview(PixelDrawing operationDrawing, Point location, bool isAdd)
     {
-        if (SlicerFile is null) return;
+        if (SlicerFile is null)
+        {
+            return;
+        }
+
         var color = isAdd
             ? Settings.PixelEditor.AddPixelColor
             : Settings.PixelEditor.RemovePixelColor;
 
         if (operationDrawing.BrushSize == 1)
         {
-            LayerCache.DrawOnCanvas(canvas => canvas.DrawPoint(location.X, location.Y, new SKColor(color.ToUint32())));
+            LayerCache.DrawOnCanvas(canvas =>
+                canvas.DrawPoint(location.X, location.Y, new SKColor(color.ToUint32()))
+            );
             LayerImageBox.InvalidateImage();
             return;
         }
@@ -344,7 +459,9 @@ public partial class MainWindow
             {
                 var (point1, point2) = DrawingExtensions.GetLineEndpoints(
                     SlicerFile!.PixelsToNormalizedPitchF(operationDrawing.BrushSize),
-                    new PointF(location.X, location.Y), angle);
+                    new PointF(location.X, location.Y),
+                    angle
+                );
 
                 using var linePaint = new SKPaint
                 {
@@ -352,10 +469,12 @@ public partial class MainWindow
                     Color = new SKColor(color.ToUint32()),
                     IsStroke = operationDrawing.Thickness >= 0,
                     StrokeWidth = operationDrawing.Thickness,
-                    StrokeCap = SKStrokeCap.Round
+                    StrokeCap = SKStrokeCap.Round,
                 };
 
-                LayerCache.DrawOnCanvas(canvas => canvas.DrawLine(point1.X, point1.Y, point2.X, point2.Y, linePaint));
+                LayerCache.DrawOnCanvas(canvas =>
+                    canvas.DrawLine(point1.X, point1.Y, point2.X, point2.Y, linePaint)
+                );
                 break;
             }
             case PixelDrawing.BrushShapeType.Circle:
@@ -365,9 +484,16 @@ public partial class MainWindow
                     IsAntialias = operationDrawing.LineType == LineType.AntiAlias,
                     Color = new SKColor(color.ToUint32()),
                     IsStroke = operationDrawing.Thickness >= 0,
-                    StrokeWidth = operationDrawing.Thickness
+                    StrokeWidth = operationDrawing.Thickness,
                 };
-                LayerCache.DrawOnCanvas(canvas => canvas.DrawCircle(location.X, location.Y, operationDrawing.BrushSize / 2f, circlePaint));
+                LayerCache.DrawOnCanvas(canvas =>
+                    canvas.DrawCircle(
+                        location.X,
+                        location.Y,
+                        operationDrawing.BrushSize / 2f,
+                        circlePaint
+                    )
+                );
                 break;
             }
             default:
@@ -375,7 +501,9 @@ public partial class MainWindow
                 var vertices = DrawingExtensions.GetAlignedPolygonVertices(
                     (byte)operationDrawing.BrushShape,
                     SlicerFile.PixelsToNormalizedPitchF(operationDrawing.BrushSize),
-                    location, angle);
+                    location,
+                    angle
+                );
 
                 using var linePaint = new SKPaint
                 {
@@ -383,7 +511,7 @@ public partial class MainWindow
                     Color = new SKColor(color.ToUint32()),
                     IsStroke = true,
                     StrokeWidth = operationDrawing.Thickness,
-                    StrokeJoin = SKStrokeJoin.Round
+                    StrokeJoin = SKStrokeJoin.Round,
                 };
 
                 using var fillPaint = new SKPaint
@@ -392,7 +520,7 @@ public partial class MainWindow
                     Color = new SKColor(color.ToUint32()),
                     IsStroke = operationDrawing.Thickness >= 0,
                     StrokeWidth = operationDrawing.Thickness,
-                    StrokeJoin = SKStrokeJoin.Round
+                    StrokeJoin = SKStrokeJoin.Round,
                 };
 
                 using var path = new SKPath();
@@ -408,10 +536,22 @@ public partial class MainWindow
                     canvas.DrawPoint(vertices[0].X, vertices[0].Y, linePaint);
                     for (var i = 1; i < vertices.Length; i++)
                     {
-                        canvas.DrawLine(vertices[i - 1].X, vertices[i - 1].Y, vertices[i].X, vertices[i].Y, linePaint);
+                        canvas.DrawLine(
+                            vertices[i - 1].X,
+                            vertices[i - 1].Y,
+                            vertices[i].X,
+                            vertices[i].Y,
+                            linePaint
+                        );
                         canvas.DrawPoint(vertices[i].X, vertices[i].Y, linePaint);
                     }
-                    canvas.DrawLine(vertices[0].X, vertices[0].Y, vertices[^1].X, vertices[^1].Y, linePaint);
+                    canvas.DrawLine(
+                        vertices[0].X,
+                        vertices[0].Y,
+                        vertices[^1].X,
+                        vertices[^1].Y,
+                        linePaint
+                    );
                     canvas.DrawPath(path, fillPaint);
                 });
 
@@ -428,14 +568,25 @@ public partial class MainWindow
     /// </summary>
     private void DrawPendingStrokePreview()
     {
-        if (_pendingPixelStroke is null || _pendingPixelStroke.Points.Count == 0) return;
+        if (_pendingPixelStroke is null || _pendingPixelStroke.Points.Count == 0)
+        {
+            return;
+        }
+
         var currentPoint = _pendingPixelStroke.Points[^1];
 
-        var operationDrawing = new PixelDrawing(ActualLayer, currentPoint,
-            _pendingPixelStroke.LineType, _pendingPixelStroke.BrushShape, _pendingPixelStroke.RotationAngle,
-            _pendingPixelStroke.BrushSize, _pendingPixelStroke.Thickness,
-            _pendingPixelStroke.RemovePixelBrightness, _pendingPixelStroke.PixelBrightness,
-            _pendingPixelStroke.IsAdd);
+        var operationDrawing = new PixelDrawing(
+            ActualLayer,
+            currentPoint,
+            _pendingPixelStroke.LineType,
+            _pendingPixelStroke.BrushShape,
+            _pendingPixelStroke.RotationAngle,
+            _pendingPixelStroke.BrushSize,
+            _pendingPixelStroke.Thickness,
+            _pendingPixelStroke.RemovePixelBrightness,
+            _pendingPixelStroke.PixelBrightness,
+            _pendingPixelStroke.IsAdd
+        );
 
         if (_pendingPixelStroke.Points.Count == 1)
         {
@@ -461,14 +612,21 @@ public partial class MainWindow
             return;
         }
 
-        var operationStroke = new PixelStroke(ActualLayer, _pendingPixelStroke.Points,
-            _pendingPixelStroke.LineType, _pendingPixelStroke.BrushShape, _pendingPixelStroke.RotationAngle,
-            _pendingPixelStroke.BrushSize, _pendingPixelStroke.Thickness,
-            _pendingPixelStroke.RemovePixelBrightness, _pendingPixelStroke.PixelBrightness,
-            _pendingPixelStroke.IsAdd)
+        var operationStroke = new PixelStroke(
+            ActualLayer,
+            _pendingPixelStroke.Points,
+            _pendingPixelStroke.LineType,
+            _pendingPixelStroke.BrushShape,
+            _pendingPixelStroke.RotationAngle,
+            _pendingPixelStroke.BrushSize,
+            _pendingPixelStroke.Thickness,
+            _pendingPixelStroke.RemovePixelBrightness,
+            _pendingPixelStroke.PixelBrightness,
+            _pendingPixelStroke.IsAdd
+        )
         {
             LayersBelow = _pendingPixelStroke.LayersBelow,
-            LayersAbove = _pendingPixelStroke.LayersAbove
+            LayersAbove = _pendingPixelStroke.LayersAbove,
         };
 
         _pendingPixelStroke = null;
@@ -509,19 +667,25 @@ public partial class MainWindow
         if (exitEditor)
         {
             result = await this.MessageBoxQuestion(
-                "There are edit operations that have not been applied.  " +
-                "Would you like to apply all operations before closing the editor?",
-                "Closing image editor?", SukiMessageBoxButtons.YesNoCancel);
+                "There are edit operations that have not been applied.  "
+                    + "Would you like to apply all operations before closing the editor?",
+                "Closing image editor?",
+                SukiMessageBoxButtons.YesNoCancel
+            );
         }
         else
         {
             result = await this.MessageBoxQuestion(
                 "Are you sure you want to apply all operations?",
-                "Apply image editor changes?");
+                "Apply image editor changes?"
+            );
 
             // For the "apply" case, We aren't exiting the editor, so map "No" to "Cancel" here
             // in order to prevent pixel history from being cleared.
-            result = result == SukiMessageBoxResult.No ? SukiMessageBoxResult.Cancel : SukiMessageBoxResult.Yes;
+            result =
+                result == SukiMessageBoxResult.No
+                    ? SukiMessageBoxResult.Cancel
+                    : SukiMessageBoxResult.Yes;
         }
 
         if (result == SukiMessageBoxResult.Cancel)
@@ -539,26 +703,30 @@ public partial class MainWindow
             bool task;
             try
             {
-                task = await Task.Run(() =>
-                {
-                    try
+                task = await Task.Run(
+                    () =>
                     {
-                        SlicerFile!.DrawModifications(Drawings, Progress);
-                        return true;
-                    }
-                    catch (OperationCanceledException)
-                    {
-                    }
-                    catch (Exception ex)
-                    {
-                        Dispatcher.UIThread.InvokeAsync(async () =>
+                        try
                         {
-                            await this.MessageBoxError(ex.ToString(), "Drawing operation failed!");
-                        });
-                    }
+                            SlicerFile!.DrawModifications(Drawings, Progress);
+                            return true;
+                        }
+                        catch (OperationCanceledException) { }
+                        catch (Exception ex)
+                        {
+                            Dispatcher.UIThread.InvokeAsync(async () =>
+                            {
+                                await this.MessageBoxError(
+                                    ex.ToString(),
+                                    "Drawing operation failed!"
+                                );
+                            });
+                        }
 
-                    return false;
-                }, Progress.Token);
+                        return false;
+                    },
+                    Progress.Token
+                );
             }
             finally
             {
@@ -588,11 +756,15 @@ public partial class MainWindow
                     var lastLayer = item.LayerIndex;
                     if (item is PixelStroke stroke)
                     {
-                        firstLayer = stroke.LayersBelow >= stroke.LayerIndex
-                            ? 0
-                            : stroke.LayerIndex - stroke.LayersBelow;
-                        lastLayer = (uint)Math.Min(SlicerFile!.LastLayerIndex,
-                            (ulong)stroke.LayerIndex + stroke.LayersAbove);
+                        firstLayer =
+                            stroke.LayersBelow >= stroke.LayerIndex
+                                ? 0
+                                : stroke.LayerIndex - stroke.LayersBelow;
+                        lastLayer = (uint)
+                            Math.Min(
+                                SlicerFile!.LastLayerIndex,
+                                (ulong)stroke.LayerIndex + stroke.LayersAbove
+                            );
                     }
 
                     for (var layerIndex = firstLayer; layerIndex <= lastLayer; layerIndex++)
@@ -612,7 +784,10 @@ public partial class MainWindow
         Drawings.Clear();
         ShowLayer();
 
-        if (exitEditor || (Settings.PixelEditor.CloseEditorOnApply && result == SukiMessageBoxResult.Yes))
+        if (
+            exitEditor
+            || Settings.PixelEditor.CloseEditorOnApply && result == SukiMessageBoxResult.Yes
+        )
         {
             IsPixelEditorActive = false;
             if (!ReferenceEquals(LastSelectedTabItem, TabPixelEditor))

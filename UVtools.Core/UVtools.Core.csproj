@@ -22,11 +22,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="DotNext" Version="6.14.1" />
+    <PackageReference Include="DotNext" Version="6.16.0" />
     <PackageReference Include="EmguExtensions" Version="0.4.2" />
     <PackageReference
       Include="Microsoft.SourceLink.GitHub"
-      Version="11.0.100"
+      Version="11.0.101"
       PrivateAssets="All"
     />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Scripting" Version="5.12.0" />

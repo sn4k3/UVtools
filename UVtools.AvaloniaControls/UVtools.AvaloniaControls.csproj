@@ -31,7 +31,7 @@
   <ItemGroup>
     <PackageReference
       Include="Microsoft.SourceLink.GitHub"
-      Version="11.0.100"
+      Version="11.0.101"
       PrivateAssets="All"
     />
     <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
