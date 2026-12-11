@@ -1,6 +1,6 @@
 # Changelog
 
-## /12/2026 - v7.2.1
+## 11/12/2026 - v7.2.1
 
 - (Fix) Pixel editor preview updates now wait for the grid to finish processing selection changes, reducing the risk of a crash when applying edits (#1173)
 - (Fix) Edit print parameters preserves layer Z positions when changing wait times (#1172)
@@ -19,6 +19,7 @@
 - (Fix) Adjust layer height allows moving a layer exactly to Z = 0
 - (Fix) Millimetre-to-pixel conversion preserves dimensions that land exactly on a pixel
 - (Fix) CTB exposure times and transition exposure steps retain their hundredth-second midpoint rounding
+- (Upgrade) .NET from 11.0.0 to 11.0.1
 
 ## 29/11/2026 - v7.2.0
 
