@@ -22,7 +22,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="DotNext" Version="6.16.0" />
+    <PackageReference Include="DotNext" Version="6.17.0" />
     <PackageReference Include="EmguExtensions" Version="0.4.2" />
     <PackageReference
       Include="Microsoft.SourceLink.GitHub"

@@ -2,7 +2,8 @@
 
 ## /12/2026 - v7.2.1
 
-- (Fix) Pixel editor preview updates now wait for the grid to finish processing selection changes, reducing the risk of a crash when applying edits (#1173).
+- (Fix) Pixel editor preview updates now wait for the grid to finish processing selection changes, reducing the risk of a crash when applying edits (#1173)
+- (Fix) Edit print parameters preserves layer Z positions when changing wait times (#1172)
 
 ## 29/11/2026 - v7.2.0
 

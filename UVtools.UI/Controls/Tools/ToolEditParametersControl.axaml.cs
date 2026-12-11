@@ -1,11 +1,14 @@
-﻿using Avalonia;
-using Avalonia.Controls;
-using Avalonia.Interactivity;
-using Avalonia.Layout;
+﻿#region
+
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Globalization;
 using System.Threading.Tasks;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.Layout;
 using Material.Icons;
 using Material.Icons.Avalonia;
 using SukiUI.Theme;
@@ -14,6 +17,8 @@ using UVtools.Core.FileFormats;
 using UVtools.Core.Operations;
 using UVtools.UI.Windows;
 using ZLinq;
+
+#endregion
 
 namespace UVtools.UI.Controls.Tools;
 
@@ -27,6 +32,7 @@ public partial class ToolEditParametersControl : ToolControl
     {
         private readonly FileFormat _slicerFile;
         private readonly FileFormat.PrintParameterModifier _limitsModifier;
+        private readonly decimal _initialDisplayedValue;
         private bool _isCoercing;
 
         public FileFormat.PrintParameterModifier Modifier { get; }
@@ -42,18 +48,35 @@ public partial class ToolEditParametersControl : ToolControl
         /// <param name="slicerFile">File that stores the value, it defines the limits of the values that can be stored</param>
         /// <param name="modifier">Modifier to edit</param>
         /// <param name="limitsModifier">Modifier that defines the limits, when <paramref name="modifier"/> is a copy</param>
-        public RowControl(FileFormat slicerFile, FileFormat.PrintParameterModifier modifier,
-            FileFormat.PrintParameterModifier? limitsModifier = null)
+        public RowControl(
+            FileFormat slicerFile,
+            FileFormat.PrintParameterModifier modifier,
+            FileFormat.PrintParameterModifier? limitsModifier = null
+        )
         {
             _slicerFile = slicerFile;
             _limitsModifier = limitsModifier ?? modifier;
             Modifier = modifier;
 
             var constraints = slicerFile.GetPrintParameterModifierConstraints(_limitsModifier);
-            modifier.NewValue = slicerFile.CoercePrintParameterModifierValue(_limitsModifier, modifier.OldValue);
-            var label = ReferenceEquals(modifier, FileFormat.PrintParameterModifier.BottomLayerCount)
+            // Rounding or clamping the displayed value must not mark the stored value as edited.
+            _initialDisplayedValue = slicerFile.CoercePrintParameterModifierValue(
+                _limitsModifier,
+                modifier.OldValue
+            );
+            modifier.NewValue = modifier.OldValue;
+            var label = ReferenceEquals(
+                modifier,
+                FileFormat.PrintParameterModifier.BottomLayerCount
+            )
                 ? modifier.Name
-                : modifier.Name.Replace("Bottom ", string.Empty, StringComparison.InvariantCultureIgnoreCase).FirstCharToUpper();
+                : modifier
+                    .Name.Replace(
+                        "Bottom ",
+                        string.Empty,
+                        StringComparison.InvariantCultureIgnoreCase
+                    )
+                    .FirstCharToUpper();
 
             var stackPanel = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5 };
 
@@ -65,11 +88,16 @@ public partial class ToolEditParametersControl : ToolControl
             {
                 stackPanel.Children.Add(new MaterialIcon { Kind = MaterialIconKind.Fire });
             }
-            else if (ReferenceEquals(modifier, FileFormat.PrintParameterModifier.TransitionLayerCount))
+            else if (
+                ReferenceEquals(modifier, FileFormat.PrintParameterModifier.TransitionLayerCount)
+            )
             {
                 stackPanel.Children.Add(new MaterialIcon { Kind = MaterialIconKind.Layers });
             }
-            else if (label.Contains("delay", StringComparison.InvariantCultureIgnoreCase) || label.Contains("wait", StringComparison.InvariantCultureIgnoreCase))
+            else if (
+                label.Contains("delay", StringComparison.InvariantCultureIgnoreCase)
+                || label.Contains("wait", StringComparison.InvariantCultureIgnoreCase)
+            )
             {
                 stackPanel.Children.Add(new MaterialIcon { Kind = MaterialIconKind.Stopwatch });
             }
@@ -110,9 +138,10 @@ public partial class ToolEditParametersControl : ToolControl
 
             FirstColumn = stackPanel;
 
-
-
-            if (!string.IsNullOrWhiteSpace(modifier.Description)) ToolTip.SetTip(Name, modifier.Description);
+            if (!string.IsNullOrWhiteSpace(modifier.Description))
+            {
+                ToolTip.SetTip(Name, modifier.Description);
+            }
 
             NumericUpDown = new NumericUpDown
             {
@@ -123,19 +152,25 @@ public partial class ToolEditParametersControl : ToolControl
                 Minimum = constraints.Minimum,
                 Maximum = constraints.Maximum,
                 Increment = constraints.Increment,
-                FormatString = constraints.DecimalPlates > 0 ? $"F{constraints.DecimalPlates}" : string.Empty,
-                Value = modifier.NewValue,
+                FormatString =
+                    constraints.DecimalPlates > 0 ? $"F{constraints.DecimalPlates}" : string.Empty,
+                Value = _initialDisplayedValue,
                 Tag = this,
                 //Width = 100,
                 MinWidth = 320,
-                ClipValueToMinMax = true
+                ClipValueToMinMax = true,
             };
 
-            NumericUpDownExtensions.SetPrefix(NumericUpDown, $"({modifier.NewValue})  ");
+            NumericUpDownExtensions.SetPrefix(NumericUpDown, $"({_initialDisplayedValue})  ");
             NumericUpDownExtensions.SetUnit(NumericUpDown, $" {modifier.ValueUnit}");
-            NumericUpDownExtensions.SetResetText(NumericUpDown, constraints.DecimalPlates > 0
-                ? modifier.NewValue.ToString($"F{constraints.DecimalPlates}")
-                : modifier.NewValue
+            NumericUpDownExtensions.SetResetText(
+                NumericUpDown,
+                constraints.DecimalPlates > 0
+                    ? _initialDisplayedValue.ToString(
+                        $"F{constraints.DecimalPlates}",
+                        CultureInfo.InvariantCulture
+                    )
+                    : _initialDisplayedValue
             );
 
             NumericUpDown.ValueChanged += NewValueOnValueChanged;
@@ -144,29 +179,44 @@ public partial class ToolEditParametersControl : ToolControl
 
         private void NewValueOnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
         {
-            if (_isCoercing) return;
+            if (_isCoercing)
+            {
+                return;
+            }
 
-            var storedValue = _slicerFile.CoercePrintParameterModifierValue(_limitsModifier, e.NewValue ?? 0);
-            Modifier.NewValue = storedValue;
+            var storedValue = _slicerFile.CoercePrintParameterModifierValue(
+                _limitsModifier,
+                e.NewValue ?? 0
+            );
+            Modifier.NewValue =
+                storedValue == _initialDisplayedValue ? Modifier.OldValue : storedValue;
 
             // The value is synced while typing, replacing it now would break the typing (5 of 55 would become 0),
             // so the stored value is only shown once the field loses the focus
-            if (!NumericUpDown.IsKeyboardFocusWithin) ShowStoredValue();
+            if (!NumericUpDown.IsKeyboardFocusWithin)
+            {
+                ShowStoredValue();
+            }
         }
 
-        private void NumericUpDownOnLostFocus(object? sender, RoutedEventArgs e) => ShowStoredValue();
+        private void NumericUpDownOnLostFocus(object? sender, RoutedEventArgs e) =>
+            ShowStoredValue();
 
         /// <summary>
         /// Shows the value that will be stored, for example 55 mm/min is stored as 60 mm/min
         /// </summary>
         private void ShowStoredValue()
         {
-            if (NumericUpDown.Value == Modifier.NewValue) return;
+            var displayedValue = Modifier.HasChanged ? Modifier.NewValue : _initialDisplayedValue;
+            if (NumericUpDown.Value == displayedValue)
+            {
+                return;
+            }
 
             _isCoercing = true;
             try
             {
-                NumericUpDown.Value = Modifier.NewValue;
+                NumericUpDown.Value = displayedValue;
             }
             finally
             {
@@ -175,27 +225,63 @@ public partial class ToolEditParametersControl : ToolControl
         }
     }
 
-    private static (FileFormat.PrintParameterModifier modifierLeft, FileFormat.PrintParameterModifier modifierRight)[] TSMCModifierPairs =
+    private static (
+        FileFormat.PrintParameterModifier modifierLeft,
+        FileFormat.PrintParameterModifier modifierRight
+    )[] TSMCModifierPairs =
     [
-        new (FileFormat.PrintParameterModifier.BottomLiftHeight, FileFormat.PrintParameterModifier.BottomLiftHeight2),
-            new (FileFormat.PrintParameterModifier.BottomLiftSpeed, FileFormat.PrintParameterModifier.BottomLiftSpeed2),
-            new (FileFormat.PrintParameterModifier.BottomLiftAcceleration, FileFormat.PrintParameterModifier.BottomLiftAcceleration2),
-            //new (FileFormat.PrintParameterModifier.BottomRetractHeight, FileFormat.PrintParameterModifier.BottomRetractHeight2),
-            new (FileFormat.PrintParameterModifier.BottomRetractSpeed, FileFormat.PrintParameterModifier.BottomRetractSpeed2),
-            new (FileFormat.PrintParameterModifier.BottomRetractAcceleration, FileFormat.PrintParameterModifier.BottomRetractAcceleration2),
-
-            new (FileFormat.PrintParameterModifier.LiftHeight, FileFormat.PrintParameterModifier.LiftHeight2),
-            new (FileFormat.PrintParameterModifier.LiftSpeed, FileFormat.PrintParameterModifier.LiftSpeed2),
-            new (FileFormat.PrintParameterModifier.LiftAcceleration, FileFormat.PrintParameterModifier.LiftAcceleration2),
-            //new (FileFormat.PrintParameterModifier.RetractHeight, FileFormat.PrintParameterModifier.RetractHeight2),
-            new (FileFormat.PrintParameterModifier.RetractSpeed, FileFormat.PrintParameterModifier.RetractSpeed2),
-            new (FileFormat.PrintParameterModifier.RetractAcceleration, FileFormat.PrintParameterModifier.RetractAcceleration2)
+        new(
+            FileFormat.PrintParameterModifier.BottomLiftHeight,
+            FileFormat.PrintParameterModifier.BottomLiftHeight2
+        ),
+        new(
+            FileFormat.PrintParameterModifier.BottomLiftSpeed,
+            FileFormat.PrintParameterModifier.BottomLiftSpeed2
+        ),
+        new(
+            FileFormat.PrintParameterModifier.BottomLiftAcceleration,
+            FileFormat.PrintParameterModifier.BottomLiftAcceleration2
+        ),
+        //new (FileFormat.PrintParameterModifier.BottomRetractHeight, FileFormat.PrintParameterModifier.BottomRetractHeight2),
+        new(
+            FileFormat.PrintParameterModifier.BottomRetractSpeed,
+            FileFormat.PrintParameterModifier.BottomRetractSpeed2
+        ),
+        new(
+            FileFormat.PrintParameterModifier.BottomRetractAcceleration,
+            FileFormat.PrintParameterModifier.BottomRetractAcceleration2
+        ),
+        new(
+            FileFormat.PrintParameterModifier.LiftHeight,
+            FileFormat.PrintParameterModifier.LiftHeight2
+        ),
+        new(
+            FileFormat.PrintParameterModifier.LiftSpeed,
+            FileFormat.PrintParameterModifier.LiftSpeed2
+        ),
+        new(
+            FileFormat.PrintParameterModifier.LiftAcceleration,
+            FileFormat.PrintParameterModifier.LiftAcceleration2
+        ),
+        //new (FileFormat.PrintParameterModifier.RetractHeight, FileFormat.PrintParameterModifier.RetractHeight2),
+        new(
+            FileFormat.PrintParameterModifier.RetractSpeed,
+            FileFormat.PrintParameterModifier.RetractSpeed2
+        ),
+        new(
+            FileFormat.PrintParameterModifier.RetractAcceleration,
+            FileFormat.PrintParameterModifier.RetractAcceleration2
+        ),
     ];
 
     public ToolEditParametersControl()
     {
         BaseOperation = new OperationEditParameters(SlicerFile!);
-        if (!ValidateSpawn()) return;
+        if (!ValidateSpawn())
+        {
+            return;
+        }
+
         InitializeComponent();
     }
 
@@ -217,11 +303,7 @@ public partial class ToolEditParametersControl : ToolControl
         var addedModifiers = new List<FileFormat.PrintParameterModifier>();
 
         var controlIndex = 0;
-        var rowDict = new Dictionary<bool, int>
-        {
-            { true, 1 },
-            { false, 1 },
-        };
+        var rowDict = new Dictionary<bool, int> { { true, 1 }, { false, 1 } };
 
         Control CreateTSMCfields(RowControl left, RowControl right)
         {
@@ -229,14 +311,14 @@ public partial class ToolEditParametersControl : ToolControl
             {
                 ColumnDefinitions = Operation.PerLayerOverride
                     ? new ColumnDefinitions("*,Auto,*")
-                    : new ColumnDefinitions("Auto,Auto,*")
+                    : new ColumnDefinitions("Auto,Auto,*"),
             };
 
             var textBox = new TextBlock
             {
                 Text = ">",
                 Margin = new Thickness(5, 0),
-                VerticalAlignment = VerticalAlignment.Center
+                VerticalAlignment = VerticalAlignment.Center,
             };
 
             left.NumericUpDown.MinWidth /= 2;
@@ -267,12 +349,15 @@ public partial class ToolEditParametersControl : ToolControl
 
         foreach (var modifier in Operation.Modifiers)
         {
-            if (addedModifiers.Contains(modifier)) continue;
+            if (addedModifiers.Contains(modifier))
+            {
+                continue;
+            }
 
             grid.RowDefinitions.Add(new RowDefinition());
 
-            bool isBottomLayer = !Operation.PerLayerOverride && modifier.Name.Contains("Bottom");
-            int column = isBottomLayer || Operation.PerLayerOverride ? 0 : 3;
+            var isBottomLayer = !Operation.PerLayerOverride && modifier.Name.Contains("Bottom");
+            var column = isBottomLayer || Operation.PerLayerOverride ? 0 : 3;
 
             var rowControl1 = new RowControl(SlicerFile!, modifier);
             RowControl? rowControl2 = null;
@@ -285,8 +370,15 @@ public partial class ToolEditParametersControl : ToolControl
 
             foreach (var modifierPair in TSMCModifierPairs)
             {
-                if (!ReferenceEquals(modifierPair.modifierLeft, modifier)) continue;
-                if (!Operation.Modifiers.AsValueEnumerable().Contains(modifierPair.modifierRight)) break;
+                if (!ReferenceEquals(modifierPair.modifierLeft, modifier))
+                {
+                    continue;
+                }
+
+                if (!Operation.Modifiers.AsValueEnumerable().Contains(modifierPair.modifierRight))
+                {
+                    break;
+                }
 
                 rowControl2 = new RowControl(SlicerFile!, modifierPair.modifierRight);
                 valueContainer = CreateTSMCfields(rowControl1, rowControl2);
@@ -294,62 +386,85 @@ public partial class ToolEditParametersControl : ToolControl
                 break;
             }
 
-            if (rowControl2 is null && ReferenceEquals(modifier, FileFormat.PrintParameterModifier.BottomRetractHeight2))
+            if (
+                rowControl2 is null
+                && ReferenceEquals(modifier, FileFormat.PrintParameterModifier.BottomRetractHeight2)
+            )
             {
-                rowControl1.Name.Text = rowControl1.Name.Text?.Replace("2) ", string.Empty).FirstCharToUpper();
-                var rowControlVirtual = new RowControl(SlicerFile!, FileFormat.PrintParameterModifier.BottomRetractHeight2.Clone(),
-                    FileFormat.PrintParameterModifier.BottomRetractHeight2)
-                {
-                    NumericUpDown =
-                        {
-                            Value = (decimal)(Operation.PerLayerOverride
-                                ? SlicerFile![Operation.LayerIndexStart].RetractHeight
-                                : SlicerFile!.BottomRetractHeight),
-                            IsReadOnly = true,
-                            IsEnabled = false
-                        }
-                };
-
-                if (Operation.PerLayerOverride)
-                {
-                    NumericUpDownExtensions.SetPrefix(rowControlVirtual.NumericUpDown, null);
-                    //rowControlVirtual.NumericUpDown.IsInitialValueVisible = false;
-                }
-
-                NumericUpDownExtensions.SetResetText(rowControlVirtual.NumericUpDown,
-                    rowControlVirtual.NumericUpDown.IsEnabled
-                        ? rowControlVirtual.NumericUpDown.Value
-                        : null);
-
-                valueContainer = CreateTSMCfields(rowControlVirtual, rowControl1);
-            }
-            else if (rowControl2 is null && ReferenceEquals(modifier, FileFormat.PrintParameterModifier.RetractHeight2))
-            {
-                rowControl1.Name.Text = rowControl1.Name.Text?.Replace("2) ", string.Empty).FirstCharToUpper();
-                var rowControlVirtual = new RowControl(SlicerFile!, FileFormat.PrintParameterModifier.RetractHeight2.Clone(),
-                    FileFormat.PrintParameterModifier.RetractHeight2)
+                rowControl1.Name.Text = rowControl1
+                    .Name.Text?.Replace("2) ", string.Empty)
+                    .FirstCharToUpper();
+                var rowControlVirtual = new RowControl(
+                    SlicerFile!,
+                    FileFormat.PrintParameterModifier.BottomRetractHeight2.Clone(),
+                    FileFormat.PrintParameterModifier.BottomRetractHeight2
+                )
                 {
                     NumericUpDown =
                     {
-                        Value = (decimal)(Operation.PerLayerOverride
-                            ? SlicerFile![Operation.LayerIndexStart].RetractHeight
-                            : SlicerFile!.RetractHeight),
+                        Value = (decimal)(
+                            Operation.PerLayerOverride
+                                ? SlicerFile![Operation.LayerIndexStart].RetractHeight
+                                : SlicerFile!.BottomRetractHeight
+                        ),
                         IsReadOnly = true,
-                        IsEnabled = false
-                    }
+                        IsEnabled = false,
+                    },
+                };
+
+                if (Operation.PerLayerOverride)
+                {
+                    NumericUpDownExtensions.SetPrefix(rowControlVirtual.NumericUpDown, null);
+                    //rowControlVirtual.NumericUpDown.IsInitialValueVisible = false;
+                }
+
+                NumericUpDownExtensions.SetResetText(
+                    rowControlVirtual.NumericUpDown,
+                    rowControlVirtual.NumericUpDown.IsEnabled
+                        ? rowControlVirtual.NumericUpDown.Value
+                        : null
+                );
+
+                valueContainer = CreateTSMCfields(rowControlVirtual, rowControl1);
+            }
+            else if (
+                rowControl2 is null
+                && ReferenceEquals(modifier, FileFormat.PrintParameterModifier.RetractHeight2)
+            )
+            {
+                rowControl1.Name.Text = rowControl1
+                    .Name.Text?.Replace("2) ", string.Empty)
+                    .FirstCharToUpper();
+                var rowControlVirtual = new RowControl(
+                    SlicerFile!,
+                    FileFormat.PrintParameterModifier.RetractHeight2.Clone(),
+                    FileFormat.PrintParameterModifier.RetractHeight2
+                )
+                {
+                    NumericUpDown =
+                    {
+                        Value = (decimal)(
+                            Operation.PerLayerOverride
+                                ? SlicerFile![Operation.LayerIndexStart].RetractHeight
+                                : SlicerFile!.RetractHeight
+                        ),
+                        IsReadOnly = true,
+                        IsEnabled = false,
+                    },
                 };
                 if (Operation.PerLayerOverride)
                 {
                     NumericUpDownExtensions.SetPrefix(rowControlVirtual.NumericUpDown, null);
                     //rowControlVirtual.NumericUpDown.IsInitialValueVisible = false;
                 }
-                NumericUpDownExtensions.SetResetText(rowControlVirtual.NumericUpDown,
+                NumericUpDownExtensions.SetResetText(
+                    rowControlVirtual.NumericUpDown,
                     rowControlVirtual.NumericUpDown.IsEnabled
                         ? rowControlVirtual.NumericUpDown.Value
-                        : null);
+                        : null
+                );
                 valueContainer = CreateTSMCfields(rowControlVirtual, rowControl1);
             }
-
 
             grid.Children.Add(valueContainer);
             Grid.SetRow(valueContainer, rowDict[isBottomLayer]);
