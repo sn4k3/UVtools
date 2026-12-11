@@ -253,6 +253,16 @@ public static class NumberExtensions
         };
     }
 
+    // Use seven significant decimal digits, as in pre-.NET 11 conversions.
+    internal static decimal ToDecimalAtSinglePrecision(this float value)
+    {
+        if (!float.IsFinite(value)) return (decimal)value;
+
+        Span<char> buffer = stackalloc char[32];
+        value.TryFormat(buffer, out int charsWritten, "G7", CultureInfo.InvariantCulture);
+        return decimal.Parse(buffer[..charsWritten], NumberStyles.Float, CultureInfo.InvariantCulture);
+    }
+
     public static uint DecimalDigits(this float val)
     {
         var valStr = val.ToString(CultureInfo.InvariantCulture).TrimEnd('0');

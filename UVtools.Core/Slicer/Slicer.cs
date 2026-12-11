@@ -9,6 +9,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using UVtools.Core.Extensions;
 
 namespace UVtools.Core.Slicer;
 
@@ -193,9 +194,9 @@ public class Slicer
 
 
 
-    public uint PixelsFromMillimetersX(decimal millimeters) => (uint)(millimeters * (decimal) Ppmm.Width);
-    public uint PixelsFromMillimetersY(decimal millimeters) => (uint)(millimeters * (decimal) Ppmm.Height);
-    public uint PixelsFromMillimeters (decimal millimeters) => (uint)(millimeters * (decimal) Math.Max(Ppmm.Width, Ppmm.Height));
+    public uint PixelsFromMillimetersX(decimal millimeters) => (uint)(millimeters * Ppmm.Width.ToDecimalAtSinglePrecision());
+    public uint PixelsFromMillimetersY(decimal millimeters) => (uint)(millimeters * Ppmm.Height.ToDecimalAtSinglePrecision());
+    public uint PixelsFromMillimeters (decimal millimeters) => (uint)(millimeters * Math.Max(Ppmm.Width, Ppmm.Height).ToDecimalAtSinglePrecision());
         
     public static uint PixelsFromMillimetersX(Size resolution, SizeF display, decimal millimeters) => (uint)(resolution.Width / display.Width * (double) millimeters);
     public static uint PixelsFromMillimetersY(Size resolution, SizeF display, decimal millimeters) => (uint)(resolution.Height / display.Height * (double) millimeters);

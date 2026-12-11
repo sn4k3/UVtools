@@ -193,7 +193,7 @@ public sealed partial class OperationCalibrateBloomingEffect : Operation
     public override void InitWithSlicerFile()
     {
         base.InitWithSlicerFile();
-        if(_layerHeight <= 0) _layerHeight = (decimal)SlicerFile.LayerHeight;
+        if(_layerHeight <= 0) _layerHeight = Layer.RoundHeight((decimal)SlicerFile.LayerHeight);
         if(_bottomExposure <= 0) _bottomExposure = (decimal)SlicerFile.BottomExposureTime;
         if(_normalExposure <= 0) _normalExposure = (decimal)SlicerFile.ExposureTime;
         MirrorOutput = SlicerFile.DisplayMirror != FlipDirection.None;
@@ -331,7 +331,7 @@ public sealed partial class OperationCalibrateBloomingEffect : Operation
             }
 
             var objects = newLayers.Count;
-            int heightLayers = (int)Math.Ceiling(ObjectHeight / (decimal)SlicerFile.LayerHeight);
+            int heightLayers = (int)Math.Ceiling(ObjectHeight / Layer.RoundHeight((decimal)SlicerFile.LayerHeight));
 
             for (int h = 0; h < heightLayers; h++)
             {

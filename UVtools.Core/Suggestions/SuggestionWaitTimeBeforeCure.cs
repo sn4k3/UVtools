@@ -10,6 +10,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using System;
 using System.ComponentModel;
 using System.Text;
+using UVtools.Core.Extensions;
 using UVtools.Core.FileFormats;
 using UVtools.Core.Layers;
 using UVtools.Core.Operations;
@@ -65,13 +66,13 @@ public sealed partial class SuggestionWaitTimeBeforeCure : Suggestion
                 case SuggestionApplyWhen.OutsideLimits:
                     if (SlicerFile.CanUseBottomWaitTimeBeforeCure || SlicerFile.CanUseBottomLightOffDelay)
                     {
-                        var waitTime = (decimal)SlicerFile.GetBottomWaitTimeBeforeCure();
+                        var waitTime = SlicerFile.GetBottomWaitTimeBeforeCure().ToDecimalAtSinglePrecision();
                         if (waitTime < MinimumBottomWaitTimeBeforeCure ||
                             waitTime > MaximumBottomWaitTimeBeforeCure) return false;
                     }
                     if (SlicerFile.CanUseWaitTimeBeforeCure || SlicerFile.CanUseLightOffDelay)
                     {
-                        var waitTime = (decimal)SlicerFile.GetNormalWaitTimeBeforeCure();
+                        var waitTime = SlicerFile.GetNormalWaitTimeBeforeCure().ToDecimalAtSinglePrecision();
                         if (waitTime < MinimumWaitTimeBeforeCure ||
                             waitTime > MaximumWaitTimeBeforeCure) return false;
                     }
@@ -86,7 +87,7 @@ public sealed partial class SuggestionWaitTimeBeforeCure : Suggestion
                             }
                             else
                             {
-                                var waitTime = (decimal)layer.GetWaitTimeBeforeCure();
+                                var waitTime = layer.GetWaitTimeBeforeCure().ToDecimalAtSinglePrecision();
                                 var minimum = IsBottomLayer(layer)
                                     ? MinimumBottomWaitTimeBeforeCure
                                     : MinimumWaitTimeBeforeCure;
@@ -662,7 +663,7 @@ public sealed partial class SuggestionWaitTimeBeforeCure : Suggestion
         layer.IsDummy ? 0 : CalculateWaitTime(LayerGroup.Normal, layer, firstNormalLayerIndex);
 
     private bool IsBottomLayer(Layer layer) =>
-        layer.IsBottomLayer || BottomHeight > 0 && (decimal)layer.PositionZ <= BottomHeight;
+        layer.IsBottomLayer || BottomHeight > 0 && Layer.RoundHeight((decimal)layer.PositionZ) <= BottomHeight;
 
     private uint? GetFirstNormalLayerIndex()
     {
@@ -674,7 +675,7 @@ public sealed partial class SuggestionWaitTimeBeforeCure : Suggestion
 
         foreach (var layer in SlicerFile)
         {
-            if ((decimal)layer.PositionZ > BottomHeight)
+            if (Layer.RoundHeight((decimal)layer.PositionZ) > BottomHeight)
             {
                 return layer.Index;
             }

@@ -136,18 +136,18 @@ public sealed partial class OperationDynamicLayerHeight : Operation
             sb.AppendLine($"Display width and height must be a positive value.");
         }*/
 
-        decimal layerHeight = (decimal) SlicerFile.LayerHeight;
-        if (_minimumLayerHeight < layerHeight)
+        var sourceLayerHeight = Layer.RoundHeight((decimal)SlicerFile.LayerHeight);
+        if (_minimumLayerHeight < sourceLayerHeight)
         {
             sb.AppendLine(
-                $"Minimum layer height ({_minimumLayerHeight}mm) must be equal or higher than file layer height ({layerHeight}mm)");
+                $"Minimum layer height ({_minimumLayerHeight}mm) must be equal or higher than file layer height ({sourceLayerHeight}mm)");
         }
         if (_minimumLayerHeight > _maximumLayerHeight)
         {
             sb.AppendLine(
                 $"Minimum layer height ({_minimumLayerHeight}mm) can't be higher than maximum layer height ({_maximumLayerHeight}mm)");
         }
-        if (layerHeight >= _maximumLayerHeight)
+        if (sourceLayerHeight >= _maximumLayerHeight)
         {
             sb.AppendLine(
                 $"Maximum layer height ({_maximumLayerHeight}mm) can't be the same or less than current file layer height ({SlicerFile.LayerHeight}mm)");
@@ -155,11 +155,8 @@ public sealed partial class OperationDynamicLayerHeight : Operation
 
         var exposureTable = ExposureTableDictionary;
 
-        for (layerHeight = (decimal) SlicerFile.LayerHeight;
-             layerHeight <= _maximumLayerHeight;
-             layerHeight += (decimal) SlicerFile.LayerHeight)
+        for (var layerHeight = sourceLayerHeight; layerHeight <= _maximumLayerHeight; layerHeight += sourceLayerHeight)
         {
-            layerHeight = Layer.RoundHeight(layerHeight);
             if (exposureTable.TryGetValue(layerHeight, out var exposure))
             {
                 if (exposure.BottomExposure <= 0 || exposure.Exposure <= 0)
@@ -325,7 +322,8 @@ public sealed partial class OperationDynamicLayerHeight : Operation
         {
             StringBuilder sb = new();
             byte count = 0;
-            for (decimal layerHeight = (decimal) SlicerFile.LayerHeight; layerHeight <= _maximumLayerHeight; layerHeight+= (decimal)SlicerFile.LayerHeight)
+            var sourceLayerHeight = Layer.RoundHeight((decimal)SlicerFile.LayerHeight);
+            for (var layerHeight = sourceLayerHeight; layerHeight <= _maximumLayerHeight; layerHeight += sourceLayerHeight)
             {
                 decimal bottomExposure = 0;
                 decimal exposure = 0;
@@ -369,7 +367,7 @@ public sealed partial class OperationDynamicLayerHeight : Operation
     {
         base.InitWithSlicerFile();
 
-        var layerHeight = (decimal)SlicerFile.LayerHeight;
+        var layerHeight = Layer.RoundHeight((decimal)SlicerFile.LayerHeight);
         if (_minimumLayerHeight < layerHeight)
         {
             _minimumLayerHeight = layerHeight;
@@ -426,7 +424,8 @@ public sealed partial class OperationDynamicLayerHeight : Operation
         if (SlicerFile is null) return;
         _automaticExposureTable.Clear();
         byte count = 0;
-        for (decimal layerHeight = (decimal)SlicerFile.LayerHeight; layerHeight <= _maximumLayerHeight; layerHeight += (decimal)SlicerFile.LayerHeight)
+        var sourceLayerHeight = Layer.RoundHeight((decimal)SlicerFile.LayerHeight);
+        for (var layerHeight = sourceLayerHeight; layerHeight <= _maximumLayerHeight; layerHeight += sourceLayerHeight)
         {
             decimal bottomExposure = 0;
             decimal exposure = 0;
@@ -631,7 +630,7 @@ public sealed partial class OperationDynamicLayerHeight : Operation
                     }
                     //if ((!meetRequirement || erodeCount >= MaximumErodes) && _minimumLayerHeight < (decimal) currentLayerHeight
                     // To many pixels, image still not blank, pack the previous group and start again from current height
-                    if (!meetRequirement && _minimumLayerHeight < (decimal) currentLayerHeight)
+                    if (!meetRequirement && _minimumLayerHeight < Layer.RoundHeight((decimal)currentLayerHeight))
                     {
                         currentLayerHeight = previousLayerHeight;
                         Debug.WriteLine(string.Empty);
@@ -687,7 +686,7 @@ public sealed partial class OperationDynamicLayerHeight : Operation
             var layer = SlicerFile[layerIndex];
             var bottomExposure = BottomExposureTime;
             var exposure = ExposureTime;
-            if(exposureDictionary.TryGetValue((decimal)layer.LayerHeight, out var item))
+            if (exposureDictionary.TryGetValue(Layer.RoundHeight((decimal)layer.LayerHeight), out var item))
             {
                 bottomExposure = item.BottomExposure;
                 exposure = item.Exposure;

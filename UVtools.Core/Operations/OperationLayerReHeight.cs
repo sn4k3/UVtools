@@ -121,7 +121,7 @@ public sealed partial class OperationLayerReHeight : Operation
 
                 for (var layerIndex = LayerIndexStart; layerIndex <= LayerIndexEnd; layerIndex++)
                 {
-                    if ((decimal) SlicerFile[layerIndex].PositionZ + PositionZOffset < 0)
+                    if (Layer.RoundHeight((decimal)SlicerFile[layerIndex].PositionZ) + PositionZOffset < 0)
                     {
                         sb.AppendLine($"Offset position by {PositionZOffset}mm will put layer {layerIndex} under 0mm.");
                         break;
@@ -225,7 +225,7 @@ public sealed partial class OperationLayerReHeight : Operation
     public override void InitWithSlicerFile()
     {
         base.InitWithSlicerFile();
-        Presets = GetItems(SlicerFile.LayerCount, (decimal)SlicerFile.LayerHeight);
+        Presets = GetItems(SlicerFile.LayerCount, Layer.RoundHeight((decimal)SlicerFile.LayerHeight));
         if (Presets.Length > 0)
         {
             SelectedItem = Presets[0];

@@ -183,7 +183,7 @@ public sealed partial class OperationInfill : Operation, IEquatable<OperationInf
         var needNeighbors = false;
         for (var layerIndex = LayerIndexStart; layerIndex <= LayerIndexEnd; layerIndex++)
         {
-            if (FloorCeilThickness <= (decimal)SlicerFile[layerIndex].LayerHeight) continue;
+            if (FloorCeilThickness <= Layer.RoundHeight((decimal)SlicerFile[layerIndex].LayerHeight)) continue;
             needNeighbors = true;
             break;
         }
@@ -528,7 +528,8 @@ public sealed partial class OperationInfill : Operation, IEquatable<OperationInf
         {
             using var surfaceMat = target.Clone();
 
-            decimal heightAccumulator = (decimal)SlicerFile[index].LayerHeight;
+            var layerHeight = Layer.RoundHeight((decimal)SlicerFile[index].LayerHeight);
+            var heightAccumulator = layerHeight;
             if (FloorCeilThickness > heightAccumulator)
             {
                 for (int floorLayerIndex = (int)(index - 1); heightAccumulator <= FloorCeilThickness && floorLayerIndex >= 0; floorLayerIndex--)
@@ -538,12 +539,12 @@ public sealed partial class OperationInfill : Operation, IEquatable<OperationInf
                     CvInvoke.BitwiseAnd(surfaceMat, floorMatRoi, surfaceMat);
                     if (!CvInvoke.HasNonZero(surfaceMat)) return true; // Nothing left to infill
 
-                    heightAccumulator += (decimal)SlicerFile[floorLayerIndex + 1].PositionZ - (decimal)SlicerFile[floorLayerIndex].PositionZ;
+                    heightAccumulator += Layer.RoundHeight((decimal)(SlicerFile[floorLayerIndex + 1].PositionZ - SlicerFile[floorLayerIndex].PositionZ));
                 }
 
                 if (heightAccumulator <= FloorCeilThickness) return true;
 
-                heightAccumulator = (decimal)SlicerFile[index].LayerHeight;
+                heightAccumulator = layerHeight;
                 for (var ceilLayerIndex = index + 1; heightAccumulator <= FloorCeilThickness && ceilLayerIndex <= SlicerFile.LastLayerIndex; ceilLayerIndex++)
                 {
                     using var ceilMatRoi = clonedLayers[ceilLayerIndex].GetRoiMat(targetRect);
@@ -551,7 +552,7 @@ public sealed partial class OperationInfill : Operation, IEquatable<OperationInf
                     CvInvoke.BitwiseAnd(surfaceMat, ceilMatRoi, surfaceMat);
                     if (!CvInvoke.HasNonZero(surfaceMat)) return true; // Nothing left to infill
 
-                    heightAccumulator += (decimal)SlicerFile[ceilLayerIndex].PositionZ - (decimal)SlicerFile[ceilLayerIndex - 1].PositionZ;
+                    heightAccumulator += Layer.RoundHeight((decimal)(SlicerFile[ceilLayerIndex].PositionZ - SlicerFile[ceilLayerIndex - 1].PositionZ));
                 }
 
                 if (heightAccumulator <= FloorCeilThickness) return true;

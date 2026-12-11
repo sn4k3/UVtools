@@ -30,11 +30,11 @@ public sealed partial class SuggestionBottomLayerCount : Suggestion
         get
         {
             if (SlicerFile is null) return false;
-            var bottomHeight = (decimal)SlicerFile.BottomLayersHeight;
+            var bottomHeight = Layer.RoundHeight((decimal)SlicerFile.BottomLayersHeight);
 
             return ApplyWhen switch
             {
-                SuggestionApplyWhen.OutsideLimits => bottomHeight >= Math.Min((decimal)SlicerFile.PrintHeight, MinimumBottomHeight) &&
+                SuggestionApplyWhen.OutsideLimits => bottomHeight >= Math.Min(Layer.RoundHeight((decimal)SlicerFile.PrintHeight), MinimumBottomHeight) &&
                                                       bottomHeight <= MaximumBottomHeight &&
                                                       SlicerFile.BottomLayerCount >= Math.Min(SlicerFile.LayerCount, MinimumBottomLayerCount) &&
                                                       SlicerFile.BottomLayerCount <= Math.Min(SlicerFile.LayerCount, MaximumBottomLayerCount),
@@ -88,11 +88,12 @@ public sealed partial class SuggestionBottomLayerCount : Suggestion
     {
         get
         {
-            if (SlicerFile.LayerHeight <= 0) return 0;
+            var layerHeight = Layer.RoundHeight((decimal)SlicerFile.LayerHeight);
+            if (layerHeight <= 0) return 0;
 
             var minimum = Math.Min(MinimumBottomLayerCount, MaximumBottomLayerCount);
             var maximum = Math.Max(MinimumBottomLayerCount, MaximumBottomLayerCount);
-            var targetDecimal = Math.Ceiling(TargetBottomHeight / (decimal)SlicerFile.LayerHeight);
+            var targetDecimal = Math.Ceiling(TargetBottomHeight / layerHeight);
             var target = targetDecimal >= uint.MaxValue ? uint.MaxValue : (uint)targetDecimal;
             return (ushort)Math.Min(Math.Clamp(target, minimum, maximum), SlicerFile.LayerCount);
         }

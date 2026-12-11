@@ -216,7 +216,7 @@ public sealed partial class OperationCalibrateLiftHeight : Operation
     public override void InitWithSlicerFile()
     {
         base.InitWithSlicerFile();
-        if(_layerHeight <= 0) _layerHeight = (decimal)SlicerFile.LayerHeight;
+        if(_layerHeight <= 0) _layerHeight = Layer.RoundHeight((decimal)SlicerFile.LayerHeight);
         if(_bottomExposure <= 0) _bottomExposure = (decimal)SlicerFile.BottomExposureTime;
         if(_normalExposure <= 0) _normalExposure = (decimal)SlicerFile.ExposureTime;
         if (BottomLiftHeight <= 0) BottomLiftHeight = (decimal)SlicerFile.BottomLiftHeight;

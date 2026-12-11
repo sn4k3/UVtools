@@ -27,13 +27,17 @@ public sealed partial class SuggestionLayerHeight : Suggestion
         get
         {
             if (SlicerFile is null) return false;
-            if ((decimal)SlicerFile.LayerHeight < MinimumLayerHeight || (decimal)SlicerFile.LayerHeight > MaximumLayerHeight) return false;
-            if (SlicerFile.LayerHeight.DecimalDigits() > MaximumLayerHeightDecimalPlates) return false;
+            var fileLayerHeight = SlicerFile.LayerHeight;
+            var roundedFileLayerHeight = Layer.RoundHeight((decimal)fileLayerHeight);
+            if (roundedFileLayerHeight < MinimumLayerHeight || roundedFileLayerHeight > MaximumLayerHeight) return false;
+            if (fileLayerHeight.DecimalDigits() > MaximumLayerHeightDecimalPlates) return false;
 
             foreach (var layer in SlicerFile)
             {
-                if ((decimal)layer.LayerHeight < MinimumLayerHeight || (decimal)layer.LayerHeight > MaximumLayerHeight) return false;
-                if (layer.LayerHeight.DecimalDigits() > MaximumLayerHeightDecimalPlates) return false;
+                var layerHeight = layer.LayerHeight;
+                var roundedLayerHeight = Layer.RoundHeight((decimal)layerHeight);
+                if (roundedLayerHeight < MinimumLayerHeight || roundedLayerHeight > MaximumLayerHeight) return false;
+                if (layerHeight.DecimalDigits() > MaximumLayerHeightDecimalPlates) return false;
             }
 
             return true;

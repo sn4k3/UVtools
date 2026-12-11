@@ -159,9 +159,9 @@ public partial class OperationTimelapse : Operation
         get
         {
             if (_raiseEachNthHeight == 0) return 1;
-            return (ushort)Math.Max(1, _raiseEachNthHeight / (decimal)SlicerFile.LayerHeight);
+            return (ushort)Math.Max(1, _raiseEachNthHeight / Layer.RoundHeight((decimal)SlicerFile.LayerHeight));
         }
-        set => RaiseEachNthHeight = (decimal)SlicerFile.LayerHeight * value;
+        set => RaiseEachNthHeight = Layer.RoundHeight((decimal)SlicerFile.LayerHeight) * value;
     }
 
     /// <summary>
@@ -318,7 +318,7 @@ public partial class OperationTimelapse : Operation
             progress.PauseOrCancelIfRequested();
             progress++;
             var layer = SlicerFile[layerIndex];
-            if ((decimal)layer.PositionZ >= RaisePositionZ) break; // pass the target height, do not continue
+            if (Layer.RoundHeight((decimal)layer.PositionZ) >= RaisePositionZ) break; // pass the target height, do not continue
             if (RaiseMode == TimelapseRaiseMode.VirtualLayer && EnsureLastLayer && layerIndex == LayerIndexEnd)
             {
                 virtualLayers.Add(layerIndex + 1);
@@ -326,7 +326,7 @@ public partial class OperationTimelapse : Operation
             }
 
             if (_raiseEachNthHeight > 0 &&
-                (decimal)Layer.RoundHeight(layer.PositionZ - checkpointHeight) < _raiseEachNthHeight) continue;
+                Layer.RoundHeight((decimal)(layer.PositionZ - checkpointHeight)) < _raiseEachNthHeight) continue;
             checkpointHeight = layer.PositionZ;
 
             switch (RaiseMode)

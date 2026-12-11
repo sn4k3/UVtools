@@ -1202,7 +1202,7 @@ public sealed class ChituboxFile : FileFormat
     public override float BottomExposureTime
     {
         get => HeaderSettings.BottomExposureSeconds;
-        set => base.BottomExposureTime = HeaderSettings.BottomExposureSeconds = MathF.Round(value, 2, MidpointRounding.AwayFromZero);
+        set => base.BottomExposureTime = HeaderSettings.BottomExposureSeconds = RoundExposureTime(value, MidpointRounding.AwayFromZero);
     }
 
     public override float BottomWaitTimeAfterCure
@@ -1233,7 +1233,7 @@ public sealed class ChituboxFile : FileFormat
     public override float ExposureTime
     {
         get => HeaderSettings.LayerExposureSeconds;
-        set => base.ExposureTime = HeaderSettings.LayerExposureSeconds = MathF.Round(value, 2, MidpointRounding.AwayFromZero);
+        set => base.ExposureTime = HeaderSettings.LayerExposureSeconds = RoundExposureTime(value, MidpointRounding.AwayFromZero);
     }
 
     public override float BottomLiftHeight

@@ -4,6 +4,21 @@
 
 - (Fix) Pixel editor preview updates now wait for the grid to finish processing selection changes, reducing the risk of a crash when applying edits (#1173)
 - (Fix) Edit print parameters preserves layer Z positions when changing wait times (#1172)
+- (Fix) Dynamic Layer Height includes the maximum height in its exposure table and applies the configured exposure
+  to stacked layers
+- (Fix) Layer Re-Height restores valid split and merge presets for layer heights such as 0.05 mm
+- (Fix) Exposure Finder uses the selected exposure settings when patterning a model
+- (Fix) The wait-before-cure suggestion includes the cutoff layer in the bottom group and starts transitions on
+  the next layer
+- (Fix) The layer height suggestion accepts heights at the recommended minimum and maximum
+- (Fix) Infill preserves the floor and ceiling at exact layer boundaries
+- (Fix) Calibration and Lithophane use the inherited layer height at its configured precision, preserving model
+  heights, layer counts, and micron labels
+- (Fix) Timelapse preserves the requested layer interval and raises at the right layers
+- (Fix) Bottom-layer count and wait-time suggestions handle exact limits
+- (Fix) Adjust layer height allows moving a layer exactly to Z = 0
+- (Fix) Millimetre-to-pixel conversion preserves dimensions that land exactly on a pixel
+- (Fix) CTB exposure times and transition exposure steps retain their hundredth-second midpoint rounding
 
 ## 29/11/2026 - v7.2.0
 

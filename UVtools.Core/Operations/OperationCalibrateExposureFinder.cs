@@ -955,7 +955,7 @@ public sealed partial class OperationCalibrateExposureFinder : Operation
         if (SlicerFile.DisplayHeight > 0)
             DisplayHeight = (decimal)SlicerFile.DisplayHeight;
 
-        if (_layerHeight <= 0) _layerHeight = (decimal)SlicerFile.LayerHeight;
+        if (_layerHeight <= 0) _layerHeight = Layer.RoundHeight((decimal)SlicerFile.LayerHeight);
         if (BottomLayers <= 0) BottomLayers = SlicerFile.BottomLayerCount;
         if (_bottomExposure <= 0) _bottomExposure = (decimal)SlicerFile.BottomExposureTime;
         if (_normalExposure <= 0) _normalExposure = (decimal)SlicerFile.ExposureTime;
@@ -1710,13 +1710,14 @@ public sealed partial class OperationCalibrateExposureFinder : Operation
                 TextFont, _textScale, TextThickness, 10, ref baseLine);
 
             var brightnesses = MultipleBrightnessValuesArray;
+            var layerHeight = Layer.RoundHeight((decimal)SlicerFile.LayerHeight);
             var multipleExposures = ExposureTable.AsValueEnumerable()
-                .Where(item => item.IsValid && item.LayerHeight == (decimal)SlicerFile.LayerHeight).ToArray();
+                .Where(item => item.IsValid && item.LayerHeight == layerHeight).ToArray();
             if (brightnesses.Length == 0 || !MultipleBrightness) brightnesses = [byte.MaxValue];
             if (multipleExposures.Length == 0 || !MultipleExposures)
                 multipleExposures =
                 [
-                    new ExposureItem((decimal)SlicerFile.LayerHeight, _bottomExposure, _normalExposure)
+                    new ExposureItem(layerHeight, _bottomExposure, _normalExposure)
                 ];
 
             int currentX = sideMarginPx;

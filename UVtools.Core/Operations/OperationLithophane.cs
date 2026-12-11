@@ -136,7 +136,7 @@ public partial class OperationLithophane : Operation
 
     public OperationLithophane(FileFormat slicerFile) : base(slicerFile)
     {
-        if (_layerHeight <= 0) _layerHeight = (decimal)SlicerFile.LayerHeight;
+        if (_layerHeight <= 0) _layerHeight = Layer.RoundHeight((decimal)SlicerFile.LayerHeight);
         if (_bottomExposure <= 0) _bottomExposure = (decimal)SlicerFile.BottomExposureTime;
         if (_normalExposure <= 0) _normalExposure = (decimal)SlicerFile.ExposureTime;
         if (BottomLayerCount <= 0) BottomLayerCount = SlicerFile.BottomLayerCount;

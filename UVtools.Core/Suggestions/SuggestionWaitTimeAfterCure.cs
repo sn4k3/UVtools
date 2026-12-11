@@ -10,6 +10,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using System;
 using System.ComponentModel;
 using System.Text;
+using UVtools.Core.Extensions;
 using UVtools.Core.Layers;
 using UVtools.Core.Operations;
 
@@ -56,14 +57,14 @@ public sealed partial class SuggestionWaitTimeAfterCure : Suggestion
                 case SuggestionApplyWhen.OutsideLimits:
                     if (SlicerFile.CanUseBottomWaitTimeAfterCure)
                     {
-                        if ((decimal)SlicerFile.BottomWaitTimeAfterCure < MinimumBottomWaitTimeAfterCure ||
-                            (decimal)SlicerFile.BottomWaitTimeAfterCure > MaximumBottomWaitTimeAfterCure) return false;
+                        var waitTime = SlicerFile.BottomWaitTimeAfterCure.ToDecimalAtSinglePrecision();
+                        if (waitTime < MinimumBottomWaitTimeAfterCure || waitTime > MaximumBottomWaitTimeAfterCure) return false;
                     }
 
                     if (SlicerFile.CanUseWaitTimeAfterCure)
                     {
-                        if ((decimal)SlicerFile.WaitTimeAfterCure < MinimumWaitTimeAfterCure ||
-                            (decimal)SlicerFile.WaitTimeAfterCure > MaximumWaitTimeAfterCure) return false;
+                        var waitTime = SlicerFile.WaitTimeAfterCure.ToDecimalAtSinglePrecision();
+                        if (waitTime < MinimumWaitTimeAfterCure || waitTime > MaximumWaitTimeAfterCure) return false;
                     }
 
                     if (SlicerFile.CanUseLayerWaitTimeAfterCure)
@@ -82,8 +83,8 @@ public sealed partial class SuggestionWaitTimeAfterCure : Suggestion
                                 var maximum = IsBottomLayer(layer)
                                     ? MaximumBottomWaitTimeAfterCure
                                     : MaximumWaitTimeAfterCure;
-                                if ((decimal)layer.WaitTimeAfterCure < minimum ||
-                                    (decimal)layer.WaitTimeAfterCure > maximum) return false;
+                                var waitTime = layer.WaitTimeAfterCure.ToDecimalAtSinglePrecision();
+                                if (waitTime < minimum || waitTime > maximum) return false;
                             }
                         }
                     }

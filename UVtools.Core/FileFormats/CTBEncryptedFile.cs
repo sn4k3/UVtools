@@ -716,7 +716,7 @@ public sealed class CTBEncryptedFile : FileFormat
     public override float BottomExposureTime
     {
         get => Settings.BottomExposureTime;
-        set => base.BottomExposureTime = Settings.BottomExposureTime = MathF.Round(value, 2);
+        set => base.BottomExposureTime = Settings.BottomExposureTime = RoundExposureTime(value, MidpointRounding.ToEven);
     }
 
     public override float WaitTimeAfterCure
@@ -736,7 +736,7 @@ public sealed class CTBEncryptedFile : FileFormat
     public override float ExposureTime
     {
         get => Settings.ExposureTime;
-        set => base.ExposureTime = Settings.ExposureTime = MathF.Round(value, 2);
+        set => base.ExposureTime = Settings.ExposureTime = RoundExposureTime(value, MidpointRounding.ToEven);
     }
 
     public override float BottomLiftHeight

@@ -6221,6 +6221,12 @@ public abstract partial class FileFormat : ObservableObject, IDisposable, IEquat
         return count > 0 ? count : TransitionLayerCount;
     }
 
+    // Scale seconds before rounding to preserve the established hundredth-second midpoint behavior.
+    protected static float RoundExposureTime(float seconds, MidpointRounding rounding)
+    {
+        return MathF.Abs(seconds) < 1e8f ? MathF.Round(seconds * 100f, rounding) / 100f : seconds;
+    }
+
     /// <summary>
     /// Parse the transition step time from layers, value is returned as positive from normal perspective and logic (Longer - shorter)
     /// </summary>
@@ -6231,7 +6237,7 @@ public abstract partial class FileFormat : ObservableObject, IDisposable, IEquat
         var transitionLayerCount = ParseTransitionLayerCountFromLayers();
         return transitionLayerCount == 0
             ? 0
-            : MathF.Round(this[BottomLayerCount].ExposureTime - this[BottomLayerCount + 1].ExposureTime, 2,
+            : RoundExposureTime(this[BottomLayerCount].ExposureTime - this[BottomLayerCount + 1].ExposureTime,
                 MidpointRounding.AwayFromZero);
     }
 
@@ -6247,7 +6253,7 @@ public abstract partial class FileFormat : ObservableObject, IDisposable, IEquat
     {
         return transitionLayerCount == 0 || longExposureTime == shortExposureTime
             ? 0
-            : MathF.Round((longExposureTime - shortExposureTime) / (transitionLayerCount + 1), 2,
+            : RoundExposureTime((longExposureTime - shortExposureTime) / (transitionLayerCount + 1),
                 MidpointRounding.AwayFromZero);
     }
 
