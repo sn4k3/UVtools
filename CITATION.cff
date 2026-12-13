@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: UVtools
+abstract: >-
+  MSLA/DLP resin printer file analysis, calibration, repair, conversion and
+  manipulation.
+authors:
+  - given-names: Tiago
+    family-names: Conceição
+    alias: sn4k3
+version: 7.2.1
+date-released: 2026-12-11
+license: AGPL-3.0-or-later
+repository-code: "https://github.com/sn4k3/UVtools"
+url: "https://github.com/sn4k3/UVtools"
+keywords:
+  - msla
+  - dlp
+  - resin
+  - 3d-printing
+  - slicer
+  - file-format
+  - calibration
