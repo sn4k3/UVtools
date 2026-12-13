@@ -379,8 +379,9 @@ Use one of the following methods:
 
 # Citation
 
-If you use **UVtools** in academic or scientific work, Please cite the specific UVtools version used in your research.
+If you use **UVtools** in academic or scientific work, please cite the specific UVtools version used in your research.
 The citation year should correspond to that version's release year.
+Citation metadata is also available in [CITATION.cff](CITATION.cff) and through GitHub's **Cite this repository** button.
 
 ## APA 7
 
