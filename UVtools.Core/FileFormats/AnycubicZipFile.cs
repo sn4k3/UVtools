@@ -1340,8 +1340,7 @@ public sealed class AnycubicZipFile : FileFormat
         }
         set
         {
-            var resinSettings = GetResinSetting();
-            if (resinSettings is not null)
+            foreach (var resinSettings in GetResinSettings())
             {
                 resinSettings.SlicePara.LayerHeight = Layer.RoundHeight(value);
             }
@@ -1372,8 +1371,7 @@ public sealed class AnycubicZipFile : FileFormat
         }
         set
         {
-            var resinSettings = GetResinSetting();
-            if (resinSettings is not null)
+            foreach (var resinSettings in GetResinSettings())
             {
                 resinSettings.SlicePara.BottomLayerCount = value;
             }
@@ -1393,8 +1391,7 @@ public sealed class AnycubicZipFile : FileFormat
         }
         set
         {
-            var resinSettings = GetResinSetting();
-            if (resinSettings is not null)
+            foreach (var resinSettings in GetResinSettings())
             {
                 resinSettings.SliceExtPara.TransitionLayerCount = value;
             }
@@ -1419,8 +1416,7 @@ public sealed class AnycubicZipFile : FileFormat
         set
         {
             value = MathF.Round(value, 2, MidpointRounding.AwayFromZero);
-            var resinSettings = GetResinSetting();
-            if (resinSettings is not null)
+            foreach (var resinSettings in GetResinSettings())
             {
                 resinSettings.SlicePara.BottomWaitTimeBeforeCure = value;
             }
@@ -1441,8 +1437,7 @@ public sealed class AnycubicZipFile : FileFormat
         set
         {
             value = MathF.Round(value, 2, MidpointRounding.AwayFromZero);
-            var resinSettings = GetResinSetting();
-            if (resinSettings is not null)
+            foreach (var resinSettings in GetResinSettings())
             {
                 resinSettings.SlicePara.WaitTimeBeforeCure = value;
             }
@@ -1463,8 +1458,7 @@ public sealed class AnycubicZipFile : FileFormat
         set
         {
             value = MathF.Round(value, 2, MidpointRounding.AwayFromZero);
-            var resinSettings = GetResinSetting();
-            if (resinSettings is not null)
+            foreach (var resinSettings in GetResinSettings())
             {
                 resinSettings.SlicePara.BottomExposureTime = resinSettings
                     .SlicePara
@@ -1487,8 +1481,7 @@ public sealed class AnycubicZipFile : FileFormat
         set
         {
             value = MathF.Round(value, 2, MidpointRounding.AwayFromZero);
-            var resinSettings = GetResinSetting();
-            if (resinSettings is not null)
+            foreach (var resinSettings in GetResinSettings())
             {
                 resinSettings.SlicePara.BottomWaitTimeAfterCure = value;
             }
@@ -1507,8 +1500,7 @@ public sealed class AnycubicZipFile : FileFormat
         set
         {
             value = MathF.Round(value, 2, MidpointRounding.AwayFromZero);
-            var resinSettings = GetResinSetting();
-            if (resinSettings is not null)
+            foreach (var resinSettings in GetResinSettings())
             {
                 resinSettings.SliceExtPara.IntelligentMode = 0;
                 resinSettings.SlicePara.ExposureTime = value;
@@ -1530,8 +1522,7 @@ public sealed class AnycubicZipFile : FileFormat
         set
         {
             value = MathF.Round(value, 2, MidpointRounding.AwayFromZero);
-            var resinSettings = GetResinSetting();
-            if (resinSettings is not null)
+            foreach (var resinSettings in GetResinSettings())
             {
                 resinSettings.SlicePara.WaitTimeAfterCure = value;
             }
@@ -1552,8 +1543,7 @@ public sealed class AnycubicZipFile : FileFormat
         set
         {
             value = MathF.Round(value, 2, MidpointRounding.AwayFromZero);
-            var resinSettings = GetResinSetting();
-            if (resinSettings is not null)
+            foreach (var resinSettings in GetResinSettings())
             {
                 resinSettings.SliceExtPara.MultiStateParas[BottomLayersStage1Key].LiftHeight =
                     value;
@@ -1579,8 +1569,7 @@ public sealed class AnycubicZipFile : FileFormat
         set
         {
             value = MathF.Round(value, 2, MidpointRounding.AwayFromZero);
-            var resinSettings = GetResinSetting();
-            if (resinSettings is not null)
+            foreach (var resinSettings in GetResinSettings())
             {
                 resinSettings.SliceExtPara.MultiStateParas[BottomLayersStage1Key].LiftSpeed =
                     SpeedConverter.Convert(value, CoreSpeedUnit, FormatSpeedUnit);
@@ -1602,8 +1591,7 @@ public sealed class AnycubicZipFile : FileFormat
         set
         {
             value = MathF.Round(value, 2, MidpointRounding.AwayFromZero);
-            var resinSettings = GetResinSetting();
-            if (resinSettings is not null)
+            foreach (var resinSettings in GetResinSettings())
             {
                 resinSettings.SliceExtPara.MultiStateParas[BottomLayersStage2Key].LiftHeight =
                     value;
@@ -1629,8 +1617,7 @@ public sealed class AnycubicZipFile : FileFormat
         set
         {
             value = MathF.Round(value, 2, MidpointRounding.AwayFromZero);
-            var resinSettings = GetResinSetting();
-            if (resinSettings is not null)
+            foreach (var resinSettings in GetResinSettings())
             {
                 resinSettings.SliceExtPara.MultiStateParas[BottomLayersStage2Key].LiftSpeed =
                     SpeedConverter.Convert(value, CoreSpeedUnit, FormatSpeedUnit);
@@ -1652,8 +1639,7 @@ public sealed class AnycubicZipFile : FileFormat
         set
         {
             value = MathF.Round(value, 2, MidpointRounding.AwayFromZero);
-            var resinSettings = GetResinSetting();
-            if (resinSettings is not null)
+            foreach (var resinSettings in GetResinSettings())
             {
                 resinSettings.SlicePara.BottomWaitTimeAfterLift = value;
             }
@@ -1678,8 +1664,7 @@ public sealed class AnycubicZipFile : FileFormat
         set
         {
             value = MathF.Round(value, 2, MidpointRounding.AwayFromZero);
-            var resinSettings = GetResinSetting();
-            if (resinSettings is not null)
+            foreach (var resinSettings in GetResinSettings())
             {
                 resinSettings.SliceExtPara.MultiStateParas[BottomLayersStage1Key].RetractSpeed =
                     SpeedConverter.Convert(value, CoreSpeedUnit, FormatSpeedUnit);
@@ -1705,8 +1690,7 @@ public sealed class AnycubicZipFile : FileFormat
         set
         {
             value = MathF.Round(value, 2, MidpointRounding.AwayFromZero);
-            var resinSettings = GetResinSetting();
-            if (resinSettings is not null)
+            foreach (var resinSettings in GetResinSettings())
             {
                 resinSettings.SliceExtPara.MultiStateParas[BottomLayersStage2Key].RetractSpeed =
                     SpeedConverter.Convert(value, CoreSpeedUnit, FormatSpeedUnit);
@@ -1728,8 +1712,7 @@ public sealed class AnycubicZipFile : FileFormat
         set
         {
             value = MathF.Round(value, 2, MidpointRounding.AwayFromZero);
-            var resinSettings = GetResinSetting();
-            if (resinSettings is not null)
+            foreach (var resinSettings in GetResinSettings())
             {
                 resinSettings.SliceExtPara.MultiStateParas[NormalLayersStage1Key].LiftHeight =
                     value;
@@ -1762,8 +1745,7 @@ public sealed class AnycubicZipFile : FileFormat
         set
         {
             value = MathF.Round(value, 2, MidpointRounding.AwayFromZero);
-            var resinSettings = GetResinSetting();
-            if (resinSettings is not null)
+            foreach (var resinSettings in GetResinSettings())
             {
                 resinSettings.SlicePara.LiftSpeed = resinSettings
                     .SliceExtPara
@@ -1787,8 +1769,7 @@ public sealed class AnycubicZipFile : FileFormat
         set
         {
             value = MathF.Round(value, 2, MidpointRounding.AwayFromZero);
-            var resinSettings = GetResinSetting();
-            if (resinSettings is not null)
+            foreach (var resinSettings in GetResinSettings())
             {
                 resinSettings.SliceExtPara.MultiStateParas[NormalLayersStage2Key].LiftHeight =
                     value;
@@ -1821,8 +1802,7 @@ public sealed class AnycubicZipFile : FileFormat
         set
         {
             value = MathF.Round(value, 2, MidpointRounding.AwayFromZero);
-            var resinSettings = GetResinSetting();
-            if (resinSettings is not null)
+            foreach (var resinSettings in GetResinSettings())
             {
                 resinSettings.SliceExtPara.MultiStateParas[NormalLayersStage2Key].LiftSpeed =
                     SpeedConverter.Convert(value, CoreSpeedUnit, FormatSpeedUnit);
@@ -1844,8 +1824,7 @@ public sealed class AnycubicZipFile : FileFormat
         set
         {
             value = MathF.Round(value, 2, MidpointRounding.AwayFromZero);
-            var resinSettings = GetResinSetting();
-            if (resinSettings is not null)
+            foreach (var resinSettings in GetResinSettings())
             {
                 resinSettings.SlicePara.WaitTimeAfterLift = value;
             }
@@ -1870,8 +1849,7 @@ public sealed class AnycubicZipFile : FileFormat
         set
         {
             value = MathF.Round(value, 2, MidpointRounding.AwayFromZero);
-            var resinSettings = GetResinSetting();
-            if (resinSettings is not null)
+            foreach (var resinSettings in GetResinSettings())
             {
                 resinSettings.SlicePara.RetractSpeed = resinSettings
                     .SliceExtPara
@@ -1899,8 +1877,7 @@ public sealed class AnycubicZipFile : FileFormat
         set
         {
             value = MathF.Round(value, 2, MidpointRounding.AwayFromZero);
-            var resinSettings = GetResinSetting();
-            if (resinSettings is not null)
+            foreach (var resinSettings in GetResinSettings())
             {
                 resinSettings.SliceExtPara.MultiStateParas[NormalLayersStage2Key].RetractSpeed =
                     SpeedConverter.Convert(value, CoreSpeedUnit, FormatSpeedUnit);
@@ -2335,8 +2312,7 @@ public sealed class AnycubicZipFile : FileFormat
         LcdFunctionSettings.ModelsProcessedInfo.Update();
         SoftwareInfoSettings.Update();
 
-        var resinSetting = GetResinSetting();
-        if (resinSetting is not null)
+        foreach (var resinSetting in GetResinSettings())
         {
             resinSetting.SliceExtPara.MultiStateUsed = System.Convert.ToByte(IsUsingTSMC);
             resinSetting.SlicePara.UseIndividualLayerPara = System.Convert.ToByte(

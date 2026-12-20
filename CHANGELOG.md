@@ -1,5 +1,9 @@
 # Changelog
 
+## 20/12/2026 - v7.2.3
+
+- (Fix) Anycubic zip formats (PWSZ, PP1M, ...): Print settings were only written to the user resin profile, leaving the factory profile read by Photon Workshop and the printer at its defaults, e.g. a 0.05 mm layer height that capped tall prints at the 300 mm machine height (#1176)
+
 ## 20/12/2026 - v7.2.2
 
 - **Settings:**

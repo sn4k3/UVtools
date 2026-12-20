@@ -43,7 +43,7 @@
     <UseRIDGraph>true</UseRIDGraph>
 
     <!-- Versions -->
-    <UVtoolsVersion>7.2.2</UVtoolsVersion>
+    <UVtoolsVersion>7.2.3</UVtoolsVersion>
     <AvaloniaVersion>12.2.2</AvaloniaVersion>
     <EmguCvVersion>5.1.0.6721</EmguCvVersion>
 
