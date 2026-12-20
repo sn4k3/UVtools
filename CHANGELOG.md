@@ -11,7 +11,7 @@
     with spaces intact (#1175)
   - (Improvement) `convert` accepts the target extension with a leading dot, e.g. `.ctb` (#1175)
 - (Upgrade) AvaloniaUI from 12.2.0 to 12.2.1
--
+
 ## 11/12/2026 - v7.2.1
 
 - (Fix) Pixel editor preview updates now wait for the grid to finish processing selection changes, reducing the risk of a crash when applying edits (#1173)
