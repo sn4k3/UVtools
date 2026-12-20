@@ -15,7 +15,6 @@ using System.Drawing;
 using System.IO;
 using System.Xml;
 using System.Xml.Serialization;
-using Avalonia.Themes.Fluent;
 using CommunityToolkit.Mvvm.ComponentModel;
 using SukiUI.Enums;
 using UVtools.AvaloniaControls;
@@ -89,10 +88,19 @@ public partial class UserSettings : ObservableObject
         public partial App.ApplicationTheme Theme { get; set; } = App.ApplicationTheme.FluentSystem;
 
         [ObservableProperty]
-        public partial DensityStyle ThemeDensity { get; set; } = DensityStyle.Normal;
-
-        [ObservableProperty]
         public partial string ThemeColor { get; set; } = "UVtools";
+
+        /// <summary>
+        /// Gets or sets the control animations profile.
+        /// </summary>
+        [ObservableProperty]
+        public partial App.ApplicationAnimations Animations { get; set; } = App.ApplicationAnimations.Lite;
+
+        /// <summary>
+        /// Gets or sets the spacing and sizing of the controls.
+        /// </summary>
+        [ObservableProperty]
+        public partial App.ApplicationCompactness Compactness { get; set; } = App.ApplicationCompactness.Normal;
 
         [ObservableProperty]
         public partial bool BackgroundAnimations { get; set; }
@@ -321,6 +329,14 @@ public partial class UserSettings : ObservableObject
             else if (e.PropertyName == nameof(ThemeColor))
             {
                 App.ChangeColorTheme(ThemeColor);
+            }
+            else if (e.PropertyName == nameof(Animations))
+            {
+                App.ChangeAnimations(Animations);
+            }
+            else if (e.PropertyName == nameof(Compactness))
+            {
+                App.ChangeCompactness(Compactness);
             }
         }
 

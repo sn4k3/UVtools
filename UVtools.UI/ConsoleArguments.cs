@@ -27,12 +27,21 @@ public static class ConsoleArguments
     /// <returns>True if is a valid argument, otherwise false</returns>
     public static bool ParseArgs(string[] args)
     {
-        if(args.Length == 0) return false;
+        if (args.Length == 0)
+            return false;
 
         if (args[0] is "--cmd" && args.Length > 1)
         {
-            var newArgs = string.Join(' ', args[1..]);
-            ProcessHelper.StartProcess(Path.Combine(App.ApplicationPath, HostSystem.NormalizeExecutableExtension("UVtoolsCmd")), newArgs);
+            /* Pass the arguments as a list so paths with spaces survive, share this console and wait for the command:
+             * returning right away made the shell prompt come back before UVtoolsCmd wrote anything or finished. */
+            Environment.ExitCode = ProcessHelper.StartProcess(
+                Path.Combine(
+                    App.ApplicationPath,
+                    HostSystem.NormalizeExecutableExtension("UVtoolsCmd")
+                ),
+                args[1..],
+                waitForCompletion: true
+            );
             return true;
         }
 
@@ -41,7 +50,9 @@ public static class ConsoleArguments
         {
             if (args.Length < 3)
             {
-                Console.WriteLine("Invalid syntax: <input_file> <output_file1/ext1> [output_file2/ext2]");
+                Console.WriteLine(
+                    "Invalid syntax: <input_file> <output_file1/ext1> [output_file2/ext2]"
+                );
                 return true;
             }
             if (!File.Exists(args[1]))
@@ -57,7 +68,6 @@ public static class ConsoleArguments
                 return true;
             }
 
-
             var filenameNoExt = FileFormat.GetFileNameStripExtensions(args[1], out _);
 
             var filesToConvert = new List<KeyValuePair<FileFormat, string>>();
@@ -72,9 +82,8 @@ public static class ConsoleArguments
                     continue;
                 }
 
-                if(targetFormat.IsExtensionValid(outputFile))
+                if (targetFormat.IsExtensionValid(outputFile))
                     outputFile = $"{filenameNoExt}.{args[i]}";
-
 
                 filesToConvert.Add(new KeyValuePair<FileFormat, string>(targetFormat, outputFile));
             }
@@ -90,12 +99,15 @@ public static class ConsoleArguments
             Console.WriteLine($"Loading file: {args[1]}");
             slicerFile.Decode(args[1]);
 
-            foreach (var (outputSlicerFile, outputFile) in filesToConvert.AsValueEnumerable().DistinctBy(pair => pair.Value))
+            foreach (
+                var (outputSlicerFile, outputFile) in filesToConvert
+                    .AsValueEnumerable()
+                    .DistinctBy(pair => pair.Value)
+            )
             {
                 Console.WriteLine($"Converting to: {outputFile}");
                 slicerFile.Convert(outputSlicerFile, outputFile);
                 Console.WriteLine("Converted");
-
             }
 
             Console.WriteLine("OK");
@@ -173,7 +185,10 @@ public static class ConsoleArguments
                 return true;
             }
 
-            var outputFile = Path.Combine(Path.GetDirectoryName(args[1])!, $"{Path.GetFileNameWithoutExtension(args[1])}.stl");
+            var outputFile = Path.Combine(
+                Path.GetDirectoryName(args[1])!,
+                $"{Path.GetFileNameWithoutExtension(args[1])}.stl"
+            );
 
             if (args.Length >= 3 && !string.IsNullOrWhiteSpace(args[2]))
             {
@@ -187,15 +202,11 @@ public static class ConsoleArguments
                 return true;
             }
 
-
             Console.WriteLine($"Loading file: {args[1]}");
             slicerFile.Decode(args[1]);
 
             Console.WriteLine($"Exporting mesh to: {outputFile}");
-            var operation = new OperationLayerExportMesh(slicerFile)
-            {
-                FilePath = outputFile
-            };
+            var operation = new OperationLayerExportMesh(slicerFile) { FilePath = outputFile };
             operation.Execute();
             Console.WriteLine("Exported");
 

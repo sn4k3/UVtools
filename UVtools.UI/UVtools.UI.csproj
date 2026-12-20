@@ -51,7 +51,7 @@
     <PackageReference Include="StageKit.Updatum" Version="0.5.1" />
     <PackageReference Include="SukiUI" Version="7.0.2-nightly20261129.533" />
     <PackageReference Include="SukiUI.ColorPicker" Version="7.0.2-nightly20261129.533" />
-    <PackageReference Include="Svg.Controls.Avalonia" Version="12.2.0.1" />
+    <PackageReference Include="Svg.Controls.Avalonia" Version="12.2.0.2" />
   </ItemGroup>
 
   <ItemGroup>

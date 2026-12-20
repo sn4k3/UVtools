@@ -1,5 +1,17 @@
 # Changelog
 
+## 20/12/2026 - v7.2.2
+
+- **Settings:**
+  - (Add) Animations: Normal, Lite or Minimal control animations (menus, popups, dialogs, toggles, tabs), defaults to
+    Lite (#1175)
+  - (Add) Compactness: Super compact, Compact, Normal or Big spacing and sizing of the controls (#1175)
+- **CLI:**
+  - (Fix) `UVtools --cmd` waits for the command, shares the console output, returns its exit code and keeps arguments
+    with spaces intact (#1175)
+  - (Improvement) `convert` accepts the target extension with a leading dot, e.g. `.ctb` (#1175)
+- (Upgrade) AvaloniaUI from 12.2.0 to 12.2.1
+-
 ## 11/12/2026 - v7.2.1
 
 - (Fix) Pixel editor preview updates now wait for the grid to finish processing selection changes, reducing the risk of a crash when applying edits (#1173)

@@ -1375,7 +1375,6 @@ public partial class MainWindow : GenericWindow
                 App.ChangeBaseTheme(Settings.General.Theme);
             }
 
-            //App._fluentTheme.DensityStyle = Settings.General.ThemeDensity;
             CoreSettings.DefaultLayerCompressionLevel = Settings.General.LayerCompressionLevel;
             if (IsFileLoaded &&
                 (oldLayerCompressionCodec != Settings.General.LayerCompressionCodec

@@ -47,7 +47,8 @@ internal static class ConvertCommand
         command.SetAction(result =>
         {
             var inputFile = result.GetRequiredValue(GlobalArguments.InputFileArgument);
-            var targetTypeExt = result.GetRequiredValue(targetTypeArgument);
+            // Accept ".ctb" as well as "ctb"
+            var targetTypeExt = result.GetRequiredValue(targetTypeArgument).TrimStart('.');
             var outputFile = result.GetValue(GlobalArguments.OutputFileArgument);
             var version = result.GetValue(versionOption);
             var noOverwrite = result.GetValue(noOverwriteOption);

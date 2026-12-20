@@ -29,7 +29,7 @@
             <suki:GlassCard Classes="Card">
               <suki:GroupBox Header="Theme">
                 <Grid
-                  RowDefinitions="Auto,Auto,Auto"
+                  RowDefinitions="Auto,Auto,Auto,Auto"
                   ColumnDefinitions="Auto,180,Auto,Auto"
                   ColumnSpacing="10"
                   RowSpacing="10"
@@ -131,11 +131,43 @@
                     Grid.Row="2"
                     Grid.Column="0"
                     VerticalAlignment="Center"
+                    Text="Animations:"
+                  />
+                  <ComboBox
+                    Grid.Row="2"
+                    Grid.Column="1"
+                    HorizontalAlignment="Stretch"
+                    ItemsSource="{Binding Settings.General.Animations, Converter={StaticResource EnumToCollectionConverter}, Mode=OneTime}"
+                    SelectedItem="{Binding Settings.General.Animations, Converter={StaticResource FromValueDescriptionToEnumConverter}}"
+                    ToolTip.Tip="Sets how much the controls animate (menus, popups, dialogs, toggles, tabs).&#x0a;Normal: full animations.&#x0a;Lite: sober and faster animations.&#x0a;Minimal: only the press feedback and state changes move, quickly."
+                  />
+
+                  <TextBlock
+                    Grid.Row="2"
+                    Grid.Column="2"
+                    Margin="10,0,0,0"
+                    VerticalAlignment="Center"
+                    Text="Compactness:"
+                  />
+                  <ComboBox
+                    Grid.Row="2"
+                    Grid.Column="3"
+                    MinWidth="180"
+                    HorizontalAlignment="Left"
+                    ItemsSource="{Binding Settings.General.Compactness, Converter={StaticResource EnumToCollectionConverter}, Mode=OneTime}"
+                    SelectedItem="{Binding Settings.General.Compactness, Converter={StaticResource FromValueDescriptionToEnumConverter}}"
+                    ToolTip.Tip="Sets the spacing and sizing of the controls, a more compact level fits more content on screen."
+                  />
+
+                  <TextBlock
+                    Grid.Row="3"
+                    Grid.Column="0"
+                    VerticalAlignment="Center"
                     Text="UI Scaling:"
                   />
 
                   <NumericUpDown
-                    Grid.Row="2"
+                    Grid.Row="3"
                     Grid.Column="1"
                     Value="{Binding Settings.General.UiScaling}"
                     FormatString="F2"
@@ -145,7 +177,7 @@
                     suki:NumericUpDownExtensions.Unit="×"
                   />
                   <TextBlock
-                    Grid.Row="2"
+                    Grid.Row="3"
                     Grid.Column="2"
                     Grid.ColumnSpan="2"
                     VerticalAlignment="Center"
