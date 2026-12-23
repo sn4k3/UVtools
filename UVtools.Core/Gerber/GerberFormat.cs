@@ -416,7 +416,8 @@ public partial class GerberFormat
             if (command.Length == 0 && char.IsWhiteSpace(value)) continue;
 
             command.Append(value);
-            if (value == '%')
+            // In a comment it is only text: Eagle writes the X2 attributes as G04 #@! %TF.Part,Single*
+            if (value == '%' && (extended || !IsComment(command)))
             {
                 if (!extended)
                 {
@@ -444,6 +445,9 @@ public partial class GerberFormat
         var remaining = command.ToString().Trim();
         if (remaining.Length > 0) yield return remaining;
     }
+
+    private static bool IsComment(StringBuilder command)
+        => command.Length > 3 && command[0] == 'G' && command[1] == '0' && command[2] == '4';
 
     /// <summary>
     /// Splits an extended block holding several commands, as older files write them (%FSLAX24Y24*MOIN*%), into one
