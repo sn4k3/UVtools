@@ -431,6 +431,78 @@ public class GerberFormatTests
         Assert.Equal(255, PixelAt(mat, 200, 200));
     }
 
+    [Theory]
+    // How Altium and Protel write it
+    [InlineData("D03*")]
+    // How Zuken writes it
+    [InlineData("G55D03*")]
+    public void FlashWithoutCoordinatesIsDrawnAtTheCurrentPoint(string flash)
+    {
+        var (mat, document) = DrawDocument(MillimeterHeader +
+            $"""
+            %ADD10R,2X1*%
+            D10*
+            X10000000Y20000000D02*
+            {flash}
+            X30000000D02*
+            {flash}
+            X50000000D02*
+            M02*
+            """);
+        using (mat)
+        {
+            Assert.Equal(255, PixelAt(mat, 100, 200));
+            Assert.Equal(255, PixelAt(mat, 300, 200));
+            Assert.Equal(0, PixelAt(mat, 500, 200)); // only moved to
+        }
+
+        // Both pads also count for the auto center
+        Assert.Equal(new RectangleF(10, 20, 20, 0), document.BoundsMm);
+    }
+
+    [Fact]
+    public void ArcWithoutCoordinatesIsAFullCircle()
+    {
+        // Allegro leaves the end point out when it is the same as the start point
+        using var mat = DrawPlate(MillimeterHeader +
+            """
+            %ADD10C,1*%
+            G75*
+            D10*
+            X30000000Y20000000D02*
+            G03I-10000000J0D01*
+            M02*
+            """, SizeF.Empty);
+
+        Assert.Equal(255, PixelAt(mat, 300, 200));
+        Assert.Equal(255, PixelAt(mat, 200, 100));
+        Assert.Equal(255, PixelAt(mat, 100, 200));
+        Assert.Equal(255, PixelAt(mat, 200, 300));
+        Assert.Equal(0, PixelAt(mat, 200, 200));
+    }
+
+    [Fact]
+    public void OperationsWithoutCoordinatesInsideARegionKeepItsShape()
+    {
+        // Altium writes a D01 alone between the segments of a region
+        using var mat = DrawPlate(MillimeterHeader +
+            """
+            G36*
+            X10000000Y10000000D02*
+            X20000000D01*
+            D01*
+            Y20000000D01*
+            X10000000D01*
+            Y10000000D01*
+            D02*
+            G37*
+            M02*
+            """, SizeF.Empty);
+
+        Assert.Equal(new Rectangle(100, 100, 101, 101), CvInvoke.BoundingRectangle(mat));
+        Assert.Equal(101 * 101, CvInvoke.CountNonZero(mat));
+    }
+
     [Fact]
     public void SeveralCommandsInOneExtendedBlockAreAllRead()
     {

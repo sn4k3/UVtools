@@ -218,6 +218,7 @@ public partial class GerberFormat
             var matchY = LineYParse().Match(line);
             var matchD = LineDParse().Match(line);
             var hasCoordinate = matchX.Success || matchY.Success;
+            var hasOperation = false;
 
             if (matchD.Success &&
                 int.TryParse(matchD.Groups[1].Value, NumberStyles.None,
@@ -231,10 +232,13 @@ public partial class GerberFormat
                 else if (parsedD is >= 1 and <= 3)
                 {
                     currentOperation = parsedD;
+                    hasOperation = true;
                 }
             }
 
-            if (!hasCoordinate)
+            // An operation without coordinates takes place at the current point: Altium and Protel move to every pad with
+            // a D02 and flash it with a D03 alone
+            if (!hasCoordinate && !hasOperation)
             {
                 if (!matchD.Success)
                 {
