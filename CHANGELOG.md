@@ -2,11 +2,10 @@
 
 ## 24/12/2026 - v7.2.4
 
+- (Fix) Windows installer: Upgrading from v4 or older removed `System.IO.Compression.Native.dll`, crashing when opening files or closing the program. Downgrades could also lose files (#1177, #1179)
 - **PCB exposure:**
-  - (Fix) Gerber pads flashed by a D03 without coordinates, as Altium, Protel and Zuken write them, and full circle
-    arcs without an end point were not drawn (#1178)
-  - (Fix) Auto-center ignored the bulge of Gerber arcs, a full circle counted as a single point, and included pen-up
-    moves inside regions (#1178)
+  - (Fix) Gerber pads flashed by a D03 without coordinates, as Altium, Protel and Zuken write them, and full circle arcs without an end point were not drawn (#1178)
+  - (Fix) Auto-center ignored the bulge of Gerber arcs, a full circle counted as a single point, and included pen-up moves inside regions (#1178)
 
 ## 20/12/2026 - v7.2.3
 

@@ -19,6 +19,10 @@
              RemoveExistingProducts before InstallInitialize, so the previous version is removed
              outside this installation's rollback transaction. -->
         <MajorUpgrade AllowDowngrades="yes"/>
+        <!-- Always install every file regardless of its version. By default, a file older than the installed one
+             is skipped and then deleted along with the previous version, leaving it missing. .NET 6 shipped
+             System.IO.Compression.Native.dll as v42.42.42.42, so upgrades from UVtools v4 or older lost it. -->
+        <Property Id="REINSTALLMODE" Value="amus"/>
         <SummaryInformation Description="$(var.Description)"
                             Keywords="$(var.Keywords)"
                             Comments="$(var.Copyright)"/>
