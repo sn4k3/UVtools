@@ -6,6 +6,7 @@
 - **PCB exposure:**
   - (Fix) Gerber pads flashed by a D03 without coordinates, as Altium, Protel and Zuken write them, and full circle arcs without an end point were not drawn (#1178)
   - (Fix) Auto-center ignored the bulge of Gerber arcs, a full circle counted as a single point, and included pen-up moves inside regions (#1178)
+  - (Fix) Gerber files with a percent sign inside a G04 comment, as Eagle 9 writes the X2 attributes, were not drawn (#1180)
 
 ## 20/12/2026 - v7.2.3
 
