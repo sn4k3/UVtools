@@ -431,6 +431,125 @@ public class GerberFormatTests
         Assert.Equal(255, PixelAt(mat, 200, 200));
     }
 
+    [Theory]
+    // How Altium and Protel write it
+    [InlineData("D03*")]
+    // How Zuken writes it
+    [InlineData("G55D03*")]
+    public void FlashWithoutCoordinatesIsDrawnAtTheCurrentPoint(string flash)
+    {
+        var (mat, document) = DrawDocument(MillimeterHeader +
+            $"""
+            %ADD10R,2X1*%
+            D10*
+            X10000000Y20000000D02*
+            {flash}
+            X30000000D02*
+            {flash}
+            X50000000D02*
+            M02*
+            """);
+        using (mat)
+        {
+            Assert.Equal(255, PixelAt(mat, 100, 200));
+            Assert.Equal(255, PixelAt(mat, 300, 200));
+            Assert.Equal(0, PixelAt(mat, 500, 200)); // only moved to
+        }
+
+        // Both pads also count for the auto center
+        Assert.Equal(new RectangleF(10, 20, 20, 0), document.BoundsMm);
+    }
+
+    [Theory]
+    // Allegro leaves the end point out when it is the same as the start point
+    [InlineData("G03I-10000000J0D01*")]
+    // Repeats the last D01
+    [InlineData("D01*\nG03I-10000000J0*")]
+    public void ArcWithoutCoordinatesIsAFullCircle(string arc)
+    {
+        var (mat, document) = DrawDocument(MillimeterHeader +
+            $"""
+            %ADD10C,1*%
+            G75*
+            D10*
+            X30000000Y20000000D02*
+            {arc}
+            M02*
+            """);
+        using (mat)
+        {
+            Assert.Equal(255, PixelAt(mat, 300, 200));
+            Assert.Equal(255, PixelAt(mat, 200, 100));
+            Assert.Equal(255, PixelAt(mat, 100, 200));
+            Assert.Equal(255, PixelAt(mat, 200, 300));
+            Assert.Equal(0, PixelAt(mat, 200, 200));
+        }
+
+        // The whole circle counts for the auto center, not only its start point
+        Assert.Equal(new RectangleF(10, 10, 20, 20), document.BoundsMm);
+    }
+
+    [Theory]
+    // Counterclockwise over the top, clockwise under the bottom
+    [InlineData("G03", 20)]
+    [InlineData("G02", 10)]
+    public void ArcBoundsOnlyIncludeTheSweptSide(string direction, float y)
+    {
+        var (mat, document) = DrawDocument(MillimeterHeader +
+            $"""
+            %ADD10C,1*%
+            G75*
+            D10*
+            X30000000Y20000000D02*
+            {direction}X10000000Y20000000I-10000000J0D01*
+            M02*
+            """);
+        mat.Dispose();
+
+        Assert.Equal(new RectangleF(10, y, 20, 10), document.BoundsMm);
+    }
+
+    [Fact]
+    public void MovesInsideARegionDoNotCountForTheBounds()
+    {
+        var (mat, document) = DrawDocument(MillimeterHeader +
+            """
+            G36*
+            D02*
+            X20000000Y20000000D02*
+            X30000000D01*
+            Y30000000D01*
+            X20000000Y20000000D01*
+            G37*
+            M02*
+            """);
+        mat.Dispose();
+
+        Assert.Equal(new RectangleF(20, 20, 10, 10), document.BoundsMm);
+    }
+
+    [Fact]
+    public void OperationsWithoutCoordinatesInsideARegionKeepItsShape()
+    {
+        // Altium writes a D01 alone between the segments of a region
+        using var mat = DrawPlate(MillimeterHeader +
+            """
+            G36*
+            X10000000Y10000000D02*
+            X20000000D01*
+            D01*
+            Y20000000D01*
+            X10000000D01*
+            Y10000000D01*
+            D02*
+            G37*
+            M02*
+            """, SizeF.Empty);
+
+        Assert.Equal(new Rectangle(100, 100, 101, 101), CvInvoke.BoundingRectangle(mat));
+        Assert.Equal(101 * 101, CvInvoke.CountNonZero(mat));
+    }
+
     [Fact]
     public void SeveralCommandsInOneExtendedBlockAreAllRead()
     {

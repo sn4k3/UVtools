@@ -1,5 +1,13 @@
 # Changelog
 
+## 24/12/2026 - v7.2.4
+
+- **PCB exposure:**
+  - (Fix) Gerber pads flashed by a D03 without coordinates, as Altium, Protel and Zuken write them, and full circle
+    arcs without an end point were not drawn (#1178)
+  - (Fix) Auto-center ignored the bulge of Gerber arcs, a full circle counted as a single point, and included pen-up
+    moves inside regions (#1178)
+
 ## 20/12/2026 - v7.2.3
 
 - (Fix) Anycubic zip formats (PWSZ, PP1M, ...): Print settings were only written to the user resin profile, leaving the factory profile read by Photon Workshop and the printer at its defaults, e.g. a 0.05 mm layer height that capped tall prints at the 300 mm machine height (#1176)
