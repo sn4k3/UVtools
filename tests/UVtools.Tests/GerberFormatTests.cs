@@ -568,6 +568,28 @@ public class GerberFormatTests
     }
 
     [Fact]
+    public void PercentSignInACommentIsText()
+    {
+        // Eagle writes the X2 attributes as comments, everything after the first one was read as a single command
+        using var mat = DrawPlate(
+            """
+            G04 EAGLE Gerber X2 export*
+            G04 #@! %TF.Part,Single*
+            G75*
+            %MOMM*%
+            %FSLAX34Y34*%
+            %LPD*%
+            G01*
+            %ADD10C,2.000000*%
+            D10*
+            X200000Y200000D03*
+            M02*
+            """, SizeF.Empty);
+
+        Assert.Equal(255, PixelAt(mat, 200, 200));
+    }
+
+    [Fact]
     public void UnsupportedCommandsAreReported()
     {
         var (mat, document) = DrawDocument(MillimeterHeader +
