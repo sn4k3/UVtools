@@ -5579,6 +5579,12 @@
             is kept whole.
             </summary>
         </member>
+        <member name="M:UVtools.Core.Gerber.GerberFormat.PlotArcBounds(System.Double,System.Double,System.Double,System.Double,System.Double)">
+            <summary>
+            Expands <see cref="P:UVtools.Core.Gerber.GerberFormat.BoundsMm"/> to include the bulge of an arc: the points where it crosses an axis of its circle.
+            The start and end points are not included.
+            </summary>
+        </member>
         <member name="M:UVtools.Core.Gerber.GerberFormat.GetArcTolerance(System.Double)">
             <summary>
             Gets how much the start and end radius of an arc may differ, in millimeters. The end point and the center offset
@@ -5706,7 +5712,7 @@
             <summary>
             Gets the bounding rectangle of everything plotted so far, in millimeters and without
             <see cref="P:UVtools.Core.Gerber.GerberFormat.OffsetX"/> and <see cref="P:UVtools.Core.Gerber.GerberFormat.OffsetY"/> applied, ie: the coordinates as the file declares them.
-            <para>Measured from the path centerlines: the aperture width and the bulge of an arc are not accounted for.</para>
+            <para>Measured from the path centerlines: the aperture width is not accounted for.</para>
             <para>Returns null when nothing was plotted. A single flash yields a zero sized rectangle, not null.</para>
             </summary>
         </member>

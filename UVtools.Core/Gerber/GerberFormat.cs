@@ -236,6 +236,14 @@ public partial class GerberFormat
                 }
             }
 
+            // An arc with only a center offset repeats the last operation and ends where it starts, a full circle
+            if (!matchD.Success && currentOperation == 1 &&
+                document.MoveType is GerberMoveType.Arc or GerberMoveType.ArcCounterClockwise &&
+                (LineIParse().IsMatch(line) || LineJParse().IsMatch(line)))
+            {
+                hasOperation = true;
+            }
+
             // An operation without coordinates takes place at the current point: Altium and Protel move to every pad with
             // a D02 and flash it with a D03 alone
             if (!hasCoordinate && !hasOperation)
@@ -289,9 +297,9 @@ public partial class GerberFormat
             }
 
             // Track the plotted extents for auto-centering. Operation 2 is a pen-up move, so it only counts
-            // when it becomes the start point of the line a following operation 1 draws
+            // when it becomes the start point of the line a following operation 1 draws, also inside a region
             if (currentOperation == 1) document.PlotBounds(currentX, currentY);
-            if (currentOperation is 1 or 3 || insideRegion) document.PlotBounds(nowX, nowY);
+            if (currentOperation is 1 or 3) document.PlotBounds(nowX, nowY);
 
             if (insideRegion)
             {
@@ -535,7 +543,23 @@ public partial class GerberFormat
         }
 
         points[^1] = PositionMmToPx(endX, endY);
+        PlotArcBounds(centerX, centerY, radius, startAngle, sweep);
         return true;
+    }
+
+    /// <summary>
+    /// Expands <see cref="BoundsMm"/> to include the bulge of an arc: the points where it crosses an axis of its circle.
+    /// The start and end points are not included.
+    /// </summary>
+    private void PlotArcBounds(double centerX, double centerY, double radius, double startAngle, double sweep)
+    {
+        const double quadrant = Math.PI / 2;
+        var last = (int)Math.Floor(Math.Max(startAngle, startAngle + sweep) / quadrant);
+        for (var index = (int)Math.Ceiling(Math.Min(startAngle, startAngle + sweep) / quadrant); index <= last; index++)
+        {
+            var (sin, cos) = Math.SinCos(index * quadrant);
+            PlotBounds(centerX + radius * cos, centerY + radius * sin);
+        }
     }
 
     private bool TryResolveArc(double startX, double startY, double endX, double endY,
@@ -901,7 +925,7 @@ public partial class GerberFormat
     /// <summary>
     /// Gets the bounding rectangle of everything plotted so far, in millimeters and without
     /// <see cref="OffsetX"/> and <see cref="OffsetY"/> applied, ie: the coordinates as the file declares them.
-    /// <para>Measured from the path centerlines: the aperture width and the bulge of an arc are not accounted for.</para>
+    /// <para>Measured from the path centerlines: the aperture width is not accounted for.</para>
     /// <para>Returns null when nothing was plotted. A single flash yields a zero sized rectangle, not null.</para>
     /// </summary>
     public RectangleF? BoundsMm => _maxXmm < _minXmm || _maxYmm < _minYmm
