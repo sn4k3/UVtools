@@ -882,7 +882,7 @@ public class Machine : ObservableObject
                 2560,
                 1440,
                 133.12f,
-                76.32f,
+                74.88f,
                 150f,
                 FlipDirection.Horizontally
             ),
