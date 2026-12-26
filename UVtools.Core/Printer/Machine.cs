@@ -881,8 +881,8 @@ public class Machine : ObservableObject
                 "Mars 4 DLP",
                 2560,
                 1440,
-                132.8f,
-                74.7f,
+                133.12f,
+                76.32f,
                 150f,
                 FlipDirection.Horizontally
             ),
