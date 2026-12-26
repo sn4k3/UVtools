@@ -569,7 +569,7 @@ public class Machine : ObservableObject
                 2560,
                 196.61f,
                 122.88f,
-                260f,
+                200f,
                 FlipDirection.Horizontally
             ),
             new(
@@ -879,8 +879,8 @@ public class Machine : ObservableObject
             new(
                 PrinterBrand.Elegoo,
                 "Mars 4 DLP",
-                4098,
                 2560,
+                1440,
                 132.8f,
                 74.7f,
                 150f,
@@ -1723,7 +1723,7 @@ public class Machine : ObservableObject
                 4320,
                 228.089f,
                 128.3f,
-                200f,
+                245f,
                 FlipDirection.Vertically
             ),
             new(PrinterBrand.Uniz, "IBEE", 3840, 2400, 192f, 120f, 220f, FlipDirection.Vertically),
