@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased - v7.2.5
+
+- **Machine presets:** (#1181)
+  - (Fix) Elegoo Mars 4 DLP: Resolution was 4098 x 2560 instead of 2560 x 1440, and the display size is now
+    133.12 x 74.88 mm instead of 132.8 x 74.7 mm, for an exact 52 µm pixel size
+  - (Fix) Anycubic Photon Mono X2: Height was 260 mm instead of 200 mm
+  - (Fix) UniFormation GKtwo: Height was 200 mm instead of 245 mm, and the display mirror was vertical instead of
+    horizontal
+
 ## 24/12/2026 - v7.2.4
 
 - (Fix) Windows installer: Upgrading from v4 or older removed `System.IO.Compression.Native.dll`, crashing when opening files or closing the program. Downgrades could also lose files (#1177, #1179)
