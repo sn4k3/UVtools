@@ -1724,7 +1724,7 @@ public class Machine : ObservableObject
                 228.089f,
                 128.3f,
                 245f,
-                FlipDirection.Vertically
+                FlipDirection.Horizontally
             ),
             new(PrinterBrand.Uniz, "IBEE", 3840, 2400, 192f, 120f, 220f, FlipDirection.Vertically),
             new(
