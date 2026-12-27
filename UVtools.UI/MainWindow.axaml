@@ -349,6 +349,11 @@
                           CommandParameter="{Binding Source={x:Static core:About.DonateGitHubUrl}}"
                           Header="_GitHub" />
 
+                <MenuItem Icon="{icon:MaterialIconExt Kind=Coffee}"
+                          Command="{Binding OpenWebsiteCommand}"
+                          CommandParameter="{Binding Source={x:Static core:About.DonateKofiUrl}}"
+                          Header="_Ko-fi" />
+
                 <MenuItem Icon="{icon:MaterialIconExt Kind=Payment}"
                           Command="{Binding OpenWebsiteCommand}"
                           CommandParameter="{Binding Source={x:Static core:About.DonatePayPalUrl}}"
