@@ -9,6 +9,8 @@
 using Emgu.CV;
 using Emgu.CV.CvEnum;
 using Emgu.CV.Structure;
+using Emgu.CV.Util;
+using System;
 using System.Drawing;
 
 namespace UVtools.Core.Gerber.Apertures;
@@ -54,6 +56,45 @@ public class RectangleAperture : Aperture
                 location,
                 Document.SizeMmToPx(HoleDiameter / 2.0, HoleDiameter / 2.0),
                 0, 0, 360, InvertColor(color), -1, lineType);
+        }
+    }
+
+    /// <summary>
+    /// Sweeps the rectangle along connected pixel points. The rectangle keeps its orientation, so a diagonal stroke is
+    /// wider than a horizontal or vertical one.
+    /// </summary>
+    internal void DrawStroke(Mat mat, ReadOnlySpan<Point> points, MCvScalar color, LineType lineType)
+    {
+        if (Size.Width <= 0 || Size.Height <= 0) return;
+
+        var size = Document.SizeMmToPx(Size);
+        var left = -(size.Width / 2);
+        var top = -(size.Height / 2);
+        var right = left + size.Width - 1;
+        var bottom = top + size.Height - 1;
+
+        var corners = new Point[4];
+        using var polygon = new VectorOfPoint();
+        for (var index = 0; index < points.Length; index++)
+        {
+            var end = points[index];
+            DrawCenteredRectangle(mat, end, size, color, lineType);
+            if (index == 0) continue;
+
+            var start = points[index - 1];
+            if (start.X == end.X && start.Y == end.Y) continue;
+
+            // The area between both rectangles is limited by the two opposite corners furthest from the line
+            var (firstX, secondX) = Math.Sign(end.X - start.X) * Math.Sign(end.Y - start.Y) >= 0
+                ? (right, left)
+                : (left, right);
+            corners[0] = new Point(start.X + firstX, start.Y + top);
+            corners[1] = new Point(end.X + firstX, end.Y + top);
+            corners[2] = new Point(end.X + secondX, end.Y + bottom);
+            corners[3] = new Point(start.X + secondX, start.Y + bottom);
+            polygon.Clear();
+            polygon.Push(corners);
+            CvInvoke.FillConvexPoly(mat, polygon, color, lineType);
         }
     }
 

@@ -242,6 +242,36 @@ public class GerberFormatTests
             (int)Math.Round((4 - 0.18 * sizeScale) * 40)));
     }
 
+    [Theory]
+    [InlineData("X6000000Y2000000D01*", 60, 40, 4.4, 0.2)]
+    [InlineData("X2000000Y6000000D01*", 60, 40, 0.4, 4.2)]
+    [InlineData("X6000000Y6000000D01*", 60, 40, 4.4, 4.2)]
+    [InlineData("X6000000Y6000000D01*", 50, 50, 4.4, 4.2)]
+    public void RectangleApertureTracksAreDrawn(string track, float ppmmX, float ppmmY, double width, double height)
+    {
+        using var mat = DrawNonSquarePlate(
+            $"%ADD10R,0.4X0.2*%\nD10*\nX2000000Y2000000D02*\n{track}", ppmmX, ppmmY);
+
+        var bounds = CvInvoke.BoundingRectangle(mat);
+        Assert.InRange(bounds.Width, width * ppmmX - 1, width * ppmmX + 1);
+        Assert.InRange(bounds.Height, height * ppmmY - 1, height * ppmmY + 1);
+    }
+
+    [Theory]
+    [InlineData("X2000000Y2000000D02*\nX6000000Y6000000D01*", 1)]
+    [InlineData("X2000000Y6000000D02*\nX6000000Y2000000D01*", -1)]
+    public void DiagonalRectangleTracksSweepTheCorners(string track, int slope)
+    {
+        using var mat = DrawNonSquarePlate($"%ADD10R,0.4X0.2*%\nD10*\n{track}", 50, 50);
+
+        // The swept area reaches (0.4 + 0.2) / 2 = 0.3 mm above and below the center of a 45 degree track
+        Assert.Equal(255, PixelAt(mat, 200, 200));
+        Assert.Equal(255, PixelAt(mat, 200, 200 - 13 * slope));
+        Assert.Equal(255, PixelAt(mat, 200, 200 + 13 * slope));
+        Assert.Equal(0, PixelAt(mat, 200, 200 - 18 * slope));
+        Assert.Equal(0, PixelAt(mat, 200, 200 + 18 * slope));
+    }
+
     [Fact]
     public void ClearStrokeErasesTheSameNonSquareFootprint()
     {

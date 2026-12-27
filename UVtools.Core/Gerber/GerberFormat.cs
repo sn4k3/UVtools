@@ -359,6 +359,13 @@ public partial class GerberFormat
                         }
                     }
                 }
+                else if (currentOperation == 1 && currentAperture is RectangleAperture rectangleAperture)
+                {
+                    ReadOnlySpan<Point> stroke = arcPoints is not null
+                        ? arcPoints
+                        : [document.PositionMmToPx(currentX, currentY), document.PositionMmToPx(nowX, nowY)];
+                    rectangleAperture.DrawStroke(mat, stroke, document.PolarityColor, lineType);
+                }
                 else if (currentOperation == 3)
                 {
                     currentAperture.DrawFlashD3(mat,
