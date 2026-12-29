@@ -1740,6 +1740,7 @@ public partial class MainWindow : GenericWindow
                 {
                     var operation = new OperationScripting(SlicerFile!);
                     //operation.FilePath = files[i];
+                    ToolScriptingControl.TrustScript(files[i]); // The user opened the script itself
                     await Task.Run(() => operation.ReloadScriptFromFile(files[i]));
 
                     if (operation.CanExecute)

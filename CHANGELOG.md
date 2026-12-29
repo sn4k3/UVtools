@@ -3,6 +3,9 @@
 ## Unreleased - v7.2.5
 
 - (Add) Menu -> Help -> Donate: Ko-fi
+- (Fix) Security: Loading operation settings (.uvtop) or a profile that points to a script ran that script without
+  asking. A confirmation with the full script path is now shown once per session, and the path is no longer accessed
+  while loading the settings (GHSA-hj47-f63q-f76v)
 - **Machine presets:** (#1181)
   - (Fix) Elegoo Mars 4 DLP: Resolution was 4098 x 2560 instead of 2560 x 1440, and the display size is now
     133.12 x 74.88 mm instead of 132.8 x 74.7 mm, for an exact 52 µm pixel size

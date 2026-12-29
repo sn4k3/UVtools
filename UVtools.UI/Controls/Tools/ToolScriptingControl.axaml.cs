@@ -3,12 +3,16 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Threading;
 using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
 using System.Numerics;
 using System.Threading.Tasks;
 using Avalonia.Platform.Storage;
 using Avalonia.Reactive;
 using StageKit.Primitives.System;
 using UVtools.Core;
+using UVtools.Core.Dialogs;
 using UVtools.Core.Operations;
 using UVtools.Core.Scripting;
 using UVtools.Core.SystemOS;
@@ -20,6 +24,13 @@ namespace UVtools.UI.Controls.Tools;
 
 public partial class ToolScriptingControl : ToolControl
 {
+    /// <summary>
+    /// Full paths of the scripts the user picked or allowed to run in this session. Only access from the UI thread.
+    /// </summary>
+    private static readonly HashSet<string> TrustedScripts = new(StringComparer.Ordinal);
+
+    private bool _isConfirmingScript;
+
     public OperationScripting Operation => (BaseOperation as OperationScripting)!;
 
     public ToolScriptingControl()
@@ -69,18 +80,98 @@ public partial class ToolScriptingControl : ToolControl
 
         if (files.Count == 0 || files[0].TryGetLocalPath() is not { } filePath) return;
 
+        TrustScript(filePath);
         Operation.FilePath = filePath;
         await ReloadScript();
     }
 
+    /// <summary>
+    /// Allows a script explicitly chosen by the user to run without confirmation in this session.
+    /// </summary>
+    /// <param name="filePath">Script file path</param>
+    public static void TrustScript(string filePath)
+    {
+        TrustedScripts.Add(Path.GetFullPath(filePath));
+    }
+
+    /// <summary>
+    /// Asks the user to allow the script to run, unless it is already trusted in this session.
+    /// </summary>
+    /// <param name="fullPath">Script full path</param>
+    /// <returns>True if the script is allowed to run</returns>
+    private async Task<bool> ConfirmScript(string fullPath)
+    {
+        if (TrustedScripts.Contains(fullPath)) return true;
+
+        // Do not let the path forge the message with line breaks or invisible/bidirectional characters
+        var displayPath = string.Create(fullPath.Length, fullPath, static (span, path) =>
+        {
+            for (var i = 0; i < span.Length; i++)
+            {
+                span[i] = char.GetUnicodeCategory(path[i]) is UnicodeCategory.Control or UnicodeCategory.Format
+                    or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator
+                    ? '\uFFFD'
+                    : path[i];
+            }
+        });
+
+        var message = $"The loaded settings want to run the following script:\n\n{displayPath}\n\n";
+        if (OperatingSystem.IsWindows() && fullPath.StartsWith(@"\\", StringComparison.Ordinal))
+        {
+            message += "WARNING: This script is located on a network share, its contents are controlled by a remote computer.\n\n";
+        }
+
+        message += "Scripts have wide access to your system and can read, modify and delete files.\n" +
+                   "Only continue if you trust this script and who sent you the settings.\n\n" +
+                   "Do you want to run this script?";
+
+        var messageWindow = new MessageWindow("Run script from loaded settings?", MessageWindow.IconHeaderWarning,
+            "Untrusted script", message,
+            [
+                MessageWindow.CreateYesButton(isDefault: false),
+                MessageWindow.CreateNoButton(isDefault: true, isCancel: true)
+            ]);
+        await messageWindow.ShowDialog(ParentWindow!);
+
+        if (messageWindow.PressedButton?.Tag is not MessageButtonResult.Yes) return false;
+
+        TrustedScripts.Add(fullPath);
+        return true;
+    }
+
     public async Task ReloadScript()
     {
-        if (ParentWindow is null) return;
+        if (ParentWindow is null || _isConfirmingScript) return;
         try
         {
+            var operation = Operation;
+            if (string.IsNullOrWhiteSpace(operation.FilePath)) return;
+
+            var fullPath = Path.GetFullPath(operation.FilePath);
+
+            _isConfirmingScript = true;
+            try
+            {
+                if (!await ConfirmScript(fullPath)) return;
+            }
+            finally
+            {
+                _isConfirmingScript = false;
+            }
+
+            // The operation can be replaced while the confirmation is open
+            if (!ReferenceEquals(operation, Operation)) return;
+
+            // Run exactly the path that was confirmed, a relative path depends on the current directory
+            operation.FilePath = fullPath;
+
             ParentWindow.IsEnabled = false;
 
-            await Task.Run(() => Operation.ReloadScriptFromFile());
+            await Task.Run(() =>
+            {
+                if (!File.Exists(fullPath)) throw new FileNotFoundException($"Script file not found: {fullPath}", fullPath);
+                operation.ReloadScriptFromFile();
+            });
 
             if (Operation.ScriptGlobals is not null && About.Version.CompareTo(Operation.ScriptGlobals.Script.MinimumVersionToRun) < 0)
             {
