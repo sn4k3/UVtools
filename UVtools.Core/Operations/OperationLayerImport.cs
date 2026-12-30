@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Drawing;
+using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using EmguExtensions;
@@ -175,6 +176,9 @@ public sealed partial class OperationLayerImport : Operation
     public partial RangeObservableCollection<GenericFileRepresentation> Files { get; set; } = [];
 
     public uint Count => (uint)Files.Count;
+
+    /// <inheritdoc />
+    public override IEnumerable<string?> GetReferencedPaths() => Files.Select(file => file.FilePath);
     #endregion
 
     #region Constructor

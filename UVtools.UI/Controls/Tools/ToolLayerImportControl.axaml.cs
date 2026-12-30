@@ -105,6 +105,9 @@ public partial class ToolLayerImportControl : ToolControl
         FilesListBox.DoubleTapped += (sender, args) =>
         {
             if (FilesListBox.SelectedItem is not GenericFileRepresentation file) return;
+            // The list can come from a settings file, never let it launch a program
+            if (!OperationLayerImport.ValidImageExtensions.AsValueEnumerable().Any(extension => file.IsExtension(extension))
+                && FileFormat.FindByExtensionOrFilePath(file.FilePath) is null) return;
             HostSystem.OpenFile(file.FilePath);
         };
         FilesListBox.KeyUp += (sender, e) =>

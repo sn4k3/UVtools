@@ -881,6 +881,8 @@ public partial class ToolWindow : GenericWindow
                 return;
             }
 
+            if (!await this.ConfirmNetworkPaths(operation)) return;
+
             ToolControl.BaseOperation = operation;
             switch (operation.LayerRangeSelection)
             {

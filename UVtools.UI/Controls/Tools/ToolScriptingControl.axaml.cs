@@ -4,7 +4,6 @@ using Avalonia.Layout;
 using Avalonia.Threading;
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Numerics;
 using System.Threading.Tasks;
@@ -13,6 +12,7 @@ using Avalonia.Reactive;
 using StageKit.Primitives.System;
 using UVtools.Core;
 using UVtools.Core.Dialogs;
+using UVtools.Core.Extensions;
 using UVtools.Core.Operations;
 using UVtools.Core.Scripting;
 using UVtools.Core.SystemOS;
@@ -103,20 +103,8 @@ public partial class ToolScriptingControl : ToolControl
     {
         if (TrustedScripts.Contains(fullPath)) return true;
 
-        // Do not let the path forge the message with line breaks or invisible/bidirectional characters
-        var displayPath = string.Create(fullPath.Length, fullPath, static (span, path) =>
-        {
-            for (var i = 0; i < span.Length; i++)
-            {
-                span[i] = char.GetUnicodeCategory(path[i]) is UnicodeCategory.Control or UnicodeCategory.Format
-                    or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator
-                    ? '\uFFFD'
-                    : path[i];
-            }
-        });
-
-        var message = $"The loaded settings want to run the following script:\n\n{displayPath}\n\n";
-        if (OperatingSystem.IsWindows() && fullPath.StartsWith(@"\\", StringComparison.Ordinal))
+        var message = $"The loaded settings want to run the following script:\n\n{PathExtensions.SanitizeForDisplay(fullPath)}\n\n";
+        if (PathExtensions.IsNetworkPath(fullPath))
         {
             message += "WARNING: This script is located on a network share, its contents are controlled by a remote computer.\n\n";
         }

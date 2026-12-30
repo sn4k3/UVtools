@@ -562,6 +562,21 @@
             <param name="n"></param>
             <returns>Digit count</returns>
         </member>
+        <member name="M:UVtools.Core.Extensions.PathExtensions.IsNetworkPath(System.String)">
+            <summary>
+            Checks if a path points to a network location, without accessing it.
+            </summary>
+            <param name="path">Path to check</param>
+            <returns>True for Windows UNC and device paths, as devices can also redirect to a network location.
+            Always false on other systems, where network locations are mounted as regular directories.</returns>
+        </member>
+        <member name="M:UVtools.Core.Extensions.PathExtensions.SanitizeForDisplay(System.String)">
+            <summary>
+            Replaces line breaks and invisible or bidirectional characters, so an untrusted path can't forge the message where it is shown.
+            </summary>
+            <param name="path">Path to sanitize</param>
+            <returns>The path safe to display</returns>
+        </member>
         <member name="M:UVtools.Core.Extensions.PathExtensions.GetTemporaryDirectory(System.String,System.Boolean)">
             <summary>
             Gets a temporary directory path
@@ -9138,6 +9153,13 @@
             <param name="path"></param>
             <param name="indent"></param>
         </member>
+        <member name="M:UVtools.Core.Operations.Operation.GetReferencedPaths">
+            <summary>
+            Gets the file and directory paths stored in the settings, which this operation may read or write.
+            </summary>
+            <remarks>Paths can come from untrusted settings files, implementations must not access them.</remarks>
+            <returns>The paths, entries can be null or empty</returns>
+        </member>
         <member name="M:UVtools.Core.Operations.Operation.Clone">
             <summary>
             Clone object
@@ -10068,6 +10090,9 @@
         <member name="P:UVtools.Core.Operations.OperationLayerExportGif.FilePath">
             <inheritdoc/>
         </member>
+        <member name="M:UVtools.Core.Operations.OperationLayerExportGif.GetReferencedPaths">
+            <inheritdoc />
+        </member>
         <member name="P:UVtools.Core.Operations.OperationLayerExportGif.ClipByVolumeBounds">
             <inheritdoc/>
         </member>
@@ -10095,6 +10120,9 @@
         <member name="P:UVtools.Core.Operations.OperationLayerExportHeatMap.FilePath">
             <inheritdoc/>
         </member>
+        <member name="M:UVtools.Core.Operations.OperationLayerExportHeatMap.GetReferencedPaths">
+            <inheritdoc />
+        </member>
         <member name="P:UVtools.Core.Operations.OperationLayerExportHeatMap.RotateDirection">
             <inheritdoc/>
         </member>
@@ -10112,6 +10140,9 @@
         </member>
         <member name="P:UVtools.Core.Operations.OperationLayerExportHtml.FilePath">
             <inheritdoc/>
+        </member>
+        <member name="M:UVtools.Core.Operations.OperationLayerExportHtml.GetReferencedPaths">
+            <inheritdoc />
         </member>
         <member name="P:UVtools.Core.Operations.OperationLayerExportHtml.ExportThumbnails">
             <inheritdoc/>
@@ -10137,6 +10168,10 @@
         <member name="P:UVtools.Core.Operations.OperationLayerExportImage.Filename">
             <inheritdoc/>
         </member>
+        <member name="M:UVtools.Core.Operations.OperationLayerExportImage.GetReferencedPaths">
+            <inheritdoc />
+            <remarks>A rooted <see cref="P:UVtools.Core.Operations.OperationLayerExportImage.Filename"/> replaces the <see cref="P:UVtools.Core.Operations.OperationLayerExportImage.OutputFolder"/> when combined.</remarks>
+        </member>
         <member name="P:UVtools.Core.Operations.OperationLayerExportImage.ImageType">
             <inheritdoc/>
         </member>
@@ -10158,6 +10193,9 @@
         <member name="P:UVtools.Core.Operations.OperationLayerExportMesh.FilePath">
             <inheritdoc/>
         </member>
+        <member name="M:UVtools.Core.Operations.OperationLayerExportMesh.GetReferencedPaths">
+            <inheritdoc />
+        </member>
         <member name="P:UVtools.Core.Operations.OperationLayerExportMesh.MeshFileFormat">
             <inheritdoc/>
         </member>
@@ -10178,6 +10216,9 @@
         </member>
         <member name="P:UVtools.Core.Operations.OperationLayerExportSkeleton.FilePath">
             <inheritdoc/>
+        </member>
+        <member name="M:UVtools.Core.Operations.OperationLayerExportSkeleton.GetReferencedPaths">
+            <inheritdoc />
         </member>
         <member name="P:UVtools.Core.Operations.OperationLayerExportSkeleton.CropByROI">
             <inheritdoc/>
@@ -10202,6 +10243,9 @@
         </member>
         <member name="P:UVtools.Core.Operations.OperationLayerImport.Files">
             <inheritdoc/>
+        </member>
+        <member name="M:UVtools.Core.Operations.OperationLayerImport.GetReferencedPaths">
+            <inheritdoc />
         </member>
         <member name="T:UVtools.Core.Operations.OperationLayerReHeight">
             <inheritdoc/>
@@ -10253,6 +10297,9 @@
         </member>
         <member name="P:UVtools.Core.Operations.OperationLithophane.FilePath">
             <inheritdoc/>
+        </member>
+        <member name="M:UVtools.Core.Operations.OperationLithophane.GetReferencedPaths">
+            <inheritdoc />
         </member>
         <member name="P:UVtools.Core.Operations.OperationLithophane.Rotate">
             <inheritdoc/>
@@ -10476,6 +10523,9 @@
             Gets or sets the gerber files to use.
             This property is a redirect to the <see cref="P:UVtools.Core.Operations.OperationPCBExposure.Files"/> collection, but with string array for easier binding and serialization.
             </summary>
+        </member>
+        <member name="M:UVtools.Core.Operations.OperationPCBExposure.GetReferencedPaths">
+            <inheritdoc />
         </member>
         <member name="P:UVtools.Core.Operations.OperationPCBExposure.MergeFiles">
             <inheritdoc/>

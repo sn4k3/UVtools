@@ -10,6 +10,7 @@ using Emgu.CV;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Emgu.CV.CvEnum;
 using EmguExtensions;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -73,6 +74,9 @@ public sealed partial class OperationLayerExportHeatMap : Operation
 
     [ObservableProperty]
     public partial string FilePath { get; set; } = null!;
+
+    /// <inheritdoc />
+    public override IEnumerable<string?> GetReferencedPaths() => [FilePath];
 
     [ObservableProperty]
     public partial RotateDirection RotateDirection { get; set; } = RotateDirection.None;

@@ -13,6 +13,7 @@ using Emgu.CV.Structure;
 using SixLabors.ImageSharp.PixelFormats;
 using SixLabors.ImageSharp;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.Text;
@@ -104,6 +105,9 @@ public sealed partial class OperationLayerExportGif : Operation
 
     [ObservableProperty]
     public partial string FilePath { get; set; } = null!;
+
+    /// <inheritdoc />
+    public override IEnumerable<string?> GetReferencedPaths() => [FilePath];
 
     [ObservableProperty]
     public partial bool ClipByVolumeBounds { get; set; }

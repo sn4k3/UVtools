@@ -239,6 +239,9 @@ public partial class OperationPCBExposure : Operation
 
     public uint FileCount => (uint)Files.Count;
 
+    /// <inheritdoc />
+    public override IEnumerable<string?> GetReferencedPaths() => Files.Select(file => file.FilePath);
+
     [ObservableProperty]
     public partial bool MergeFiles { get; set; }
 

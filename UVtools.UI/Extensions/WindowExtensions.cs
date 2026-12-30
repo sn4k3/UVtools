@@ -6,6 +6,7 @@
  *  of this license document, but changing it is not allowed.
  */
 
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Controls;
@@ -17,6 +18,9 @@ using Material.Icons.Avalonia;
 using SukiUI.Controls;
 using SukiUI.Extensions;
 using SukiUI.MessageBox;
+using UVtools.Core.Dialogs;
+using UVtools.Core.Extensions;
+using UVtools.Core.Operations;
 using UVtools.UI.Structures;
 using UVtools.UI.Windows;
 
@@ -144,6 +148,36 @@ public static class WindowExtensions
         {
             return window.MessageBoxGeneric(message, title ?? $"{window.Title} - Question", header, buttons,
                 MessageWindow.IconHeaderWarning, markdown, topMost, WindowStartupLocation.CenterOwner);
+        }
+
+        /// <summary>
+        /// Asks the user to allow the network paths stored in operation settings loaded from a file.
+        /// Must be called before the operation is shown or run, as accessing the path is enough to connect and authenticate to a remote computer.
+        /// </summary>
+        /// <param name="operation">Operation loaded from a settings file</param>
+        /// <returns>True if there are no network paths or the user allowed them</returns>
+        public async Task<bool> ConfirmNetworkPaths(Operation operation)
+        {
+            const int maxPathsToShow = 10;
+            var paths = operation.GetReferencedPaths().Where(PathExtensions.IsNetworkPath).OfType<string>().Distinct().ToArray();
+            if (paths.Length == 0) return true;
+
+            var message = $"The loaded \"{operation.Title}\" settings use the following network location(s):\n\n" +
+                          string.Join('\n', paths.Take(maxPathsToShow).Select(PathExtensions.SanitizeForDisplay));
+            if (paths.Length > maxPathsToShow) message += $"\n... and {paths.Length - maxPathsToShow} more";
+            message += "\n\nAccessing them connects to a remote computer and can send it your user credentials.\n" +
+                       "Only continue if you trust these locations and who sent you the settings.\n\n" +
+                       "Do you want to load these settings?";
+
+            var messageWindow = new MessageWindow("Load settings with network locations?", MessageWindow.IconHeaderWarning,
+                "Untrusted network location", message,
+                [
+                    MessageWindow.CreateYesButton(isDefault: false),
+                    MessageWindow.CreateNoButton(isDefault: true, isCancel: true)
+                ]);
+            await messageWindow.ShowDialog(window);
+
+            return messageWindow.PressedButton?.Tag is MessageButtonResult.Yes;
         }
 
         public void ShowDialogSync(Window? parent = null)

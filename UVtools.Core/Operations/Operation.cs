@@ -9,6 +9,7 @@
 using Emgu.CV;
 using CommunityToolkit.Mvvm.ComponentModel;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.IO;
@@ -917,6 +918,13 @@ public abstract partial class Operation : ObservableObject, IDisposable
         if (indent) XmlExtensions.SerializeToFile(this, path, XmlExtensions.SettingsIndent);
         else XmlExtensions.SerializeToFile(this, path);
     }
+
+    /// <summary>
+    /// Gets the file and directory paths stored in the settings, which this operation may read or write.
+    /// </summary>
+    /// <remarks>Paths can come from untrusted settings files, implementations must not access them.</remarks>
+    /// <returns>The paths, entries can be null or empty</returns>
+    public virtual IEnumerable<string?> GetReferencedPaths() => [];
 
     /// <summary>
     /// Clone object

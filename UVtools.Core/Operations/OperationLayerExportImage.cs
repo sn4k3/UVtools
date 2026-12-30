@@ -10,6 +10,7 @@ using Emgu.CV;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Emgu.CV.CvEnum;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.Threading.Tasks;
@@ -109,6 +110,10 @@ public sealed partial class OperationLayerExportImage : Operation
 
     [ObservableProperty]
     public partial string Filename { get; set; } = "layer";
+
+    /// <inheritdoc />
+    /// <remarks>A rooted <see cref="Filename"/> replaces the <see cref="OutputFolder"/> when combined.</remarks>
+    public override IEnumerable<string?> GetReferencedPaths() => [OutputFolder, Filename];
 
     [ObservableProperty]
     public partial LayerExportImageTypes ImageType { get; set; } = LayerExportImageTypes.PNG;

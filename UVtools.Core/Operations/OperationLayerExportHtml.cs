@@ -11,6 +11,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Emgu.CV.CvEnum;
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Text;
@@ -68,6 +69,9 @@ public sealed partial class OperationLayerExportHtml : Operation
 
     [ObservableProperty]
     public partial string FilePath { get; set; } = null!;
+
+    /// <inheritdoc />
+    public override IEnumerable<string?> GetReferencedPaths() => [FilePath];
 
     [ObservableProperty]
     public partial bool ExportThumbnails { get; set; } = true;

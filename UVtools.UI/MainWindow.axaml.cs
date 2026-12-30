@@ -1720,7 +1720,7 @@ public partial class MainWindow : GenericWindow
                 try
                 {
                     var operation = Operation.Deserialize(files[i], SlicerFile);
-                    if (operation is null) continue;
+                    if (operation is null || !await this.ConfirmNetworkPaths(operation)) continue;
                     if ((_globalModifiers & KeyModifiers.Shift) != 0) await RunOperation(operation);
                     else await ShowRunOperation(operation);
                 }

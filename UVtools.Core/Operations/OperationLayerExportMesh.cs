@@ -125,6 +125,9 @@ public sealed partial class OperationLayerExportMesh : Operation
     [ObservableProperty]
     public partial string FilePath { get; set; } = null!;
 
+    /// <inheritdoc />
+    public override IEnumerable<string?> GetReferencedPaths() => [FilePath];
+
     [ObservableProperty]
     public partial MeshFile.MeshFileFormat MeshFileFormat { get; set; } = MeshFile.MeshFileFormat.BINARY;
 

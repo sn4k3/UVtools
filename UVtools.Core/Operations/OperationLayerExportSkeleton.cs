@@ -8,6 +8,7 @@
 
 using Emgu.CV;
 using CommunityToolkit.Mvvm.ComponentModel;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Threading.Tasks;
 using Emgu.CV.CvEnum;
@@ -59,6 +60,9 @@ public sealed partial class OperationLayerExportSkeleton : Operation
 
     [ObservableProperty]
     public partial string FilePath { get; set; } = null!;
+
+    /// <inheritdoc />
+    public override IEnumerable<string?> GetReferencedPaths() => [FilePath];
 
     [ObservableProperty]
     public partial bool CropByROI { get; set; } = true;

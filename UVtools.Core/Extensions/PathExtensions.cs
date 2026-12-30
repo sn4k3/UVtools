@@ -7,12 +7,47 @@
  */
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 
 namespace UVtools.Core.Extensions;
 
 public static class PathExtensions
 {
+    /// <summary>
+    /// Checks if a path points to a network location, without accessing it.
+    /// </summary>
+    /// <param name="path">Path to check</param>
+    /// <returns>True for Windows UNC and device paths, as devices can also redirect to a network location.
+    /// Always false on other systems, where network locations are mounted as regular directories.</returns>
+    public static bool IsNetworkPath(string? path)
+    {
+        if (!OperatingSystem.IsWindows() || path is null || path.Length < 2) return false;
+
+        // Windows accepts any combination of both separators
+        return (path[0] is '\\' or '/' && path[1] is ('\\' or '/'))
+               || path.StartsWith(@"\??\", StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Replaces line breaks and invisible or bidirectional characters, so an untrusted path can't forge the message where it is shown.
+    /// </summary>
+    /// <param name="path">Path to sanitize</param>
+    /// <returns>The path safe to display</returns>
+    public static string SanitizeForDisplay(string path)
+    {
+        return string.Create(path.Length, path, static (span, source) =>
+        {
+            for (var i = 0; i < span.Length; i++)
+            {
+                span[i] = char.GetUnicodeCategory(source[i]) is UnicodeCategory.Control or UnicodeCategory.Format
+                    or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator
+                    ? '\uFFFD'
+                    : source[i];
+            }
+        });
+    }
+
     public static string GetFileNameStripAllExtensions(string path)
     {
         path = Path.GetFileName(path);

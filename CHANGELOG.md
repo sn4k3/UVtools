@@ -12,6 +12,10 @@
   - (Fix) Gerber tracks and arcs using a rectangle aperture were not drawn (#1182)
 - (Add) Menu -> Help -> Donate: Ko-fi
 - (Fix) Security: Loading operation settings (.uvtop) or a profile that points to a script ran that script without asking. A confirmation with the full script path is now shown once per session, and the path is no longer accessed while loading the settings (GHSA-hj47-f63q-f76v)
+- (Fix) Security: Loading operation settings (.uvtop) with network paths, e.g. the Lithophane image, connected to the
+  remote computer without asking. A confirmation with the paths is now shown before loading (GHSA-hj47-f63q-f76v)
+- (Fix) Security: Import layers: Double-clicking a listed file only opens images and known printer files, other files
+  that came from the loaded settings could be programs (GHSA-hj47-f63q-f76v)
 - (Fix) Pixel editor and issues: Clear the grid selection before clearing or replacing its items, reducing the risk of a crash when applying edits (#1173, #1183)
 
 ## 24/12/2026 - v7.2.4

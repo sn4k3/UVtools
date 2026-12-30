@@ -12,6 +12,7 @@ using Emgu.CV.CvEnum;
 using Emgu.CV.Structure;
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Text;
@@ -124,7 +125,7 @@ public partial class OperationLithophane : Operation
 
     public override string ToString()
     {
-        var result = $"{(FileExists ? $"{Path.GetFileName(FilePath)} ({Math.Abs(GetHashCode())})" : $"Lithophane {Math.Abs(GetHashCode())}")}";
+        var result = $"{(!string.IsNullOrWhiteSpace(FilePath) ? $"{Path.GetFileName(FilePath)} ({Math.Abs(GetHashCode())})" : $"Lithophane {Math.Abs(GetHashCode())}")}";
         if (!string.IsNullOrEmpty(ProfileName)) result = $"{ProfileName}: {result}";
         return result;
     }
@@ -169,6 +170,9 @@ public partial class OperationLithophane : Operation
 
     [ObservableProperty]
     public partial string? FilePath { get; set; }
+
+    /// <inheritdoc />
+    public override IEnumerable<string?> GetReferencedPaths() => [FilePath];
 
     public bool FileExists => !string.IsNullOrWhiteSpace(FilePath) && File.Exists(FilePath);
 
