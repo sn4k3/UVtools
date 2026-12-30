@@ -11013,6 +11013,14 @@
         <member name="T:UVtools.Core.Operations.OperationScripting">
             <inheritdoc/>
         </member>
+        <member name="P:UVtools.Core.Operations.OperationScripting.FilePath">
+            <summary>
+            Gets or sets the script file path, only .cs and .csx files are accepted.
+            </summary>
+            <remarks>This is set while deserializing untrusted settings files, so it must never access the path:
+            Probing a network path is enough to connect and authenticate to a remote host.
+            The file existence is checked when the script is loaded.</remarks>
+        </member>
         <member name="P:UVtools.Core.Operations.OperationScripting.ScriptText">
             <inheritdoc/>
         </member>

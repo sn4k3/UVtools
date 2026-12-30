@@ -3,6 +3,9 @@
 ## Unreleased - v7.2.5
 
 - (Add) Menu -> Help -> Donate: Ko-fi
+- (Fix) Security: Loading operation settings (.uvtop) or a profile that points to a script ran that script without
+  asking. A confirmation with the full script path is now shown once per session, and the path is no longer accessed
+  while loading the settings (GHSA-hj47-f63q-f76v)
 - (Fix) Pixel editor and issues: Clear the grid selection before clearing or replacing its items, reducing the risk of a
   crash when applying edits (#1173, #1183)
 - **Machine presets:** (#1181)
