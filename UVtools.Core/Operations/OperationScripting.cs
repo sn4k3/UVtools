@@ -92,6 +92,12 @@ public sealed partial class OperationScripting : Operation
     [XmlIgnore]
     public ScriptGlobals? ScriptGlobals { get; private set; }
 
+    /// <summary>
+    /// Gets or sets the script file path, only .cs and .csx files are accepted.
+    /// </summary>
+    /// <remarks>This is set while deserializing untrusted settings files, so it must never access the path:
+    /// Probing a network path is enough to connect and authenticate to a remote host.
+    /// The file existence is checked when the script is loaded.</remarks>
     public string? FilePath
     {
         get => _filePath;
@@ -104,7 +110,6 @@ public sealed partial class OperationScripting : Operation
             else
             {
                 if (!value.EndsWith(".csx") && !value.EndsWith(".cs")) return;
-                if (!File.Exists(value)) return;
                 if (!SetProperty(ref _filePath, value)) return;
             }
 
