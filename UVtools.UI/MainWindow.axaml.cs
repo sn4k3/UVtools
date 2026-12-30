@@ -1319,7 +1319,7 @@ public partial class MainWindow : GenericWindow
         UpdateLayerImagePixelAspectRatio();
 
         SlicerProperties.Clear();
-        Drawings.Clear();
+        ClearDrawings();
 
         SelectedTabItem = TabInformation;
         _firstTimeOnIssues = true;

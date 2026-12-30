@@ -3,6 +3,8 @@
 ## Unreleased - v7.2.5
 
 - (Add) Menu -> Help -> Donate: Ko-fi
+- (Fix) Pixel editor and issues: Clear the grid selection before clearing or replacing its items, reducing the risk of a
+  crash when applying edits (#1173, #1183)
 - **Machine presets:** (#1181)
   - (Fix) Elegoo Mars 4 DLP: Resolution was 4098 x 2560 instead of 2560 x 1440, and the display size is now
     133.12 x 74.88 mm instead of 132.8 x 74.7 mm, for an exact 52 µm pixel size

@@ -5546,6 +5546,12 @@
             Gets a rectangle centered on the flash position, in millimeters.
             </summary>
         </member>
+        <member name="M:UVtools.Core.Gerber.Apertures.RectangleAperture.DrawStroke(Emgu.CV.Mat,System.ReadOnlySpan{System.Drawing.Point},Emgu.CV.Structure.MCvScalar,Emgu.CV.CvEnum.LineType)">
+            <summary>
+            Sweeps the rectangle along connected pixel points. The rectangle keeps its orientation, so a diagonal stroke is
+            wider than a horizontal or vertical one.
+            </summary>
+        </member>
         <member name="M:UVtools.Core.Gerber.Apertures.RectangleAperture.DrawCenteredRectangle(Emgu.CV.Mat,System.Drawing.Point,System.Drawing.Size,Emgu.CV.Structure.MCvScalar,Emgu.CV.CvEnum.LineType)">
             <summary>
             Fills a rectangle of exactly <paramref name="size"/> pixels centered on a pixel. The filled rectangle includes

@@ -181,7 +181,9 @@ public partial class MainWindow
             return;
         }
 
-        Drawings.RemoveRange(DrawingsGrid.SelectedItems.Cast<PixelOperation>());
+        var operations = DrawingsGrid.SelectedItems.Cast<PixelOperation>().ToArray();
+        DrawingsGrid.SelectedItems.Clear();
+        Drawings.RemoveRange(operations);
         ShowLayer();
     }
 
@@ -203,8 +205,18 @@ public partial class MainWindow
             return;
         }
 
-        Drawings.Clear();
+        ClearDrawings();
         ShowLayer();
+    }
+
+    /// <summary>
+    /// Clears the operations. The selection is cleared first, otherwise the grid can raise selection changes while it
+    /// is rebuilding its rows and crash.
+    /// </summary>
+    private void ClearDrawings()
+    {
+        DrawingsGrid.SelectedItems.Clear();
+        Drawings.Clear();
     }
 
     private void DrawPixel(bool isAdd, Point location, KeyModifiers keyModifiers)
@@ -781,7 +793,7 @@ public partial class MainWindow
             }
         }
 
-        Drawings.Clear();
+        ClearDrawings();
         ShowLayer();
 
         if (

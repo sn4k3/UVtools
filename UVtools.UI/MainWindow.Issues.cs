@@ -466,6 +466,34 @@ public partial class MainWindow
         ShowLayer();
     }
 
+    /// <summary>
+    /// Clears or replaces the issues. The selection is cleared first, otherwise the grid can raise selection changes
+    /// while it is rebuilding its rows and crash.
+    /// </summary>
+    private void ChangeIssues(Action change)
+    {
+        var hadSelection = IssuesGrid.SelectedItems.Count > 0;
+        if (hadSelection)
+        {
+            // The layer is shown once, after the change
+            SuppressIssueGridSelectionEvent = true;
+            try
+            {
+                IssuesGrid.SelectedItems.Clear();
+            }
+            finally
+            {
+                SuppressIssueGridSelectionEvent = false;
+            }
+
+            _lastFocusedIssue = null;
+            LayerModel3DView.ClearFocusedBoundingBox();
+        }
+
+        change();
+        if (hadSelection) ShowLayer();
+    }
+
     private async Task UpdateIslandsOverhangs(List<uint> whiteListLayers)
     {
         if (whiteListLayers.Count == 0) return;
@@ -542,7 +570,7 @@ public partial class MainWindow
                 _ => throw new ArgumentOutOfRangeException(nameof(Settings.Issues.DataGridOrderBy))
             };
 
-            SlicerFile.IssueManager.ReplaceCollection(issueList);
+            ChangeIssues(() => SlicerFile.IssueManager.ReplaceCollection(issueList));
         }
         finally
         {
@@ -683,7 +711,7 @@ public partial class MainWindow
     private async Task ComputeIssues(IssuesDetectionConfiguration config)
     {
         if (!IsFileLoaded) return;
-        SlicerFile!.IssueManager.Clear();
+        ChangeIssues(SlicerFile!.IssueManager.Clear);
         IsGUIEnabled = false;
         ShowProgressWindow("Computing Issues");
 
@@ -913,7 +941,7 @@ public partial class MainWindow
     public void IssuesClear(bool clearIgnored = true)
     {
         if (!IsFileLoaded) return;
-        SlicerFile!.IssueManager.Clear();
+        ChangeIssues(SlicerFile!.IssueManager.Clear);
         if (clearIgnored) SlicerFile.IssueManager.IgnoredIssues.Clear();
     }
 
