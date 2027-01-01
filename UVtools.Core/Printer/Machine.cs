@@ -1742,8 +1742,8 @@ public class Machine : ObservableObject
                 "SL1S SPEED",
                 1620,
                 2560,
-                128f,
                 81f,
+                128f,
                 150f,
                 FlipDirection.Horizontally
             ),
