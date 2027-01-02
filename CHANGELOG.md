@@ -2,6 +2,12 @@
 
 ## /01/2027 - v7.2.6
 
+- **Issue detection**
+  - (Fix) Measure touching pixels from the image edges and count each pixel once when margins overlap
+  - (Fix) Report every layer above the printer's height limit, even when the last layer is within the limit
+  - (Fix) Correct the area of nested contours and issues with multiple regions on a single layer
+  - (Fix) Cancel paused scans promptly and release native image buffers when detection ends
+  - (Improvement) Group resin traps and suction cups faster, with fewer allocations on prints with many cavities
 - (Fix) Fix swapped display size of the Prusa SL1S SPEED preset by @Nezhinskiy (#1185)
 - (Fix) Issue detection: Repeated scans of the same file now report the same resin traps, and connected branches of
   resin traps and suction cups are grouped together.

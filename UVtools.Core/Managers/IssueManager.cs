@@ -693,7 +693,7 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
             progress.Reset("Detection pass 2 of 2 (Resin traps)", SlicerFile.LayerCount,
                 resinTrapConfig.StartLayerIndex);
             /* starting over again but this time from the top to the bottom */
-            var resinTrapGroups = new List<List<(VectorOfVectorOfPoint contour, uint layerIndex)>>();
+            var resinTrapGroups = new List<List<(VectorOfVectorOfPoint contour, uint layerIndex, Rectangle bounds)>>();
 
             using var prefetcherPass2 = new LayerMatPrefetcher((int)SlicerFile.LastLayerIndex,
                 (int)resinTrapConfig.StartLayerIndex, false, DecodeModelLayer, lookahead);
@@ -741,11 +741,12 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
                     for (var cupIndex = 0; cupIndex < directlyVentedCount; cupIndex++)
                     {
                         var cup = layerSuctionCups[cupIndex];
+                        var bounds = CvInvoke.BoundingRectangle(cup[0]);
                         for (var groupIndex = resinTrapGroups.Count - 1; groupIndex >= 0; groupIndex--)
                         {
                             var group = resinTrapGroups[groupIndex];
-                            if (!IntersectsHollowGroup(group, (uint)layerIndex, cup,
-                                    static item => item.layerIndex,
+                            if (!IntersectsHollowGroup(group, (uint)layerIndex, cup, bounds,
+                                    static item => item.layerIndex, static item => item.bounds,
                                     static (item, other) => EmguContours.ContoursIntersect(item.contour, other))) continue;
 
                             foreach (var item in group)
@@ -831,46 +832,49 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
 
             void AddTrapToGroup(VectorOfVectorOfPoint contour, uint layerIndex)
             {
+                var bounds = CvInvoke.BoundingRectangle(contour[0]);
                 var overlappingGroupIndexes = new List<int>();
                 for (var groupIndex = 0; groupIndex < resinTrapGroups.Count; groupIndex++)
                 {
-                    if (IntersectsHollowGroup(resinTrapGroups[groupIndex], layerIndex, contour,
-                            static item => item.layerIndex,
+                    if (IntersectsHollowGroup(resinTrapGroups[groupIndex], layerIndex, contour, bounds,
+                            static item => item.layerIndex, static item => item.bounds,
                             static (item, other) => EmguContours.ContoursIntersect(item.contour, other)))
                         overlappingGroupIndexes.Add(groupIndex);
                 }
 
                 if (overlappingGroupIndexes.Count == 0)
                 {
-                    resinTrapGroups.Add([(contour, layerIndex)]);
+                    resinTrapGroups.Add([(contour, layerIndex, bounds)]);
                 }
                 else if (overlappingGroupIndexes.Count == 1)
                 {
-                    resinTrapGroups[overlappingGroupIndexes[0]].Add((contour, layerIndex));
+                    resinTrapGroups[overlappingGroupIndexes[0]].Add((contour, layerIndex, bounds));
                 }
                 else
                 {
-                    var combinedGroup = new List<(VectorOfVectorOfPoint contour, uint layerIndex)>();
+                    var combinedGroup = new List<(VectorOfVectorOfPoint contour, uint layerIndex, Rectangle bounds)>();
                     foreach (var index in overlappingGroupIndexes)
                         combinedGroup.AddRange(resinTrapGroups[index]);
                     for (var i = overlappingGroupIndexes.Count - 1; i >= 0; i--)
                         resinTrapGroups.RemoveAt(overlappingGroupIndexes[i]);
 
-                    combinedGroup.Add((contour, layerIndex));
+                    combinedGroup.Add((contour, layerIndex, bounds));
                     combinedGroup.Sort(static (left, right) => right.layerIndex.CompareTo(left.layerIndex));
                     resinTrapGroups.Add(combinedGroup);
                 }
             }
 
             static bool IntersectsHollowGroup<T>(List<T> group, uint layerIndex, VectorOfVectorOfPoint contour,
-                Func<T, uint> getLayerIndex, Func<T, VectorOfVectorOfPoint, bool> intersects)
+                Rectangle bounds, Func<T, uint> getLayerIndex, Func<T, Rectangle> getBounds,
+                Func<T, VectorOfVectorOfPoint, bool> intersects)
             {
                 // Groups are kept in descending layer order. A cavity can have several contours on either layer.
                 for (var i = group.Count - 1; i >= 0; i--)
                 {
                     var candidate = group[i];
                     if (getLayerIndex(candidate) > layerIndex + 1) break;
-                    if (intersects(candidate, contour)) return true;
+                    // Skip native contour work for pairs whose bounds cannot overlap.
+                    if (getBounds(candidate).IntersectsWith(bounds) && intersects(candidate, contour)) return true;
                 }
                 return false;
             }
@@ -934,8 +938,9 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
                             var overlappingGroupIndexes = new List<int>();
                             for (var x = 0; x < resinTrapGroups.Count; x++)
                             {
-                                if (IntersectsHollowGroup(resinTrapGroups[x], (uint)layerIndex, trap,
-                                        static issue => issue.LayerIndex, IntersectsReportedHollow))
+                                if (IntersectsHollowGroup(resinTrapGroups[x], (uint)layerIndex, trap, rect,
+                                        static issue => issue.LayerIndex, static issue => issue.BoundingRectangle,
+                                        IntersectsReportedHollow))
                                     overlappingGroupIndexes.Add(x);
                             }
 
@@ -1004,8 +1009,9 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
                                 var overlappingGroupIndexes = new List<int>();
                                 for (var x = 0; x < suctionGroups.Count; x++)
                                 {
-                                    if (IntersectsHollowGroup(suctionGroups[x], (uint)layerIndex, trap,
-                                            static issue => issue.LayerIndex, IntersectsReportedHollow))
+                                    if (IntersectsHollowGroup(suctionGroups[x], (uint)layerIndex, trap, rect,
+                                            static issue => issue.LayerIndex, static issue => issue.BoundingRectangle,
+                                            IntersectsReportedHollow))
                                         overlappingGroupIndexes.Add(x);
                                 }
 
