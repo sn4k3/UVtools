@@ -46,7 +46,6 @@
     <PackageReference Include="EmguExtensions.Avalonia" Version="0.4.2" />
     <PackageReference Include="MarkView.Avalonia" Version="12.5.1" />
     <PackageReference Include="Material.Icons.Avalonia" Version="3.0.2" />
-    <PackageReference Include="ProDataGrid" Version="12.2.0.1" />
     <PackageReference Include="Silk.NET.OpenGL" Version="2.23.0" />
     <PackageReference Include="StageKit.Updatum" Version="0.5.3" />
     <PackageReference Include="SukiUI" Version="7.0.2-nightly20261204.539" />
@@ -55,6 +54,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\ProDataGrid\src\Avalonia.Controls.DataGrid\Avalonia.Controls.DataGrid.csproj" />
     <ProjectReference Include="..\UVtools.AvaloniaControls\UVtools.AvaloniaControls.csproj" />
     <ProjectReference Include="..\UVtools.Cmd\UVtools.Cmd.csproj" />
     <ProjectReference Include="..\UVtools.Core\UVtools.Core.csproj" />
@@ -67,6 +67,13 @@
 
   <ItemGroup>
     <None Include="..\LICENSE" Pack="True" CopyToOutputDirectory="PreserveNewest" Visible="False" />
+    <None
+      Include="..\ProDataGrid\licence.md;..\ProDataGrid\licence-avalonia.md;..\ProDataGrid\license-ms-pl.txt;..\ProDataGrid\ms-pl-files.txt"
+      Link="ThirdPartyLicenses/ProDataGrid/%(Filename)%(Extension)"
+      CopyToOutputDirectory="PreserveNewest"
+      CopyToPublishDirectory="PreserveNewest"
+      Visible="False"
+    />
     <None
       Include="..\PrusaSlicer\**"
       CopyToOutputDirectory="PreserveNewest"
@@ -87,4 +94,5 @@
       Visible="False"
     />
   </ItemGroup>
+  <Import Project="../ProDataGrid/src/Avalonia.Controls.DataGrid/build/ProDataGrid.targets" />
 </Project>

@@ -12,6 +12,8 @@
   - (Fix) Cancel paused scans promptly and release native image buffers when detection ends
   - (Improvement) Group resin traps and suction cups faster, with fewer allocations on prints with many cavities
 - (Fix) Fix swapped display size of the Prusa SL1S SPEED preset by @Nezhinskiy (#1185)
+- (Fix) Prevent a crash when grid rows change while the pointer is over the grid (#1183)
+- (Fix) Keep horizontal row grid lines visible after scrolling back to the left
 
 
 ## 30/12/2026 - v7.2.5

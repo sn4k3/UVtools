@@ -85,6 +85,11 @@
         <Platform Solution="*|x64" Project="x64" />
     </Project>
     <Project Path="tests/UVtools.Tests/UVtools.Tests.csproj" />
+    <Folder Name="/ProDataGrid/">
+        <Project Path="ProDataGrid/src/Avalonia.Controls.DataGrid/Avalonia.Controls.DataGrid.csproj" />
+        <Project Path="ProDataGrid/src/ProDataGrid.FormulaEngine/ProDataGrid.FormulaEngine.csproj" />
+        <Project Path="ProDataGrid/src/ProDataGrid.FormulaEngine.Excel/ProDataGrid.FormulaEngine.Excel.csproj" />
+    </Folder>
     <Project Path="UVtools.AvaloniaControls/UVtools.AvaloniaControls.csproj">
         <Platform Solution="*|ARM64" Project="ARM64" />
         <Platform Solution="*|x64" Project="x64" />
