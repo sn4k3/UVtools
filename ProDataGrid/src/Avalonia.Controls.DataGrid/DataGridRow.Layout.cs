@@ -124,20 +124,26 @@ namespace Avalonia.Controls
 
             if (!canReuseArrange && _bottomGridLine != null)
             {
-                if (_bottomGridLineClipGeometry == null)
-                {
-                    _bottomGridLineClipGeometry = new RectangleGeometry();
-                    _bottomGridLine.Clip = _bottomGridLineClipGeometry;
-                }
-
                 // Use the arranged width (which accounts for total columns/header width) so the
                 // horizontal grid line spans the full row, not just the measured viewport width.
                 double arrangedWidth = Math.Max(finalSize.Width, DesiredSize.Width);
-                _bottomGridLineClipGeometry.Rect = new Rect(
+                var clipRect = new Rect(
                     OwningGrid.HorizontalOffset,
                     0,
                     Math.Max(0, arrangedWidth - OwningGrid.HorizontalOffset),
                     _bottomGridLine.DesiredSize.Height);
+
+                // Assign a new geometry instead of mutating Rect of the current one: a visual is not
+                // re-rendered when the geometry it is clipped by changes in place, so the composited line
+                // kept the clip of its last repaint (e.g. a column resized while scrolled) and lost its
+                // left part after scrolling back.
+                if (_bottomGridLineClipGeometry == null ||
+                    !ReferenceEquals(_bottomGridLine.Clip, _bottomGridLineClipGeometry) ||
+                    _bottomGridLineClipGeometry.Rect != clipRect)
+                {
+                    _bottomGridLineClipGeometry = new RectangleGeometry(clipRect);
+                    _bottomGridLine.Clip = _bottomGridLineClipGeometry;
+                }
             }
 
             return size;

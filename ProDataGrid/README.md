@@ -30,6 +30,9 @@ both licenses.
   rows during pointer-over refresh and prevents row selection synchronization
   from writing back into the selection model. The production diff is in
   [0001](patches/0001-fix-row-selection-reentrancy.patch).
+- [PR #445](https://github.com/wieslawsoltes/ProDataGrid/pull/445) gives the bottom
+  grid line a fresh clip geometry when the clip changes. The production diff
+  is in [0002](patches/0002-refresh-row-bottom-grid-line-clip.patch).
 - [PR #448](https://github.com/wieslawsoltes/ProDataGrid/pull/448) changes the
   upstream SourceLink package pin. This copy uses SourceLink from the .NET SDK.
 - UVtools supplies isolated build settings for the three projects and explicitly
