@@ -1628,7 +1628,9 @@ internal
                 return;
             }
 
-            foreach (var row in _rowsPresenter.Children.OfType<DataGridRow>())
+            // ApplyState raises property changes that can add rows to the presenter,
+            // so iterate over a snapshot of the children.
+            foreach (var row in _rowsPresenter.Children.OfType<DataGridRow>().ToArray())
             {
                 row.ApplyState();
             }

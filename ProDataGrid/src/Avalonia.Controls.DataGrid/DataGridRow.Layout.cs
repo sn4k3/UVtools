@@ -225,7 +225,7 @@ namespace Avalonia.Controls
             if (RootElement != null && OwningGrid != null && IsVisible)
             {
                 var isSelected = isSelectedOverride ?? (Slot != -1 && OwningGrid.GetRowSelection(Slot));
-                IsSelected = isSelected;
+                SetSelectedStateFromGrid(isSelected);
                 UpdateSelectionPseudoClasses();
                 PseudoClassesHelper.Set(PseudoClasses, ":editing", IsEditing);
                 PseudoClassesHelper.Set(PseudoClasses, ":invalid", ValidationSeverity == DataGridValidationSeverity.Error);

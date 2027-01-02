@@ -1,0 +1,102 @@
+diff --git a/src/Avalonia.Controls.DataGrid/DataGrid.cs b/src/Avalonia.Controls.DataGrid/DataGrid.cs
+index a651061c..560a8c80 100644
+--- a/src/Avalonia.Controls.DataGrid/DataGrid.cs
++++ b/src/Avalonia.Controls.DataGrid/DataGrid.cs
+@@ -1628,7 +1628,9 @@ private void RefreshPointerOverRowStates()
+                 return;
+             }
+ 
+-            foreach (var row in _rowsPresenter.Children.OfType<DataGridRow>())
++            // ApplyState raises property changes that can add rows to the presenter,
++            // so iterate over a snapshot of the children.
++            foreach (var row in _rowsPresenter.Children.OfType<DataGridRow>().ToArray())
+             {
+                 row.ApplyState();
+             }
+diff --git a/src/Avalonia.Controls.DataGrid/DataGridRow.Layout.cs b/src/Avalonia.Controls.DataGrid/DataGridRow.Layout.cs
+index 83acdb95..3078ee48 100644
+--- a/src/Avalonia.Controls.DataGrid/DataGridRow.Layout.cs
++++ b/src/Avalonia.Controls.DataGrid/DataGridRow.Layout.cs
+@@ -225,7 +225,7 @@ internal void ApplyState(bool? isSelectedOverride = null)
+             if (RootElement != null && OwningGrid != null && IsVisible)
+             {
+                 var isSelected = isSelectedOverride ?? (Slot != -1 && OwningGrid.GetRowSelection(Slot));
+-                IsSelected = isSelected;
++                SetSelectedStateFromGrid(isSelected);
+                 UpdateSelectionPseudoClasses();
+                 PseudoClassesHelper.Set(PseudoClasses, ":editing", IsEditing);
+                 PseudoClassesHelper.Set(PseudoClasses, ":invalid", ValidationSeverity == DataGridValidationSeverity.Error);
+diff --git a/src/Avalonia.Controls.DataGrid/DataGridRow.cs b/src/Avalonia.Controls.DataGrid/DataGridRow.cs
+index 84a90a2a..49082cb3 100644
+--- a/src/Avalonia.Controls.DataGrid/DataGridRow.cs
++++ b/src/Avalonia.Controls.DataGrid/DataGridRow.cs
+@@ -60,7 +60,7 @@ partial class DataGridRow : TemplatedControl
+         private bool _hasValidArrange;
+         private int? _mouseOverColumnIndex;
+         private bool _isDragging;
+-        private bool _isApplyingRetargetedSelectionState;
++        private bool _isApplyingGridSelectionState;
+         private DataGridRowDropPosition? _dropPosition;
+         private DataGrid _owningGrid;
+         private bool _isValid = true;
+@@ -819,7 +819,12 @@ protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs chang
+             }
+             else if (change.Property == IsSelectedProperty)
+             {
+-                if (!_isApplyingRetargetedSelectionState)
++                if (_isApplyingGridSelectionState)
++                {
++                    // Consume the flag so a handler that changes IsSelected still updates the grid.
++                    _isApplyingGridSelectionState = false;
++                }
++                else
+                 {
+                     var value = change.GetNewValue<bool>();
+ 
+@@ -850,21 +855,35 @@ internal void UpdateSelectionPseudoClasses()
+             PseudoClassesHelper.Set(PseudoClasses, ":selected", isSelected);
+         }
+ 
+-        internal void ApplyRetargetedSelectionState(bool isSelected, bool isFullySelected)
++        /// <summary>
++        /// Updates <see cref="IsSelected"/> to match the grid selection without writing it back to the grid.
++        /// </summary>
++        /// <remarks>
++        /// Rows are synchronized while they are being displayed. Writing the state back can raise SelectionChanged
++        /// at that point, and a handler that scrolls or updates the layout corrupts the displayed rows.
++        /// </remarks>
++        internal void SetSelectedStateFromGrid(bool isSelected)
+         {
+-            if (_isSelected != isSelected)
++            if (_isSelected == isSelected)
+             {
+-                _isApplyingRetargetedSelectionState = true;
+-                try
+-                {
+-                    SetAndRaise(IsSelectedProperty, ref _isSelected, isSelected);
+-                }
+-                finally
+-                {
+-                    _isApplyingRetargetedSelectionState = false;
+-                }
++                return;
+             }
+ 
++            _isApplyingGridSelectionState = true;
++            try
++            {
++                SetAndRaise(IsSelectedProperty, ref _isSelected, isSelected);
++            }
++            finally
++            {
++                _isApplyingGridSelectionState = false;
++            }
++        }
++
++        internal void ApplyRetargetedSelectionState(bool isSelected, bool isFullySelected)
++        {
++            SetSelectedStateFromGrid(isSelected);
++
+             if (PseudoClasses.Contains(":selected") != isFullySelected)
+             {
+                 PseudoClassesHelper.Set(PseudoClasses, ":selected", isFullySelected);

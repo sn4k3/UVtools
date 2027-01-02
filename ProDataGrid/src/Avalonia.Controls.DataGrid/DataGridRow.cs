@@ -60,7 +60,7 @@ internal
         private bool _hasValidArrange;
         private int? _mouseOverColumnIndex;
         private bool _isDragging;
-        private bool _isApplyingRetargetedSelectionState;
+        private bool _isApplyingGridSelectionState;
         private DataGridRowDropPosition? _dropPosition;
         private DataGrid _owningGrid;
         private bool _isValid = true;
@@ -819,7 +819,12 @@ internal
             }
             else if (change.Property == IsSelectedProperty)
             {
-                if (!_isApplyingRetargetedSelectionState)
+                if (_isApplyingGridSelectionState)
+                {
+                    // Consume the flag so a handler that changes IsSelected still updates the grid.
+                    _isApplyingGridSelectionState = false;
+                }
+                else
                 {
                     var value = change.GetNewValue<bool>();
 
@@ -850,20 +855,34 @@ internal
             PseudoClassesHelper.Set(PseudoClasses, ":selected", isSelected);
         }
 
+        /// <summary>
+        /// Updates <see cref="IsSelected"/> to match the grid selection without writing it back to the grid.
+        /// </summary>
+        /// <remarks>
+        /// Rows are synchronized while they are being displayed. Writing the state back can raise SelectionChanged
+        /// at that point, and a handler that scrolls or updates the layout corrupts the displayed rows.
+        /// </remarks>
+        internal void SetSelectedStateFromGrid(bool isSelected)
+        {
+            if (_isSelected == isSelected)
+            {
+                return;
+            }
+
+            _isApplyingGridSelectionState = true;
+            try
+            {
+                SetAndRaise(IsSelectedProperty, ref _isSelected, isSelected);
+            }
+            finally
+            {
+                _isApplyingGridSelectionState = false;
+            }
+        }
+
         internal void ApplyRetargetedSelectionState(bool isSelected, bool isFullySelected)
         {
-            if (_isSelected != isSelected)
-            {
-                _isApplyingRetargetedSelectionState = true;
-                try
-                {
-                    SetAndRaise(IsSelectedProperty, ref _isSelected, isSelected);
-                }
-                finally
-                {
-                    _isApplyingRetargetedSelectionState = false;
-                }
-            }
+            SetSelectedStateFromGrid(isSelected);
 
             if (PseudoClasses.Contains(":selected") != isFullySelected)
             {
