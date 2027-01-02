@@ -1,0 +1,28 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <PackageId>ProDataGrid</PackageId>
+    <AvaloniaUseCompiledXaml>true</AvaloniaUseCompiledXaml>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <PackageDescription>ProDataGrid is a high-performance DataGrid control for Avalonia, a cross-platform UI framework for .NET.</PackageDescription>
+    <PackageTags>avalonia;avaloniaui;datagrid;prodatagrid;mvvm;net;netstandard</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaXaml Include="Themes/**/*.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\\ProDataGrid.FormulaEngine\\ProDataGrid.FormulaEngine.csproj" />
+    <ProjectReference Include="..\\ProDataGrid.FormulaEngine.Excel\\ProDataGrid.FormulaEngine.Excel.csproj" />
+  </ItemGroup>
+
+</Project>

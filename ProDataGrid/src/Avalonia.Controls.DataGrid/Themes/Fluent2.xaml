@@ -1,0 +1,278 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Avalonia.Controls.Themes.DataGridFluent2Theme">
+
+  <!-- Include Generic.xaml with all ControlThemes -->
+  <StyleInclude Source="/Themes/Generic.xaml" />
+  <StyleInclude Source="/Themes/Optimized.xaml" />
+
+  <Styles.Resources>
+    <ResourceDictionary>
+      <!-- Keep compact density styles outside theme dictionaries so they can be activated by theme API. -->
+      <ResourceInclude x:Key="CompactStyles" Source="/Themes/DensityStyles/Fluent2.Compact.xaml" />
+
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="DataGridColumnHeaderForegroundBrush" Color="{DynamicResource TextFillColorSecondary}" />
+          <SolidColorBrush x:Key="DataGridColumnHeaderBackgroundBrush" Color="{DynamicResource SolidBackgroundFillColorTertiary}" />
+          <SolidColorBrush x:Key="DataGridMergedCellBackgroundBrush" Color="{DynamicResource SolidBackgroundFillColorTertiary}" />
+          <SolidColorBrush x:Key="DataGridColumnHeaderHoveredBackgroundBrush" Color="{DynamicResource SubtleFillColorSecondary}" />
+          <SolidColorBrush x:Key="DataGridColumnHeaderPressedBackgroundBrush" Color="{DynamicResource SubtleFillColorTertiary}" />
+          <SolidColorBrush x:Key="DataGridColumnHeaderDraggedBackgroundBrush" Color="{DynamicResource SolidBackgroundFillColorQuarternary}" />
+          <SolidColorBrush x:Key="DataGridColumnHeaderSelectedBackgroundBrush"
+                           Color="{DynamicResource SystemAccentColor}"
+                           Opacity="{DynamicResource ListAccentLowOpacity}" />
+          <SolidColorBrush x:Key="DataGridColumnHeaderSelectedHoveredBackgroundBrush"
+                           Color="{DynamicResource SystemAccentColor}"
+                           Opacity="{DynamicResource ListAccentMediumOpacity}" />
+          <SolidColorBrush x:Key="DataGridColumnHeaderSelectedForegroundBrush" Color="{DynamicResource TextFillColorPrimary}" />
+          <SolidColorBrush x:Key="DataGridColumnHeaderCurrentBackgroundBrush"
+                           Color="{DynamicResource SystemAccentColor}"
+                           Opacity="{DynamicResource ListAccentMediumOpacity}" />
+          <SolidColorBrush x:Key="DataGridColumnHeaderCurrentForegroundBrush" Color="{DynamicResource TextFillColorPrimary}" />
+          <SolidColorBrush x:Key="DataGridRowGroupHeaderBackgroundBrush" Color="{DynamicResource CardBackgroundFillColorDefault}" />
+          <SolidColorBrush x:Key="DataGridRowGroupHeaderPressedBackgroundBrush" Color="{DynamicResource SubtleFillColorTertiary}" />
+          <SolidColorBrush x:Key="DataGridRowGroupHeaderForegroundBrush" Color="{DynamicResource TextFillColorPrimary}" />
+          <SolidColorBrush x:Key="DataGridRowGroupHeaderHoveredBackgroundBrush" Color="{DynamicResource SubtleFillColorSecondary}" />
+          <SolidColorBrush x:Key="DataGridRowHoveredBackgroundBrush" Color="{DynamicResource SubtleFillColorSecondary}" />
+          <SolidColorBrush x:Key="DataGridCellHoveredBackgroundBrush" Color="{DynamicResource SubtleFillColorSecondary}" />
+          <SolidColorBrush x:Key="DataGridRowInvalidBrush" Color="{DynamicResource SystemFillColorCritical}" />
+          <SolidColorBrush x:Key="DataGridRowWarningBrush" Color="{DynamicResource SystemFillColorCaution}" />
+          <SolidColorBrush x:Key="DataGridRowInfoBrush" Color="{DynamicResource SystemFillColorSuccess}" />
+          <SolidColorBrush x:Key="DataGridRowDropIndicatorBrush" Color="{DynamicResource SystemAccentColor}" />
+          <SolidColorBrush x:Key="DataGridRowSelectedBackgroundBrush" Color="{DynamicResource SystemAccentColor}" />
+          <SolidColorBrush x:Key="DataGridRowSelectedHoveredBackgroundBrush" Color="{DynamicResource SystemAccentColor}" />
+          <SolidColorBrush x:Key="DataGridRowSelectedUnfocusedBackgroundBrush" Color="{DynamicResource SystemAccentColor}" />
+          <SolidColorBrush x:Key="DataGridRowSelectedHoveredUnfocusedBackgroundBrush" Color="{DynamicResource SystemAccentColor}" />
+          <SolidColorBrush x:Key="DataGridCellSelectedBackgroundBrush"
+                           Color="{DynamicResource SystemAccentColor}"
+                           Opacity="{DynamicResource DataGridRowSelectedBackgroundOpacity}" />
+          <SolidColorBrush x:Key="DataGridCellSelectedHoveredBackgroundBrush"
+                           Color="{DynamicResource SystemAccentColor}"
+                           Opacity="{DynamicResource DataGridRowSelectedHoveredBackgroundOpacity}" />
+          <SolidColorBrush x:Key="DataGridCellSelectedUnfocusedBackgroundBrush"
+                           Color="{DynamicResource SystemAccentColor}"
+                           Opacity="{DynamicResource DataGridRowSelectedUnfocusedBackgroundOpacity}" />
+          <SolidColorBrush x:Key="DataGridCellSelectedHoveredUnfocusedBackgroundBrush"
+                           Color="{DynamicResource SystemAccentColor}"
+                           Opacity="{DynamicResource DataGridRowSelectedHoveredUnfocusedBackgroundOpacity}" />
+          <SolidColorBrush x:Key="DataGridCellFocusVisualPrimaryBrush" Color="{DynamicResource FocusStrokeColorOuter}" />
+          <SolidColorBrush x:Key="DataGridCellFocusVisualSecondaryBrush" Color="{DynamicResource FocusStrokeColorInner}" />
+          <SolidColorBrush x:Key="DataGridSelectionOutlineBrush" Color="{DynamicResource SystemAccentColor}" />
+          <SolidColorBrush x:Key="DataGridFillHandleBrush" Color="{DynamicResource SystemAccentColor}" />
+          <SolidColorBrush x:Key="DataGridCellInvalidBrush" Color="{DynamicResource SystemFillColorCritical}" />
+          <SolidColorBrush x:Key="DataGridCellWarningBrush" Color="{DynamicResource SystemFillColorCaution}" />
+          <SolidColorBrush x:Key="DataGridCellInfoBrush" Color="{DynamicResource SystemFillColorSuccess}" />
+          <SolidColorBrush x:Key="DataGridGridLinesBrush" Color="{DynamicResource DividerStrokeColorDefault}" />
+          <SolidColorBrush x:Key="DataGridDetailsPresenterBackgroundBrush" Color="{DynamicResource CardBackgroundFillColorSecondary}" />
+          <SolidColorBrush x:Key="DataGridSummaryRowBackgroundBrush" Color="{DynamicResource SolidBackgroundFillColorTertiary}" />
+          <SolidColorBrush x:Key="DataGridSummaryRowForegroundBrush" Color="{DynamicResource TextFillColorPrimary}" />
+          <SolidColorBrush x:Key="DataGridTotalSummaryRowBackgroundBrush" Color="{DynamicResource SolidBackgroundFillColorTertiary}" />
+          <SolidColorBrush x:Key="DataGridGroupSummaryRowBackgroundBrush" Color="{DynamicResource CardBackgroundFillColorSecondary}" />
+          <SolidColorBrush x:Key="DataGridFilterFlyoutBackgroundBrush" Color="{DynamicResource SolidBackgroundFillColorQuarternary}" />
+          <SolidColorBrush x:Key="DataGridDisabledVisualElementBackground" Color="{DynamicResource SmokeFillColorDefault}" />
+          <SolidColorBrush x:Key="DataGridScrollBarsSeparatorBackground" Color="{DynamicResource SolidBackgroundFillColorSecondary}" />
+          <SolidColorBrush x:Key="DataGridSearchMatchBrush"
+                           Color="{DynamicResource SystemAccentColor}"
+                           Opacity="{DynamicResource ListAccentLowOpacity}" />
+          <SolidColorBrush x:Key="DataGridSearchCurrentBrush"
+                           Color="{DynamicResource SystemAccentColor}"
+                           Opacity="{DynamicResource ListAccentMediumOpacity}" />
+          <SolidColorBrush x:Key="DataGridSearchMatchForegroundBrush" Color="{DynamicResource TextFillColorPrimary}" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Default">
+          <SolidColorBrush x:Key="DataGridColumnHeaderForegroundBrush" Color="{DynamicResource TextFillColorSecondary}" />
+          <SolidColorBrush x:Key="DataGridColumnHeaderBackgroundBrush" Color="{DynamicResource SolidBackgroundFillColorTertiary}" />
+          <SolidColorBrush x:Key="DataGridMergedCellBackgroundBrush" Color="{DynamicResource SolidBackgroundFillColorTertiary}" />
+          <SolidColorBrush x:Key="DataGridColumnHeaderHoveredBackgroundBrush" Color="{DynamicResource SubtleFillColorSecondary}" />
+          <SolidColorBrush x:Key="DataGridColumnHeaderPressedBackgroundBrush" Color="{DynamicResource SubtleFillColorTertiary}" />
+          <SolidColorBrush x:Key="DataGridColumnHeaderDraggedBackgroundBrush" Color="{DynamicResource SolidBackgroundFillColorSecondary}" />
+          <SolidColorBrush x:Key="DataGridColumnHeaderSelectedBackgroundBrush"
+                           Color="{DynamicResource SystemAccentColor}"
+                           Opacity="{DynamicResource ListAccentLowOpacity}" />
+          <SolidColorBrush x:Key="DataGridColumnHeaderSelectedHoveredBackgroundBrush"
+                           Color="{DynamicResource SystemAccentColor}"
+                           Opacity="{DynamicResource ListAccentMediumOpacity}" />
+          <SolidColorBrush x:Key="DataGridColumnHeaderSelectedForegroundBrush" Color="{DynamicResource TextFillColorPrimary}" />
+          <SolidColorBrush x:Key="DataGridColumnHeaderCurrentBackgroundBrush"
+                           Color="{DynamicResource SystemAccentColor}"
+                           Opacity="{DynamicResource ListAccentMediumOpacity}" />
+          <SolidColorBrush x:Key="DataGridColumnHeaderCurrentForegroundBrush" Color="{DynamicResource TextFillColorPrimary}" />
+          <SolidColorBrush x:Key="DataGridRowGroupHeaderBackgroundBrush" Color="{DynamicResource CardBackgroundFillColorDefault}" />
+          <SolidColorBrush x:Key="DataGridRowGroupHeaderPressedBackgroundBrush" Color="{DynamicResource SubtleFillColorTertiary}" />
+          <SolidColorBrush x:Key="DataGridRowGroupHeaderForegroundBrush" Color="{DynamicResource TextFillColorPrimary}" />
+          <SolidColorBrush x:Key="DataGridRowGroupHeaderHoveredBackgroundBrush" Color="{DynamicResource SubtleFillColorSecondary}" />
+          <SolidColorBrush x:Key="DataGridRowHoveredBackgroundBrush" Color="{DynamicResource SubtleFillColorSecondary}" />
+          <SolidColorBrush x:Key="DataGridCellHoveredBackgroundBrush" Color="{DynamicResource SubtleFillColorSecondary}" />
+          <SolidColorBrush x:Key="DataGridRowInvalidBrush" Color="{DynamicResource SystemFillColorCritical}" />
+          <SolidColorBrush x:Key="DataGridRowWarningBrush" Color="{DynamicResource SystemFillColorCaution}" />
+          <SolidColorBrush x:Key="DataGridRowInfoBrush" Color="{DynamicResource SystemFillColorSuccess}" />
+          <SolidColorBrush x:Key="DataGridRowDropIndicatorBrush" Color="{DynamicResource SystemAccentColor}" />
+          <SolidColorBrush x:Key="DataGridRowSelectedBackgroundBrush" Color="{DynamicResource SystemAccentColor}" />
+          <SolidColorBrush x:Key="DataGridRowSelectedHoveredBackgroundBrush" Color="{DynamicResource SystemAccentColor}" />
+          <SolidColorBrush x:Key="DataGridRowSelectedUnfocusedBackgroundBrush" Color="{DynamicResource SystemAccentColor}" />
+          <SolidColorBrush x:Key="DataGridRowSelectedHoveredUnfocusedBackgroundBrush" Color="{DynamicResource SystemAccentColor}" />
+          <SolidColorBrush x:Key="DataGridCellSelectedBackgroundBrush"
+                           Color="{DynamicResource SystemAccentColor}"
+                           Opacity="{DynamicResource DataGridRowSelectedBackgroundOpacity}" />
+          <SolidColorBrush x:Key="DataGridCellSelectedHoveredBackgroundBrush"
+                           Color="{DynamicResource SystemAccentColor}"
+                           Opacity="{DynamicResource DataGridRowSelectedHoveredBackgroundOpacity}" />
+          <SolidColorBrush x:Key="DataGridCellSelectedUnfocusedBackgroundBrush"
+                           Color="{DynamicResource SystemAccentColor}"
+                           Opacity="{DynamicResource DataGridRowSelectedUnfocusedBackgroundOpacity}" />
+          <SolidColorBrush x:Key="DataGridCellSelectedHoveredUnfocusedBackgroundBrush"
+                           Color="{DynamicResource SystemAccentColor}"
+                           Opacity="{DynamicResource DataGridRowSelectedHoveredUnfocusedBackgroundOpacity}" />
+          <SolidColorBrush x:Key="DataGridCellFocusVisualPrimaryBrush" Color="{DynamicResource FocusStrokeColorOuter}" />
+          <SolidColorBrush x:Key="DataGridCellFocusVisualSecondaryBrush" Color="{DynamicResource FocusStrokeColorInner}" />
+          <SolidColorBrush x:Key="DataGridSelectionOutlineBrush" Color="{DynamicResource SystemAccentColor}" />
+          <SolidColorBrush x:Key="DataGridFillHandleBrush" Color="{DynamicResource SystemAccentColor}" />
+          <SolidColorBrush x:Key="DataGridCellInvalidBrush" Color="{DynamicResource SystemFillColorCritical}" />
+          <SolidColorBrush x:Key="DataGridCellWarningBrush" Color="{DynamicResource SystemFillColorCaution}" />
+          <SolidColorBrush x:Key="DataGridCellInfoBrush" Color="{DynamicResource SystemFillColorSuccess}" />
+          <SolidColorBrush x:Key="DataGridGridLinesBrush" Color="{DynamicResource DividerStrokeColorDefault}" />
+          <SolidColorBrush x:Key="DataGridDetailsPresenterBackgroundBrush" Color="{DynamicResource CardBackgroundFillColorSecondary}" />
+          <SolidColorBrush x:Key="DataGridSummaryRowBackgroundBrush" Color="{DynamicResource SolidBackgroundFillColorTertiary}" />
+          <SolidColorBrush x:Key="DataGridSummaryRowForegroundBrush" Color="{DynamicResource TextFillColorPrimary}" />
+          <SolidColorBrush x:Key="DataGridTotalSummaryRowBackgroundBrush" Color="{DynamicResource SolidBackgroundFillColorTertiary}" />
+          <SolidColorBrush x:Key="DataGridGroupSummaryRowBackgroundBrush" Color="{DynamicResource CardBackgroundFillColorSecondary}" />
+          <SolidColorBrush x:Key="DataGridFilterFlyoutBackgroundBrush" Color="{DynamicResource SolidBackgroundFillColorQuarternary}" />
+          <SolidColorBrush x:Key="DataGridDisabledVisualElementBackground" Color="{DynamicResource SmokeFillColorDefault}" />
+          <SolidColorBrush x:Key="DataGridScrollBarsSeparatorBackground" Color="{DynamicResource SolidBackgroundFillColorSecondary}" />
+          <SolidColorBrush x:Key="DataGridSearchMatchBrush"
+                           Color="{DynamicResource SystemAccentColor}"
+                           Opacity="{DynamicResource ListAccentLowOpacity}" />
+          <SolidColorBrush x:Key="DataGridSearchCurrentBrush"
+                           Color="{DynamicResource SystemAccentColor}"
+                           Opacity="{DynamicResource ListAccentMediumOpacity}" />
+          <SolidColorBrush x:Key="DataGridSearchMatchForegroundBrush" Color="{DynamicResource TextFillColorPrimary}" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+
+      <!-- Opacity Resources -->
+      <x:Double x:Key="ListAccentLowOpacity">0.4</x:Double>
+      <x:Double x:Key="ListAccentMediumOpacity">0.6</x:Double>
+
+      <!-- Sizing and Spacing (Fluent 2 / WinUI 3 typography and corner defaults) -->
+      <x:Double x:Key="DataGridSortIconMinWidth">32</x:Double>
+      <x:Double x:Key="DataGridCellFontSize">14</x:Double>
+      <x:Double x:Key="DataGridCellMinHeight">32</x:Double>
+      <x:Double x:Key="DataGridColumnHeaderFontSize">12</x:Double>
+      <x:Double x:Key="DataGridColumnHeaderMinHeight">32</x:Double>
+      <x:Double x:Key="DataGridRowGroupHeaderFontSize">14</x:Double>
+      <x:Double x:Key="DataGridRowGroupHeaderMinHeight">32</x:Double>
+      <x:Double x:Key="DataGridSummaryRowMinHeight">32</x:Double>
+      <x:Double x:Key="DataGridColumnHeaderIconSize">12</x:Double>
+      <x:Double x:Key="DataGridColumnHeaderIconSpacing">4</x:Double>
+      <x:Double x:Key="DataGridColumnHeaderDragGripSize">10</x:Double>
+      <x:Double x:Key="DataGridRowHeaderDragGripSize">12</x:Double>
+      <x:Double x:Key="DataGridRowGroupHeaderExpanderSize">12</x:Double>
+      <x:Double x:Key="DataGridHierarchicalExpanderSize">28</x:Double>
+      <x:Double x:Key="DataGridHierarchicalExpanderGlyphSize">10</x:Double>
+      <x:Double x:Key="DataGridDropLocationIndicatorWidth">2</x:Double>
+      <Thickness x:Key="DataGridSelectionOutlineThickness">2</Thickness>
+      <x:Double x:Key="DataGridFillHandleSize">6</x:Double>
+
+      <!-- Grid Sizing -->
+      <GridLength x:Key="DataGridRowHeaderIndicatorWidth">16</GridLength>
+
+      <!-- Margins and Paddings -->
+      <Thickness x:Key="DataGridCellTextBlockMargin">12,0,12,0</Thickness>
+      <Thickness x:Key="DataGridCellComboBoxPadding">8,0</Thickness>
+      <Thickness x:Key="DataGridColumnHeaderPadding">12,0,0,0</Thickness>
+      <Thickness x:Key="DataGridColumnHeaderSortIconMargin">0,0,4,0</Thickness>
+      <Thickness x:Key="DataGridColumnHeaderDragGripMargin">2,0,2,0</Thickness>
+      <Thickness x:Key="DataGridRowGroupHeaderExpanderMargin">12,0,0,0</Thickness>
+      <Thickness x:Key="DataGridRowGroupHeaderContentMargin">12,0,0,0</Thickness>
+      <Thickness x:Key="DataGridRowGroupHeaderTextMargin">4,0,0,0</Thickness>
+      <Thickness x:Key="DataGridHierarchicalPresenterContentMargin">6,0,0,0</Thickness>
+      <Thickness x:Key="DataGridFilterFlyoutPadding">12</Thickness>
+      <Thickness x:Key="DataGridBorderThickness">0</Thickness>
+      <CornerRadius x:Key="DataGridFilterFlyoutCornerRadius">8</CornerRadius>
+
+      <!-- Additional tokenized metrics -->
+      <x:Double x:Key="DataGridFilterEditorSpacing">8</x:Double>
+      <x:Double x:Key="DataGridFilterEditorActionSpacing">6</x:Double>
+      <x:Double x:Key="DataGridFilterTextEditorWidth">240</x:Double>
+      <x:Double x:Key="DataGridFilterNumberEditorWidth">240</x:Double>
+      <x:Double x:Key="DataGridFilterNumberInputWidth">100</x:Double>
+      <x:Double x:Key="DataGridFilterDateEditorWidth">260</x:Double>
+      <x:Double x:Key="DataGridFilterDateEditorFieldSpacing">6</x:Double>
+      <x:Double x:Key="DataGridFilterEnumEditorWidth">240</x:Double>
+      <x:Double x:Key="DataGridFilterDistinctValuesEditorWidth">280</x:Double>
+      <x:Double x:Key="DataGridFilterDistinctValuesListMaxHeight">320</x:Double>
+      <x:Double x:Key="DataGridPivotHeaderSegmentsSpacing">2</x:Double>
+      <x:Double x:Key="DataGridColumnBandHeaderSegmentsSpacing">2</x:Double>
+      <Thickness x:Key="DataGridColumnBandHeaderBorderThickness">0,0,1,1</Thickness>
+      <x:Double x:Key="DataGridFilterButtonSize">22</x:Double>
+      <x:Double x:Key="DataGridFilterGlyphSize">12</x:Double>
+      <x:Double x:Key="DataGridFilterGlyphStrokeThickness">1.2</x:Double>
+      <Thickness x:Key="DataGridValidationInlineIndicatorMargin">8,0</Thickness>
+      <x:Double x:Key="DataGridValidationInlineIndicatorSize">14</x:Double>
+      <x:Double x:Key="DataGridValidationInlineIndicatorStrokeThickness">2</x:Double>
+      <x:Double x:Key="DataGridCellValidationStrokeThickness">1</x:Double>
+      <x:Double x:Key="DataGridCellFocusPrimaryStrokeThickness">2</x:Double>
+      <Thickness x:Key="DataGridCellFocusSecondaryMargin">2</Thickness>
+      <x:Double x:Key="DataGridCellFocusSecondaryStrokeThickness">1</x:Double>
+      <x:Double x:Key="DataGridCellGridLineWidth">1</x:Double>
+      <x:Double x:Key="DataGridColumnHeaderVerticalSeparatorWidth">1</x:Double>
+      <x:Double x:Key="DataGridColumnHeaderDragGripIconStrokeThickness">0</x:Double>
+      <x:Double x:Key="DataGridColumnHeaderDragIndicatorOpacity">0.5</x:Double>
+      <Thickness x:Key="DataGridTopLeftColumnHeaderBorderThickness">0,0,1,0</Thickness>
+      <x:Double x:Key="DataGridTopLeftColumnHeaderSeparatorStrokeThickness">1</x:Double>
+      <x:Double x:Key="DataGridTopLeftColumnHeaderSeparatorHeight">1</x:Double>
+      <Thickness x:Key="DataGridRowHeaderBorderThickness">0,0,1,0</Thickness>
+      <x:Double x:Key="DataGridRowHeaderHorizontalSeparatorHeight">1</x:Double>
+      <Thickness x:Key="DataGridRowHeaderHorizontalSeparatorMargin">1,0,1,0</Thickness>
+      <x:Double x:Key="DataGridRowHeaderDragGripIconStrokeThickness">0</x:Double>
+      <x:Double x:Key="DataGridHierarchicalPresenterIndent">16</x:Double>
+      <x:Double x:Key="DataGridHierarchicalDisabledGlyphOpacity">0</x:Double>
+      <x:Double x:Key="DataGridRowBottomGridLineHeight">1</x:Double>
+      <x:Double x:Key="DataGridRowGroupBottomGridLineHeight">1</x:Double>
+      <x:Double x:Key="DataGridRowInvalidOpacity">0.4</x:Double>
+      <x:Double x:Key="DataGridRowWarningOpacity">0.35</x:Double>
+      <x:Double x:Key="DataGridRowInfoOpacity">0.35</x:Double>
+      <x:Double x:Key="DataGridRowSearchMatchOpacity">0.18</x:Double>
+      <x:Double x:Key="DataGridRowSearchCurrentOpacity">0.24</x:Double>
+      <x:Double x:Key="DataGridRowDraggingOpacity">0.6</x:Double>
+      <x:Double x:Key="DataGridRowDragOverInsideOpacity">0.08</x:Double>
+      <x:Double x:Key="DataGridRowGroupCurrencyStrokeThickness">1</x:Double>
+      <x:Double x:Key="DataGridRowGroupFocusPrimaryStrokeThickness">2</x:Double>
+      <Thickness x:Key="DataGridRowGroupFocusSecondaryMargin">2</Thickness>
+      <x:Double x:Key="DataGridRowGroupFocusSecondaryStrokeThickness">1</x:Double>
+      <Thickness x:Key="DataGridSummaryRowBorderThickness">0,1,0,0</Thickness>
+      <Thickness x:Key="DataGridSummaryCellBorderThickness">0,0,1,0</Thickness>
+      <Thickness x:Key="DataGridRowGroupFooterBorderThickness">0,0,0,1</Thickness>
+      <Thickness x:Key="DataGridFillHandleBorderThickness">1</Thickness>
+      <CornerRadius x:Key="DataGridFillHandleCornerRadius">2</CornerRadius>
+      <x:Double x:Key="DataGridSelectionOverlayInitialSize">0</x:Double>
+      <x:Double x:Key="DataGridColumnHeadersSeparatorHeight">1</x:Double>
+      <x:Double x:Key="DataGridColumnChooserItemsSpacing">6</x:Double>
+      <Thickness x:Key="DataGridColumnChooserFlyoutPadding">8</Thickness>
+      <x:Double x:Key="DataGridColumnChooserFlyoutMaxWidth">260</x:Double>
+      <x:Double x:Key="DataGridColumnChooserFlyoutMaxHeight">320</x:Double>
+
+      <!-- GridLines -->
+      <DataGridGridLinesVisibility x:Key="DataGridGridLinesVisibility">None</DataGridGridLinesVisibility>
+
+      <!-- Transparent Brush (defined locally to avoid StaticResource lookup issues) -->
+      <SolidColorBrush x:Key="DataGridTransparentBrush" Color="Transparent" />
+
+      <!-- Static Resource References -->
+      <SolidColorBrush x:Key="DataGridRowBackgroundBrush" Color="Transparent" />
+      <x:Double x:Key="DataGridRowSelectedBackgroundOpacity">0.4</x:Double>
+      <x:Double x:Key="DataGridRowSelectedHoveredBackgroundOpacity">0.6</x:Double>
+      <x:Double x:Key="DataGridRowSelectedUnfocusedBackgroundOpacity">0.3</x:Double>
+      <x:Double x:Key="DataGridRowSelectedHoveredUnfocusedBackgroundOpacity">0.5</x:Double>
+      <SolidColorBrush x:Key="DataGridCellBackgroundBrush" Color="Transparent" />
+      <SolidColorBrush x:Key="DataGridCurrencyVisualPrimaryBrush" Color="Transparent" />
+      <SolidColorBrush x:Key="DataGridFillerColumnGridLinesBrush" Color="Transparent" />
+      <SolidColorBrush x:Key="DataGridBackgroundBrush" Color="Transparent" />
+      <SolidColorBrush x:Key="DataGridBorderBrush" Color="Transparent" />
+      <SolidColorBrush x:Key="DataGridDropLocationIndicatorBackground" Color="{DynamicResource SystemAccentColor}" />
+      <StaticResource x:Key="DataGridDropLocationIndicatorBrush" ResourceKey="DataGridDropLocationIndicatorBackground" />
+
+    </ResourceDictionary>
+  </Styles.Resources>
+</Styles>

@@ -1,0 +1,1668 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:collections="using:Avalonia.Collections"
+        xmlns:controls="clr-namespace:Avalonia.Controls"
+        xmlns:filtering="clr-namespace:Avalonia.Controls.DataGridFiltering"
+        xmlns:pivoting="clr-namespace:Avalonia.Controls.DataGridPivoting"
+        xmlns:reporting="clr-namespace:Avalonia.Controls.DataGridReporting"
+        xmlns:banding="clr-namespace:Avalonia.Controls.DataGridBanding">
+  <Styles.Resources>
+    <ResourceDictionary>
+      <!-- StreamGeometry Icons -->
+      <StreamGeometry x:Key="DataGridSortIconDescendingPath">M1875 1011l-787 787v-1798h-128v1798l-787 -787l-90 90l941 941l941 -941z</StreamGeometry>
+      <StreamGeometry x:Key="DataGridSortIconAscendingPath">M1965 947l-941 -941l-941 941l90 90l787 -787v1798h128v-1798l787 787z</StreamGeometry>
+      <StreamGeometry x:Key="DataGridFilterIconPath">M256 128 L1792 128 L1248 832 L1248 1664 L800 1408 L800 832 Z</StreamGeometry>
+      <StreamGeometry x:Key="DataGridFilterIconFilledPath">M256 128 L1792 128 L1248 832 L1248 1664 L800 1408 L800 832 Z</StreamGeometry>
+      <StreamGeometry x:Key="DataGridRowGroupHeaderIconClosedPath">M4.895 10 L4.895 10 M7.65 4.15c.2-.2.5-.2.7 0l5.49 5.46c.21.22.21.57 0 .78l-5.49 5.46a.5.5 0 0 1-.7-.7L12.8 10 7.65 4.85a.5.5 0 0 1 0-.7Z M16.595 10 L16.595 10</StreamGeometry>
+      <StreamGeometry x:Key="DataGridRowGroupHeaderIconOpenedPath">M10 4.895 L10 4.895 M15.85 7.65c.2.2.2.5 0 .7l-5.46 5.49a.55.55 0 0 1-.78 0L4.15 8.35a.5.5 0 1 1 .7-.7L10 12.8l5.15-5.16c.2-.2.5-.2.7 0Z M10 16.595 L10 16.595</StreamGeometry>
+      <StreamGeometry x:Key="DataGridDragGripIconPath">M4 3 a1 1 0 1 1 0.001 0 M8 3 a1 1 0 1 1 0.001 0 M4 7 a1 1 0 1 1 0.001 0 M8 7 a1 1 0 1 1 0.001 0 M4 11 a1 1 0 1 1 0.001 0 M8 11 a1 1 0 1 1 0.001 0</StreamGeometry>
+      <StreamGeometry x:Key="DataGridColumnDragGripIconPath">M3 4 a1 1 0 1 1 0.001 0 M7 4 a1 1 0 1 1 0.001 0 M11 4 a1 1 0 1 1 0.001 0 M3 8 a1 1 0 1 1 0.001 0 M7 8 a1 1 0 1 1 0.001 0 M11 8 a1 1 0 1 1 0.001 0</StreamGeometry>
+
+      <!-- Cell corner radius -->
+      <CornerRadius x:Key="DataGridCellCornerRadius">0</CornerRadius>
+
+      <!-- Flyout presenter theme for filter popups -->
+      <ControlTheme x:Key="DataGridFilterFlyoutPresenterTheme" TargetType="FlyoutPresenter">
+        <Setter Property="Padding" Value="{DynamicResource DataGridFilterFlyoutPadding}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource DataGridFilterFlyoutCornerRadius}" />
+        <Setter Property="Background" Value="{DynamicResource DataGridFilterFlyoutBackgroundBrush}" />
+      </ControlTheme>
+
+      <!-- Text contains/starts a filter -->
+      <DataTemplate x:Key="DataGridFilterTextEditorTemplate"
+                    x:DataType="filtering:IFilterTextContext">
+        <StackPanel Spacing="{DynamicResource DataGridFilterEditorSpacing}"
+                    Width="{DynamicResource DataGridFilterTextEditorWidth}">
+          <TextBlock Text="{Binding Label, FallbackValue=Text filter}" FontWeight="SemiBold" />
+          <TextBox PlaceholderText="Contains"
+                   Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+          <StackPanel Orientation="Horizontal"
+                      Spacing="{DynamicResource DataGridFilterEditorActionSpacing}">
+            <Button Content="Clear" Command="{Binding ClearCommand}" />
+            <Button Content="Apply" Command="{Binding ApplyCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </DataTemplate>
+
+      <!-- Number range/between filter -->
+      <DataTemplate x:Key="DataGridFilterNumberEditorTemplate"
+                    x:DataType="filtering:IFilterNumberContext">
+        <StackPanel Spacing="{DynamicResource DataGridFilterEditorSpacing}"
+                    Width="{DynamicResource DataGridFilterNumberEditorWidth}">
+          <TextBlock Text="{Binding Label, FallbackValue=Number filter}" FontWeight="SemiBold" />
+          <StackPanel Orientation="Horizontal"
+                      Spacing="{DynamicResource DataGridFilterEditorActionSpacing}">
+            <NumericUpDown Width="{DynamicResource DataGridFilterNumberInputWidth}"
+                           Minimum="{Binding Minimum, FallbackValue=0}"
+                           Maximum="{Binding Maximum, FallbackValue=1000000}"
+                           Value="{Binding MinValue, Mode=TwoWay}" />
+            <TextBlock VerticalAlignment="Center" Text="to" />
+            <NumericUpDown Width="{DynamicResource DataGridFilterNumberInputWidth}"
+                           Minimum="{Binding Minimum, FallbackValue=0}"
+                           Maximum="{Binding Maximum, FallbackValue=1000000}"
+                           Value="{Binding MaxValue, Mode=TwoWay}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal"
+                      Spacing="{DynamicResource DataGridFilterEditorActionSpacing}">
+            <Button Content="Clear" Command="{Binding ClearCommand}" />
+            <Button Content="Apply" Command="{Binding ApplyCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </DataTemplate>
+
+      <!-- Date range filter -->
+      <DataTemplate x:Key="DataGridFilterDateEditorTemplate"
+                    x:DataType="filtering:IFilterDateContext">
+        <StackPanel Spacing="{DynamicResource DataGridFilterEditorSpacing}"
+                    Width="{DynamicResource DataGridFilterDateEditorWidth}">
+          <TextBlock Text="{Binding Label, FallbackValue=Date filter}" FontWeight="SemiBold" />
+          <StackPanel Spacing="{DynamicResource DataGridFilterDateEditorFieldSpacing}">
+            <DatePicker SelectedDate="{Binding From, Mode=TwoWay}" />
+            <DatePicker SelectedDate="{Binding To, Mode=TwoWay}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal"
+                      Spacing="{DynamicResource DataGridFilterEditorActionSpacing}">
+            <Button Content="Clear" Command="{Binding ClearCommand}" />
+            <Button Content="Apply" Command="{Binding ApplyCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </DataTemplate>
+
+      <!-- Enum/string multi-select filter -->
+      <DataTemplate x:Key="DataGridFilterEnumEditorTemplate"
+                    x:DataType="filtering:IFilterEnumContext">
+        <StackPanel Spacing="{DynamicResource DataGridFilterEditorSpacing}"
+                    Width="{DynamicResource DataGridFilterEnumEditorWidth}">
+          <TextBlock Text="{Binding Label, FallbackValue=Options}" FontWeight="SemiBold" />
+          <ItemsControl ItemsSource="{Binding Options}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <UniformGrid Columns="2" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="filtering:IEnumOption">
+                <CheckBox Content="{Binding Display}"
+                          IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <StackPanel Orientation="Horizontal"
+                      Spacing="{DynamicResource DataGridFilterEditorActionSpacing}">
+            <Button Content="Clear" Command="{Binding ClearCommand}" />
+            <Button Content="Apply" Command="{Binding ApplyCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </DataTemplate>
+
+      <!-- Excel/DataGrip-style distinct-value filter -->
+      <DataTemplate x:Key="DataGridFilterDistinctValuesEditorTemplate"
+                    x:DataType="filtering:IFilterDistinctValuesContext">
+        <StackPanel Spacing="{DynamicResource DataGridFilterEditorSpacing}"
+                    Width="{DynamicResource DataGridFilterDistinctValuesEditorWidth}">
+          <TextBlock Text="{Binding Label, FallbackValue=Values}"
+                     FontWeight="SemiBold" />
+          <TextBox PlaceholderText="Search values"
+                   AutomationProperties.Name="Search distinct values"
+                   Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+          <ListBox ItemsSource="{Binding Options}"
+                   AutomationProperties.Name="Distinct values"
+                   MaxHeight="{DynamicResource DataGridFilterDistinctValuesListMaxHeight}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="filtering:IFilterDistinctValueOption">
+                <Grid ColumnDefinitions="Auto,*,Auto"
+                      ColumnSpacing="{DynamicResource DataGridFilterEditorActionSpacing}">
+                  <CheckBox AutomationProperties.Name="{Binding Display}"
+                            IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                            VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1"
+                             Text="{Binding Display}"
+                             TextTrimming="CharacterEllipsis"
+                             VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="2"
+                             Text="{Binding Count, StringFormat='({0})'}"
+                             Opacity="0.7"
+                             VerticalAlignment="Center" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </StackPanel>
+      </DataTemplate>
+
+      <!-- Column chooser item template -->
+      <DataTemplate x:Key="DataGridColumnChooserItemTemplate"
+                    x:DataType="controls:DataGridColumnChooserItem">
+        <CheckBox Content="{Binding Header}"
+                  IsChecked="{Binding IsVisible, Mode=TwoWay}"
+                  IsEnabled="{Binding CanUserHide}" />
+      </DataTemplate>
+
+      <!-- Pivot table templates -->
+      <pivoting:PivotIndentToThicknessConverter x:Key="PivotIndentToThicknessConverter" />
+      <pivoting:PivotRowTypeToFontWeightConverter x:Key="PivotRowTypeToFontWeightConverter" />
+      <reporting:OutlineRowTypeToFontWeightConverter x:Key="OutlineRowTypeToFontWeightConverter" />
+
+      <DataTemplate x:Key="DataGridPivotHeaderTemplate"
+                    x:DataType="pivoting:PivotHeader">
+        <ItemsControl ItemsSource="{Binding Segments}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Spacing="{DynamicResource DataGridPivotHeaderSegmentsSpacing}" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <TextBlock Text="{Binding}"
+                         TextWrapping="NoWrap"
+                         TextTrimming="CharacterEllipsis" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </DataTemplate>
+
+      <DataTemplate x:Key="DataGridColumnBandHeaderTemplate"
+                    x:DataType="banding:ColumnBandHeader">
+        <ItemsControl ItemsSource="{Binding DisplaySegments}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Spacing="{DynamicResource DataGridColumnBandHeaderSegmentsSpacing}" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <TextBlock Text="{Binding}"
+                         TextWrapping="NoWrap"
+                         TextTrimming="CharacterEllipsis" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </DataTemplate>
+
+      <ControlTheme x:Key="{x:Type banding:DataGridColumnBandHeaderCell}"
+                    TargetType="banding:DataGridColumnBandHeaderCell">
+        <Setter Property="Foreground" Value="{DynamicResource DataGridColumnHeaderForegroundBrush}" />
+        <Setter Property="Background" Value="{DynamicResource DataGridColumnHeaderBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DataGridGridLinesBrush}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource DataGridColumnBandHeaderBorderThickness}" />
+        <Setter Property="Padding" Value="{DynamicResource DataGridColumnHeaderPadding}" />
+        <Setter Property="FontSize" Value="{DynamicResource DataGridColumnHeaderFontSize}" />
+        <Setter Property="MinHeight" Value="{DynamicResource DataGridColumnHeaderMinHeight}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}">
+              <ContentPresenter Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+            </Border>
+          </ControlTemplate>
+        </Setter>
+      </ControlTheme>
+
+      <DataTemplate x:Key="DataGridPivotRowHeaderTemplate"
+                    x:DataType="pivoting:PivotRow">
+        <TextBlock Text="{Binding CompactLabel}"
+                   Margin="{Binding Indent, Converter={StaticResource PivotIndentToThicknessConverter}}"
+                   VerticalAlignment="Center"
+                   TextTrimming="CharacterEllipsis"
+                   FontWeight="{Binding RowType, Converter={StaticResource PivotRowTypeToFontWeightConverter}}" />
+      </DataTemplate>
+
+      <DataTemplate x:Key="DataGridOutlineRowHeaderTemplate"
+                    x:DataType="reporting:OutlineRow">
+        <TextBlock Text="{Binding Label}"
+                   VerticalAlignment="Center"
+                   TextTrimming="CharacterEllipsis"
+                   FontWeight="{Binding RowType, Converter={StaticResource OutlineRowTypeToFontWeightConverter}}" />
+      </DataTemplate>
+
+      <!-- DataGridFilterButtonTheme -->
+      <ControlTheme x:Key="DataGridFilterButtonTheme" TargetType="Button">
+        <Setter Property="Width" Value="{DynamicResource DataGridFilterButtonSize}" />
+        <Setter Property="Height" Value="{DynamicResource DataGridFilterButtonSize}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{TemplateBinding CornerRadius}">
+              <Path x:Name="FilterGlyph"
+                    Width="{DynamicResource DataGridFilterGlyphSize}"
+                    Height="{DynamicResource DataGridFilterGlyphSize}"
+                    Stretch="Uniform"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center" />
+            </Border>
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^ /template/ Path#FilterGlyph">
+          <Setter Property="Data" Value="{DynamicResource DataGridFilterIconPath}" />
+          <Setter Property="Fill" Value="Transparent" />
+          <Setter Property="Stroke" Value="{TemplateBinding Foreground}" />
+          <Setter Property="StrokeThickness" Value="{DynamicResource DataGridFilterGlyphStrokeThickness}" />
+        </Style>
+      </ControlTheme>
+
+      <!-- DataGridFilterButtonFilteredTheme -->
+      <ControlTheme x:Key="DataGridFilterButtonFilteredTheme"
+                    TargetType="Button"
+                    BasedOn="{StaticResource DataGridFilterButtonTheme}">
+        <Style Selector="^ /template/ Path#FilterGlyph">
+          <Setter Property="Data" Value="{DynamicResource DataGridFilterIconFilledPath}" />
+          <Setter Property="Fill" Value="{TemplateBinding Foreground}" />
+        </Style>
+      </ControlTheme>
+
+      <!-- DataGridCellDataValidationErrorsTheme -->
+      <ControlTheme x:Key="DataGridCellDataValidationErrorsTheme"
+                    TargetType="DataValidationErrors">
+        <Setter Property="CornerRadius" Value="{DynamicResource DataGridCellCornerRadius}" />
+        <Setter Property="Template">
+          <ControlTemplate TargetType="DataValidationErrors">
+            <DockPanel LastChildFill="True">
+              <ContentControl x:DataType="Control"
+                              Content="{Binding (DataValidationErrors.Errors)}"
+                              ContentTemplate="{TemplateBinding ErrorTemplate}"
+                              DataContext="{TemplateBinding Owner}"
+                              DockPanel.Dock="Right"
+                              IsVisible="{Binding (DataValidationErrors.HasErrors)}" />
+              <ContentPresenter Name="PART_ContentPresenter"
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                CornerRadius="{TemplateBinding CornerRadius}" />
+            </DockPanel>
+          </ControlTemplate>
+        </Setter>
+        <Setter Property="ErrorTemplate">
+          <DataTemplate x:DataType="x:Object">
+            <Panel Name="PART_InlineErrorTemplatePanel"
+                   Background="Transparent">
+              <Panel.Styles>
+                <Style Selector="Panel#PART_InlineErrorTemplatePanel">
+                  <Setter Property="Margin" Value="{DynamicResource DataGridValidationInlineIndicatorMargin}" />
+                </Style>
+                <Style Selector="Panel#PART_InlineErrorTemplatePanel ToolTip">
+                  <Setter Property="BorderBrush" Value="{DynamicResource DataGridCellInvalidBrush}" />
+                </Style>
+                <Style Selector="Panel#PART_InlineErrorTemplatePanel ToolTip TextBlock">
+                  <Setter Property="TextWrapping" Value="Wrap" />
+                </Style>
+              </Panel.Styles>
+              <ToolTip.Tip>
+                <ItemsControl ItemsSource="{Binding}" />
+              </ToolTip.Tip>
+              <Path Width="{DynamicResource DataGridValidationInlineIndicatorSize}"
+                    Height="{DynamicResource DataGridValidationInlineIndicatorSize}"
+                    Data="M14,7 A7,7 0 0,0 0,7 M0,7 A7,7 0 1,0 14,7 M7,3l0,5 M7,9l0,2"
+                    Stroke="{DynamicResource DataGridCellInvalidBrush}"
+                    StrokeThickness="{DynamicResource DataGridValidationInlineIndicatorStrokeThickness}" />
+            </Panel>
+          </DataTemplate>
+        </Setter>
+      </ControlTheme>
+
+      <!-- DataGridCellDataValidationWarningsTheme -->
+      <ControlTheme x:Key="DataGridCellDataValidationWarningsTheme"
+                    TargetType="DataValidationErrors">
+        <Setter Property="CornerRadius" Value="{DynamicResource DataGridCellCornerRadius}" />
+        <Setter Property="Template">
+          <ControlTemplate TargetType="DataValidationErrors">
+            <DockPanel LastChildFill="True">
+              <ContentControl x:DataType="Control"
+                              Content="{Binding (DataValidationErrors.Errors)}"
+                              ContentTemplate="{TemplateBinding ErrorTemplate}"
+                              DataContext="{TemplateBinding Owner}"
+                              DockPanel.Dock="Right"
+                              IsVisible="{Binding (DataValidationErrors.HasErrors)}" />
+              <ContentPresenter Name="PART_ContentPresenter"
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                CornerRadius="{TemplateBinding CornerRadius}" />
+            </DockPanel>
+          </ControlTemplate>
+        </Setter>
+        <Setter Property="ErrorTemplate">
+          <DataTemplate x:DataType="x:Object">
+            <Panel Name="PART_InlineErrorTemplatePanel"
+                   Background="Transparent">
+              <Panel.Styles>
+                <Style Selector="Panel#PART_InlineErrorTemplatePanel">
+                  <Setter Property="Margin" Value="{DynamicResource DataGridValidationInlineIndicatorMargin}" />
+                </Style>
+                <Style Selector="Panel#PART_InlineErrorTemplatePanel ToolTip">
+                  <Setter Property="BorderBrush" Value="{DynamicResource DataGridCellWarningBrush}" />
+                </Style>
+                <Style Selector="Panel#PART_InlineErrorTemplatePanel ToolTip TextBlock">
+                  <Setter Property="TextWrapping" Value="Wrap" />
+                </Style>
+              </Panel.Styles>
+              <ToolTip.Tip>
+                <ItemsControl ItemsSource="{Binding}" />
+              </ToolTip.Tip>
+              <Path Width="{DynamicResource DataGridValidationInlineIndicatorSize}"
+                    Height="{DynamicResource DataGridValidationInlineIndicatorSize}"
+                    Data="M14,7 A7,7 0 0,0 0,7 M0,7 A7,7 0 1,0 14,7 M7,3l0,5 M7,9l0,2"
+                    Stroke="{DynamicResource DataGridCellWarningBrush}"
+                    StrokeThickness="{DynamicResource DataGridValidationInlineIndicatorStrokeThickness}" />
+            </Panel>
+          </DataTemplate>
+        </Setter>
+      </ControlTheme>
+
+      <!-- DataGridCellDataValidationInfoTheme -->
+      <ControlTheme x:Key="DataGridCellDataValidationInfoTheme"
+                    TargetType="DataValidationErrors">
+        <Setter Property="CornerRadius" Value="{DynamicResource DataGridCellCornerRadius}" />
+        <Setter Property="Template">
+          <ControlTemplate TargetType="DataValidationErrors">
+            <DockPanel LastChildFill="True">
+              <ContentControl x:DataType="Control"
+                              Content="{Binding (DataValidationErrors.Errors)}"
+                              ContentTemplate="{TemplateBinding ErrorTemplate}"
+                              DataContext="{TemplateBinding Owner}"
+                              DockPanel.Dock="Right"
+                              IsVisible="{Binding (DataValidationErrors.HasErrors)}" />
+              <ContentPresenter Name="PART_ContentPresenter"
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                CornerRadius="{TemplateBinding CornerRadius}" />
+            </DockPanel>
+          </ControlTemplate>
+        </Setter>
+        <Setter Property="ErrorTemplate">
+          <DataTemplate x:DataType="x:Object">
+            <Panel Name="PART_InlineErrorTemplatePanel"
+                   Background="Transparent">
+              <Panel.Styles>
+                <Style Selector="Panel#PART_InlineErrorTemplatePanel">
+                  <Setter Property="Margin" Value="{DynamicResource DataGridValidationInlineIndicatorMargin}" />
+                </Style>
+                <Style Selector="Panel#PART_InlineErrorTemplatePanel ToolTip">
+                  <Setter Property="BorderBrush" Value="{DynamicResource DataGridCellInfoBrush}" />
+                </Style>
+                <Style Selector="Panel#PART_InlineErrorTemplatePanel ToolTip TextBlock">
+                  <Setter Property="TextWrapping" Value="Wrap" />
+                </Style>
+              </Panel.Styles>
+              <ToolTip.Tip>
+                <ItemsControl ItemsSource="{Binding}" />
+              </ToolTip.Tip>
+              <Path Width="{DynamicResource DataGridValidationInlineIndicatorSize}"
+                    Height="{DynamicResource DataGridValidationInlineIndicatorSize}"
+                    Data="M14,7 A7,7 0 0,0 0,7 M0,7 A7,7 0 1,0 14,7 M7,3l0,5 M7,9l0,2"
+                    Stroke="{DynamicResource DataGridCellInfoBrush}"
+                    StrokeThickness="{DynamicResource DataGridValidationInlineIndicatorStrokeThickness}" />
+            </Panel>
+          </DataTemplate>
+        </Setter>
+      </ControlTheme>
+
+      <!-- DataGridCellTextBlockTheme -->
+      <ControlTheme x:Key="DataGridCellTextBlockTheme" TargetType="TextBlock">
+        <Setter Property="Margin" Value="{DynamicResource DataGridCellTextBlockMargin}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+      </ControlTheme>
+
+      <!-- DataGridCellCustomDrawingTheme -->
+      <ControlTheme x:Key="DataGridCellCustomDrawingTheme" TargetType="controls:DataGridCustomDrawingCell">
+        <Setter Property="Margin" Value="{DynamicResource DataGridCellTextBlockMargin}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+      </ControlTheme>
+
+      <!-- DataGridCellTextBoxTheme -->
+      <ControlTheme x:Key="DataGridCellTextBoxTheme"
+                    TargetType="TextBox"
+                    BasedOn="{StaticResource {x:Type TextBox}}">
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="CornerRadius" Value="{DynamicResource DataGridCellCornerRadius}" />
+        <Style Selector="^ /template/ DataValidationErrors">
+          <Setter Property="Theme" Value="{DynamicResource DataGridCellDataValidationErrorsTheme}" />
+        </Style>
+      </ControlTheme>
+
+      <!-- DataGridCellAutoCompleteTextBlockTheme -->
+      <ControlTheme x:Key="DataGridCellAutoCompleteTextBlockTheme"
+                    TargetType="TextBlock"
+                    BasedOn="{StaticResource DataGridCellTextBlockTheme}" />
+
+      <!-- DataGridCellAutoCompleteBoxTheme -->
+      <ControlTheme x:Key="DataGridCellAutoCompleteBoxTheme"
+                    TargetType="AutoCompleteBox"
+                    BasedOn="{StaticResource {x:Type AutoCompleteBox}}">
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="CornerRadius" Value="{DynamicResource DataGridCellCornerRadius}" />
+        <Style Selector="^ /template/ TextBox#PART_TextBox">
+          <Setter Property="Theme" Value="{StaticResource DataGridCellTextBoxTheme}" />
+        </Style>
+      </ControlTheme>
+
+      <!-- DataGridCellComboBoxTheme -->
+      <ControlTheme x:Key="DataGridCellComboBoxTheme"
+                    TargetType="ComboBox"
+                    BasedOn="{StaticResource {x:Type ComboBox}}">
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Padding" Value="{DynamicResource DataGridCellComboBoxPadding}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="CornerRadius" Value="{DynamicResource DataGridCellCornerRadius}" />
+        <Style Selector="^ /template/ DataValidationErrors">
+          <Setter Property="Theme" Value="{DynamicResource DataGridCellDataValidationErrorsTheme}" />
+        </Style>
+      </ControlTheme>
+
+      <!-- DataGridCellComboBoxDisplayTheme -->
+      <ControlTheme x:Key="DataGridCellComboBoxDisplayTheme"
+                    TargetType="ComboBox"
+                    BasedOn="{StaticResource {x:Type ComboBox}}">
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="CornerRadius" Value="{DynamicResource DataGridCellCornerRadius}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+      </ControlTheme>
+
+      <!-- DataGridCellMaskedTextBlockTheme -->
+      <ControlTheme x:Key="DataGridCellMaskedTextBlockTheme"
+                    TargetType="TextBlock"
+                    BasedOn="{StaticResource DataGridCellTextBlockTheme}" />
+
+      <!-- DataGridCellMaskedTextBoxTheme -->
+      <ControlTheme x:Key="DataGridCellMaskedTextBoxTheme"
+                    TargetType="MaskedTextBox"
+                    BasedOn="{StaticResource {x:Type MaskedTextBox}}">
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="CornerRadius" Value="{DynamicResource DataGridCellCornerRadius}" />
+        <Style Selector="^ /template/ DataValidationErrors">
+          <Setter Property="Theme" Value="{DynamicResource DataGridCellDataValidationErrorsTheme}" />
+        </Style>
+      </ControlTheme>
+
+      <!-- DataGridCellNumericTextBlockTheme -->
+      <ControlTheme x:Key="DataGridCellNumericTextBlockTheme"
+                    TargetType="TextBlock"
+                    BasedOn="{StaticResource DataGridCellTextBlockTheme}" />
+
+      <!-- DataGridCellNumericUpDownTheme -->
+      <ControlTheme x:Key="DataGridCellNumericUpDownTheme"
+                    TargetType="NumericUpDown"
+                    BasedOn="{StaticResource {x:Type NumericUpDown}}">
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="CornerRadius" Value="{DynamicResource DataGridCellCornerRadius}" />
+        <Style Selector="^ /template/ DataValidationErrors">
+          <Setter Property="Theme" Value="{DynamicResource DataGridCellDataValidationErrorsTheme}" />
+        </Style>
+      </ControlTheme>
+
+      <!-- DataGridCellDateTextBlockTheme -->
+      <ControlTheme x:Key="DataGridCellDateTextBlockTheme"
+                    TargetType="TextBlock"
+                    BasedOn="{StaticResource DataGridCellTextBlockTheme}" />
+
+      <!-- DataGridCellDatePickerTheme -->
+      <ControlTheme x:Key="DataGridCellDatePickerTheme"
+                    TargetType="CalendarDatePicker"
+                    BasedOn="{StaticResource {x:Type CalendarDatePicker}}">
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="CornerRadius" Value="{DynamicResource DataGridCellCornerRadius}" />
+        <Style Selector="^ /template/ DataValidationErrors">
+          <Setter Property="Theme" Value="{DynamicResource DataGridCellDataValidationErrorsTheme}" />
+        </Style>
+      </ControlTheme>
+
+      <!-- DataGridCellTimeTextBlockTheme -->
+      <ControlTheme x:Key="DataGridCellTimeTextBlockTheme"
+                    TargetType="TextBlock"
+                    BasedOn="{StaticResource DataGridCellTextBlockTheme}" />
+
+      <!-- DataGridCellTimePickerTheme -->
+      <ControlTheme x:Key="DataGridCellTimePickerTheme"
+                    TargetType="TimePicker"
+                    BasedOn="{StaticResource {x:Type TimePicker}}">
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="CornerRadius" Value="{DynamicResource DataGridCellCornerRadius}" />
+        <Style Selector="^ /template/ DataValidationErrors">
+          <Setter Property="Theme" Value="{DynamicResource DataGridCellDataValidationErrorsTheme}" />
+        </Style>
+      </ControlTheme>
+
+      <!-- DataGridCellSliderTheme -->
+      <ControlTheme x:Key="DataGridCellSliderTheme"
+                    TargetType="Slider"
+                    BasedOn="{StaticResource {x:Type Slider}}">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="CornerRadius" Value="{DynamicResource DataGridCellCornerRadius}" />
+        <Style Selector="^ /template/ DataValidationErrors">
+          <Setter Property="Theme" Value="{DynamicResource DataGridCellDataValidationErrorsTheme}" />
+        </Style>
+      </ControlTheme>
+
+      <!-- DataGridCellSliderDisplayTheme -->
+      <ControlTheme x:Key="DataGridCellSliderDisplayTheme"
+                    TargetType="Slider"
+                    BasedOn="{StaticResource {x:Type Slider}}">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="CornerRadius" Value="{DynamicResource DataGridCellCornerRadius}" />
+      </ControlTheme>
+
+      <!-- DataGridCellToggleSwitchTheme -->
+      <ControlTheme x:Key="DataGridCellToggleSwitchTheme"
+                    TargetType="ToggleSwitch"
+                    BasedOn="{StaticResource {x:Type ToggleSwitch}}">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="CornerRadius" Value="{DynamicResource DataGridCellCornerRadius}" />
+      </ControlTheme>
+
+      <!-- DataGridCellToggleButtonTheme -->
+      <ControlTheme x:Key="DataGridCellToggleButtonTheme"
+                    TargetType="ToggleButton"
+                    BasedOn="{StaticResource {x:Type ToggleButton}}">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="CornerRadius" Value="{DynamicResource DataGridCellCornerRadius}" />
+      </ControlTheme>
+
+      <!-- DataGridCellCheckBoxTheme -->
+      <ControlTheme x:Key="DataGridCellCheckBoxTheme"
+                    TargetType="CheckBox"
+                    BasedOn="{StaticResource {x:Type CheckBox}}">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="CornerRadius" Value="{DynamicResource DataGridCellCornerRadius}" />
+      </ControlTheme>
+
+      <!-- DataGridCellProgressBarTheme -->
+      <ControlTheme x:Key="DataGridCellProgressBarTheme"
+                    TargetType="ProgressBar"
+                    BasedOn="{StaticResource {x:Type ProgressBar}}">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="CornerRadius" Value="{DynamicResource DataGridCellCornerRadius}" />
+      </ControlTheme>
+
+      <!-- DataGridCellButtonTheme -->
+      <ControlTheme x:Key="DataGridCellButtonTheme"
+                    TargetType="Button"
+                    BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="CornerRadius" Value="{DynamicResource DataGridCellCornerRadius}" />
+      </ControlTheme>
+
+      <!-- DataGridCellHyperlinkButtonTheme -->
+      <ControlTheme x:Key="DataGridCellHyperlinkButtonTheme"
+                    TargetType="HyperlinkButton"
+                    BasedOn="{StaticResource {x:Type HyperlinkButton}}">
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+      </ControlTheme>
+
+      <!-- DataGridHierarchicalCellTemplate -->
+      <DataTemplate x:Key="DataGridHierarchicalCellTemplate"
+                    x:DataType="x:Object">
+        <TextBlock Theme="{StaticResource DataGridCellTextBlockTheme}"
+                   VerticalAlignment="Center"
+                   Text="{Binding}" />
+      </DataTemplate>
+
+      <!-- DataGridHierarchicalExpanderTheme -->
+      <ControlTheme x:Key="DataGridHierarchicalExpanderTheme" TargetType="ToggleButton">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch">
+              <Path x:Name="PART_Glyph"
+                    Stretch="Uniform"
+                    Fill="{TemplateBinding Foreground}"
+                    Data="{DynamicResource DataGridRowGroupHeaderIconClosedPath}" />
+            </Border>
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^ /template/ Path#PART_Glyph">
+          <Setter Property="Width" Value="{DynamicResource DataGridHierarchicalExpanderGlyphSize}" />
+          <Setter Property="Height" Value="{DynamicResource DataGridHierarchicalExpanderGlyphSize}" />
+          <Setter Property="HorizontalAlignment" Value="Center" />
+          <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="^:checked /template/ Path#PART_Glyph">
+          <Setter Property="Data" Value="{DynamicResource DataGridRowGroupHeaderIconOpenedPath}" />
+        </Style>
+        <Style Selector="^:disabled /template/ Path#PART_Glyph">
+          <Setter Property="Opacity" Value="{DynamicResource DataGridHierarchicalDisabledGlyphOpacity}" />
+        </Style>
+      </ControlTheme>
+
+      <!-- DataGridHierarchicalPresenter -->
+      <ControlTheme x:Key="{x:Type controls:DataGridHierarchicalPresenter}"
+                    TargetType="controls:DataGridHierarchicalPresenter">
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Indent" Value="{DynamicResource DataGridHierarchicalPresenterIndent}" />
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border Padding="{TemplateBinding Padding}">
+              <Grid ColumnDefinitions="Auto,*">
+                <ToggleButton x:Name="PART_Expander"
+                              Width="{DynamicResource DataGridHierarchicalExpanderSize}"
+                              Height="{DynamicResource DataGridHierarchicalExpanderSize}"
+                              Theme="{StaticResource DataGridHierarchicalExpanderTheme}"
+                              IsEnabled="{TemplateBinding IsExpandable}"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"
+                              IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}" />
+
+                <ContentPresenter Grid.Column="1"
+                                  Margin="{DynamicResource DataGridHierarchicalPresenterContentMargin}"
+                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                  Content="{TemplateBinding Content}" />
+              </Grid>
+            </Border>
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^ /template/ ToggleButton#PART_Expander:checked Path#PART_Glyph">
+          <Setter Property="Data" Value="{DynamicResource DataGridRowGroupHeaderIconOpenedPath}" />
+        </Style>
+        <Style Selector="^ /template/ ToggleButton#PART_Expander:pointerover">
+          <Setter Property="Background" Value="Transparent" />
+          <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+        <Style Selector="^ /template/ ToggleButton#PART_Expander:pressed">
+          <Setter Property="Background" Value="Transparent" />
+          <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+        <Style Selector="^ /template/ ToggleButton#PART_Expander:checked">
+          <Setter Property="Background" Value="Transparent" />
+          <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+        <Style Selector="^ /template/ ToggleButton#PART_Expander:focused">
+          <Setter Property="Background" Value="Transparent" />
+          <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+      </ControlTheme>
+
+      <!-- DataGridCell -->
+      <ControlTheme x:Key="{x:Type DataGridCell}" TargetType="DataGridCell">
+        <Setter Property="Background" Value="{DynamicResource DataGridCellBackgroundBrush}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="FontSize" Value="{DynamicResource DataGridCellFontSize}" />
+        <Setter Property="MinHeight" Value="{DynamicResource DataGridCellMinHeight}" />
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border x:Name="CellBorder"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{TemplateBinding CornerRadius}">
+              <Grid x:Name="PART_CellRoot" ColumnDefinitions="*,Auto">
+
+                <Rectangle x:Name="CurrencyVisual"
+                           IsVisible="False"
+                           HorizontalAlignment="Stretch"
+                           VerticalAlignment="Stretch"
+                           Fill="Transparent"
+                           IsHitTestVisible="False"
+                           Stroke="{DynamicResource DataGridCurrencyVisualPrimaryBrush}"
+                           StrokeThickness="{DynamicResource DataGridCellValidationStrokeThickness}" />
+                <Grid Grid.Column="0" x:Name="FocusVisual" IsHitTestVisible="False"
+                      IsVisible="False">
+                  <Rectangle HorizontalAlignment="Stretch"
+                             VerticalAlignment="Stretch"
+                             Fill="Transparent"
+                             IsHitTestVisible="False"
+                             Stroke="{DynamicResource DataGridCellFocusVisualPrimaryBrush}"
+                             StrokeThickness="{DynamicResource DataGridCellFocusPrimaryStrokeThickness}" />
+                  <Rectangle Margin="{DynamicResource DataGridCellFocusSecondaryMargin}"
+                             HorizontalAlignment="Stretch"
+                             VerticalAlignment="Stretch"
+                             Fill="Transparent"
+                             IsHitTestVisible="False"
+                             Stroke="{DynamicResource DataGridCellFocusVisualSecondaryBrush}"
+                             StrokeThickness="{DynamicResource DataGridCellFocusSecondaryStrokeThickness}" />
+                </Grid>
+
+                <DataValidationErrors Grid.Column="0"
+                                      Name="PART_CellValidationErrors"
+                                      Padding="{TemplateBinding Padding}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Foreground="{TemplateBinding Foreground}" />
+
+                <Rectangle Grid.Column="0" x:Name="InvalidVisualElement"
+                           IsVisible="False"
+                           HorizontalAlignment="Stretch"
+                           VerticalAlignment="Stretch"
+                           IsHitTestVisible="False"
+                           Stroke="{DynamicResource DataGridCellInvalidBrush}"
+                           StrokeThickness="{DynamicResource DataGridCellValidationStrokeThickness}" />
+
+                <Rectangle Name="PART_RightGridLine"
+                           Grid.Column="1"
+                           Width="{DynamicResource DataGridCellGridLineWidth}"
+                           VerticalAlignment="Stretch"
+                           Fill="{DynamicResource DataGridFillerColumnGridLinesBrush}" />
+              </Grid>
+            </Border>
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^:current /template/ Rectangle#CurrencyVisual">
+          <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:focus /template/ Grid#FocusVisual">
+          <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:merged">
+          <Setter Property="Background" Value="{DynamicResource DataGridMergedCellBackgroundBrush}" />
+        </Style>
+        <Style Selector="^:searchmatch">
+          <Setter Property="Background" Value="{DynamicResource DataGridSearchMatchBrush}" />
+          <Setter Property="Foreground" Value="{DynamicResource DataGridSearchMatchForegroundBrush}" />
+        </Style>
+        <Style Selector="^:searchcurrent">
+          <Setter Property="Background" Value="{DynamicResource DataGridSearchCurrentBrush}" />
+          <Setter Property="Foreground" Value="{DynamicResource DataGridSearchMatchForegroundBrush}" />
+        </Style>
+        <Style Selector="^:cell-selected">
+          <Setter Property="Background" Value="{DynamicResource DataGridCellSelectedUnfocusedBackgroundBrush}" />
+        </Style>
+        <Style Selector="^:cell-selected:pointerover">
+          <Setter Property="Background" Value="{DynamicResource DataGridCellSelectedHoveredUnfocusedBackgroundBrush}" />
+        </Style>
+        <Style Selector="^:cell-selected:focus">
+          <Setter Property="Background" Value="{DynamicResource DataGridCellSelectedBackgroundBrush}" />
+        </Style>
+        <Style Selector="^:cell-selected:pointerover:focus">
+          <Setter Property="Background" Value="{DynamicResource DataGridCellSelectedHoveredBackgroundBrush}" />
+        </Style>
+        <Style Selector="^:invalid /template/ Rectangle#InvalidVisualElement">
+          <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:warning /template/ Rectangle#InvalidVisualElement">
+          <Setter Property="IsVisible" Value="True" />
+          <Setter Property="Stroke" Value="{DynamicResource DataGridCellWarningBrush}" />
+        </Style>
+        <Style Selector="^:info /template/ Rectangle#InvalidVisualElement">
+          <Setter Property="IsVisible" Value="True" />
+          <Setter Property="Stroke" Value="{DynamicResource DataGridCellInfoBrush}" />
+        </Style>
+      </ControlTheme>
+
+      <!-- DataGridColumnHeader -->
+      <ControlTheme x:Key="{x:Type DataGridColumnHeader}" TargetType="DataGridColumnHeader">
+        <Setter Property="Foreground" Value="{DynamicResource DataGridColumnHeaderForegroundBrush}" />
+        <Setter Property="Background" Value="{DynamicResource DataGridColumnHeaderBackgroundBrush}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="SeparatorBrush" Value="{DynamicResource DataGridGridLinesBrush}" />
+        <Setter Property="Padding" Value="{DynamicResource DataGridColumnHeaderPadding}" />
+        <Setter Property="FontSize" Value="{DynamicResource DataGridColumnHeaderFontSize}" />
+        <Setter Property="MinHeight" Value="{DynamicResource DataGridColumnHeaderMinHeight}" />
+        <Setter Property="FilterTheme" Value="{StaticResource DataGridFilterButtonTheme}" />
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border x:Name="HeaderBorder"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{TemplateBinding CornerRadius}">
+              <Grid Name="PART_ColumnHeaderRoot" ColumnDefinitions="*,Auto">
+
+                <Grid>
+                  <Panel Margin="{TemplateBinding Padding}"
+                         HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                         VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" MinWidth="{DynamicResource DataGridSortIconMinWidth}" />
+                      </Grid.ColumnDefinitions>
+
+                      <ContentPresenter x:Name="PART_ContentPresenter"
+                                        Grid.Column="0"
+                                        Content="{TemplateBinding Content}"
+                                        ContentTemplate="{TemplateBinding ContentTemplate}"
+                                        VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+
+                      <StackPanel Grid.Column="1"
+                                  Orientation="Horizontal"
+                                  Spacing="{DynamicResource DataGridColumnHeaderIconSpacing}"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center">
+                      <Button Name="PART_FilterButton"
+                              Theme="{TemplateBinding FilterTheme}"
+                              FlyoutBase.AttachedFlyout="{TemplateBinding FilterFlyout}"
+                          IsVisible="{TemplateBinding ShowFilterButton}"
+                          ContextMenu="{TemplateBinding ContextMenu}" />
+                      <Path Name="SortIcon"
+                            Margin="{DynamicResource DataGridColumnHeaderSortIconMargin}"
+                            IsVisible="False"
+                            Height="{DynamicResource DataGridColumnHeaderIconSize}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Fill="{TemplateBinding Foreground}"
+                            ContextMenu="{TemplateBinding ContextMenu}"
+                            Stretch="Uniform" />
+                      <Path Name="FilterIcon"
+                            IsVisible="{TemplateBinding ShowFilterStatusIcon}"
+                            Height="{DynamicResource DataGridColumnHeaderIconSize}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Fill="{TemplateBinding Foreground}"
+                            ContextMenu="{TemplateBinding ContextMenu}"
+                            Data="{DynamicResource DataGridFilterIconPath}"
+                            Stretch="Uniform" />
+                    </StackPanel>
+                    </Grid>
+                  </Panel>
+
+                  <Border x:Name="DragGrip"
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Top"
+                          Height="{DynamicResource DataGridColumnHeaderDragGripSize}"
+                          Margin="{DynamicResource DataGridColumnHeaderDragGripMargin}"
+                          Background="Transparent"
+                          IsVisible="False">
+                    <Path x:Name="DragGripIcon"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center"
+                          Width="{DynamicResource DataGridColumnHeaderDragGripSize}"
+                          Height="{DynamicResource DataGridColumnHeaderDragGripSize}"
+                          Stretch="Uniform"
+                          Fill="{TemplateBinding Foreground}"
+                          StrokeThickness="{DynamicResource DataGridColumnHeaderDragGripIconStrokeThickness}"
+                          Data="{DynamicResource DataGridColumnDragGripIconPath}" />
+                  </Border>
+                </Grid>
+
+                <Rectangle Name="VerticalSeparator"
+                           Grid.Column="1"
+                           Width="{DynamicResource DataGridColumnHeaderVerticalSeparatorWidth}"
+                           VerticalAlignment="Stretch"
+                           Fill="{TemplateBinding SeparatorBrush}"
+                           IsVisible="{TemplateBinding AreSeparatorsVisible}" />
+
+                <Grid x:Name="FocusVisual" IsHitTestVisible="False"
+                      IsVisible="False">
+                  <Rectangle x:Name="FocusVisualPrimary"
+                             HorizontalAlignment="Stretch"
+                             VerticalAlignment="Stretch"
+                             Fill="Transparent"
+                             IsHitTestVisible="False"
+                             Stroke="{DynamicResource DataGridCellFocusVisualPrimaryBrush}"
+                             StrokeThickness="{DynamicResource DataGridCellFocusPrimaryStrokeThickness}" />
+                  <Rectangle x:Name="FocusVisualSecondary"
+                             Margin="{DynamicResource DataGridCellFocusSecondaryMargin}"
+                             HorizontalAlignment="Stretch"
+                             VerticalAlignment="Stretch"
+                             Fill="Transparent"
+                             IsHitTestVisible="False"
+                             Stroke="{DynamicResource DataGridCellFocusVisualSecondaryBrush}"
+                             StrokeThickness="{DynamicResource DataGridCellFocusSecondaryStrokeThickness}" />
+                </Grid>
+              </Grid>
+            </Border>
+          </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:focus-visible /template/ Grid#FocusVisual">
+          <Setter Property="IsVisible" Value="True" />
+        </Style>
+
+        <Style Selector="^:pointerover:not(:selected):not(:current) /template/ Grid#PART_ColumnHeaderRoot">
+          <Setter Property="Background" Value="{DynamicResource DataGridColumnHeaderHoveredBackgroundBrush}" />
+        </Style>
+
+        <Style Selector="^:pressed /template/ Grid#PART_ColumnHeaderRoot">
+          <Setter Property="Background" Value="{DynamicResource DataGridColumnHeaderPressedBackgroundBrush}" />
+        </Style>
+
+        <Style Selector="^:selected">
+          <Setter Property="Background" Value="{DynamicResource DataGridColumnHeaderSelectedBackgroundBrush}" />
+          <Setter Property="Foreground" Value="{DynamicResource DataGridColumnHeaderSelectedForegroundBrush}" />
+        </Style>
+
+        <Style Selector="^:selected:pointerover">
+          <Setter Property="Background" Value="{DynamicResource DataGridColumnHeaderSelectedBackgroundBrush}" />
+        </Style>
+
+        <Style Selector="^:current">
+          <Setter Property="Background" Value="{DynamicResource DataGridColumnHeaderSelectedBackgroundBrush}" />
+          <Setter Property="Foreground" Value="{DynamicResource DataGridColumnHeaderSelectedForegroundBrush}" />
+        </Style>
+
+        <Style Selector="^:dragIndicator">
+          <Setter Property="Opacity" Value="{DynamicResource DataGridColumnHeaderDragIndicatorOpacity}" />
+        </Style>
+
+        <Style Selector="^:sortascending /template/ Path#SortIcon">
+          <Setter Property="IsVisible" Value="True" />
+          <Setter Property="Data" Value="{DynamicResource DataGridSortIconAscendingPath}" />
+        </Style>
+
+        <Style Selector="^:sortdescending /template/ Path#SortIcon">
+          <Setter Property="IsVisible" Value="True" />
+          <Setter Property="Data" Value="{DynamicResource DataGridSortIconDescendingPath}" />
+        </Style>
+
+        <Style Selector="^:filtered">
+          <Setter Property="FilterTheme" Value="{StaticResource DataGridFilterButtonFilteredTheme}" />
+        </Style>
+
+        <Style Selector="^:filtered /template/ Path#FilterIcon">
+          <Setter Property="Data" Value="{DynamicResource DataGridFilterIconFilledPath}" />
+        </Style>
+      </ControlTheme>
+
+      <!-- DataGridTopLeftColumnHeader -->
+      <ControlTheme x:Key="DataGridTopLeftColumnHeader"
+                    TargetType="DataGridColumnHeader"
+                    BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Grid x:Name="TopLeftHeaderRoot"
+                  RowDefinitions="*,*,Auto">
+              <Border Grid.RowSpan="2"
+                      BorderThickness="{DynamicResource DataGridTopLeftColumnHeaderBorderThickness}"
+                      BorderBrush="{DynamicResource DataGridGridLinesBrush}" />
+              <Rectangle Grid.Row="0" Grid.RowSpan="2"
+                         VerticalAlignment="Bottom"
+                         StrokeThickness="{DynamicResource DataGridTopLeftColumnHeaderSeparatorStrokeThickness}"
+                         Height="{DynamicResource DataGridTopLeftColumnHeaderSeparatorHeight}"
+                         Fill="{DynamicResource DataGridGridLinesBrush}" />
+            </Grid>
+          </ControlTemplate>
+        </Setter>
+      </ControlTheme>
+
+      <!-- DataGridRowHeader -->
+      <ControlTheme x:Key="{x:Type DataGridRowHeader}" TargetType="DataGridRowHeader">
+        <Setter Property="SeparatorBrush" Value="{DynamicResource DataGridGridLinesBrush}" />
+        <Setter Property="AreSeparatorsVisible" Value="False" />
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Grid x:Name="PART_Root"
+                  RowDefinitions="*,*,Auto">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="{DynamicResource DataGridRowHeaderIndicatorWidth}" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <Border Grid.RowSpan="3"
+                      Grid.ColumnSpan="2"
+                      BorderBrush="{TemplateBinding SeparatorBrush}"
+                      BorderThickness="{DynamicResource DataGridRowHeaderBorderThickness}">
+                <Grid Background="{TemplateBinding Background}">
+                  <Rectangle x:Name="RowInvalidVisualElement"
+                             Opacity="0"
+                             Fill="{DynamicResource DataGridRowInvalidBrush}"
+                             Stretch="Fill" />
+                  <Rectangle x:Name="BackgroundRectangle"
+                             Fill="{DynamicResource DataGridRowBackgroundBrush}"
+                             Stretch="Fill" />
+                </Grid>
+              </Border>
+              <Rectangle x:Name="HorizontalSeparator"
+                         Grid.Row="2"
+                         Grid.ColumnSpan="2"
+                         Height="{DynamicResource DataGridRowHeaderHorizontalSeparatorHeight}"
+                         Margin="{DynamicResource DataGridRowHeaderHorizontalSeparatorMargin}"
+                         HorizontalAlignment="Stretch"
+                         Fill="{TemplateBinding SeparatorBrush}"
+                         IsVisible="{TemplateBinding AreSeparatorsVisible}" />
+
+              <Border x:Name="DragGrip"
+                      Grid.RowSpan="2"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Stretch"
+                      Width="{DynamicResource DataGridRowHeaderDragGripSize}"
+                      Background="Transparent"
+                      IsVisible="False">
+                <Path x:Name="DragGripIcon"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center"
+                      Width="{DynamicResource DataGridRowHeaderDragGripSize}"
+                      Height="{DynamicResource DataGridRowHeaderDragGripSize}"
+                      Stretch="Uniform"
+                      Fill="{TemplateBinding Foreground}"
+                      StrokeThickness="{DynamicResource DataGridRowHeaderDragGripIconStrokeThickness}"
+                      Data="{DynamicResource DataGridDragGripIconPath}" />
+              </Border>
+
+              <ContentPresenter Grid.RowSpan="2"
+                                Grid.Column="1"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Content="{TemplateBinding Content}" />
+            </Grid>
+          </ControlTemplate>
+        </Setter>
+      </ControlTheme>
+
+      <!-- DataGridRow -->
+      <ControlTheme x:Key="{x:Type DataGridRow}" TargetType="DataGridRow">
+        <Setter Property="Background" Value="{Binding $parent[DataGrid].RowBackground}" />
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border x:Name="RowBorder"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{TemplateBinding CornerRadius}">
+              <DataGridFrozenGrid Name="PART_Root"
+                                  ColumnDefinitions="Auto,*"
+                                  RowDefinitions="*,Auto,Auto">
+
+                <Rectangle Name="BackgroundRectangle"
+                           Fill="{DynamicResource DataGridRowBackgroundBrush}"
+                           Grid.RowSpan="2"
+                           Grid.ColumnSpan="2" />
+                <Rectangle x:Name="InvalidVisualElement"
+                           Opacity="0"
+                           Grid.ColumnSpan="2"
+                           Fill="{DynamicResource DataGridRowInvalidBrush}" />
+
+                <DataGridRowHeader Name="PART_RowHeader"
+                                   Grid.RowSpan="3"
+                                   DataGridFrozenGrid.IsFrozen="True" />
+                <DataGridCellsPresenter Name="PART_CellsPresenter"
+                                        Grid.Column="1"
+                                        DataGridFrozenGrid.IsFrozen="True" />
+                <DataGridDetailsPresenter Name="PART_DetailsPresenter"
+                                          Grid.Row="1"
+                                          Grid.Column="1"
+                                          Background="{DynamicResource DataGridDetailsPresenterBackgroundBrush}" />
+                <Rectangle Name="PART_BottomGridLine"
+                           Grid.Row="2"
+                           Grid.Column="1"
+                           Height="{DynamicResource DataGridRowBottomGridLineHeight}"
+                           HorizontalAlignment="Stretch" />
+
+              </DataGridFrozenGrid>
+            </Border>
+          </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:invalid">
+          <Style Selector="^ /template/ Rectangle#InvalidVisualElement">
+            <Setter Property="Opacity" Value="{DynamicResource DataGridRowInvalidOpacity}" />
+          </Style>
+          <Style Selector="^ /template/ Rectangle#BackgroundRectangle">
+            <Setter Property="Opacity" Value="0" />
+          </Style>
+        </Style>
+        <Style Selector="^:warning">
+          <Style Selector="^ /template/ Rectangle#InvalidVisualElement">
+            <Setter Property="Opacity" Value="{DynamicResource DataGridRowWarningOpacity}" />
+            <Setter Property="Fill" Value="{DynamicResource DataGridRowWarningBrush}" />
+          </Style>
+          <Style Selector="^ /template/ Rectangle#BackgroundRectangle">
+            <Setter Property="Opacity" Value="0" />
+          </Style>
+        </Style>
+        <Style Selector="^:info">
+          <Style Selector="^ /template/ Rectangle#InvalidVisualElement">
+            <Setter Property="Opacity" Value="{DynamicResource DataGridRowInfoOpacity}" />
+            <Setter Property="Fill" Value="{DynamicResource DataGridRowInfoBrush}" />
+          </Style>
+          <Style Selector="^ /template/ Rectangle#BackgroundRectangle">
+            <Setter Property="Opacity" Value="0" />
+          </Style>
+        </Style>
+
+        <Style Selector="^:pointerover /template/ Rectangle#BackgroundRectangle">
+          <Setter Property="Fill" Value="{DynamicResource DataGridRowHoveredBackgroundBrush}" />
+        </Style>
+
+        <Style Selector="^:searchmatch /template/ Rectangle#BackgroundRectangle">
+          <Setter Property="Fill" Value="{DynamicResource DataGridSearchMatchBrush}" />
+          <Setter Property="Opacity" Value="{DynamicResource DataGridRowSearchMatchOpacity}" />
+        </Style>
+
+        <Style Selector="^:searchcurrent /template/ Rectangle#BackgroundRectangle">
+          <Setter Property="Fill" Value="{DynamicResource DataGridSearchCurrentBrush}" />
+          <Setter Property="Opacity" Value="{DynamicResource DataGridRowSearchCurrentOpacity}" />
+        </Style>
+
+        <Style Selector="^:selected">
+          <Style Selector="^ /template/ Rectangle#BackgroundRectangle">
+            <Setter Property="Fill" Value="{DynamicResource DataGridRowSelectedUnfocusedBackgroundBrush}" />
+            <Setter Property="Opacity" Value="{DynamicResource DataGridRowSelectedUnfocusedBackgroundOpacity}" />
+          </Style>
+          <Style Selector="^:pointerover /template/ Rectangle#BackgroundRectangle">
+            <Setter Property="Fill" Value="{DynamicResource DataGridRowSelectedHoveredUnfocusedBackgroundBrush}" />
+            <Setter Property="Opacity" Value="{DynamicResource DataGridRowSelectedHoveredUnfocusedBackgroundOpacity}" />
+          </Style>
+          <Style Selector="^:focus /template/ Rectangle#BackgroundRectangle">
+            <Setter Property="Fill" Value="{DynamicResource DataGridRowSelectedBackgroundBrush}" />
+            <Setter Property="Opacity" Value="{DynamicResource DataGridRowSelectedBackgroundOpacity}" />
+          </Style>
+          <Style Selector="^:pointerover:focus /template/ Rectangle#BackgroundRectangle">
+            <Setter Property="Fill" Value="{DynamicResource DataGridRowSelectedHoveredBackgroundBrush}" />
+            <Setter Property="Opacity" Value="{DynamicResource DataGridRowSelectedHoveredBackgroundOpacity}" />
+          </Style>
+        </Style>
+
+        <Style Selector="^:dragging /template/ Rectangle#BackgroundRectangle">
+          <Setter Property="Opacity" Value="{DynamicResource DataGridRowDraggingOpacity}" />
+        </Style>
+
+        <Style Selector="^:drag-over-inside /template/ Rectangle#BackgroundRectangle">
+          <Setter Property="Fill" Value="{DynamicResource DataGridRowDropIndicatorBrush}" />
+          <Setter Property="Opacity" Value="{DynamicResource DataGridRowDragOverInsideOpacity}" />
+        </Style>
+      </ControlTheme>
+
+      <!-- DataGridRowGroupExpanderButtonTheme -->
+      <ControlTheme x:Key="DataGridRowGroupExpanderButtonTheme" TargetType="ToggleButton">
+        <Setter Property="Width" Value="{DynamicResource DataGridRowGroupHeaderExpanderSize}" />
+        <Setter Property="Height" Value="{DynamicResource DataGridRowGroupHeaderExpanderSize}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border Width="{TemplateBinding Width}"
+                    Height="{TemplateBinding Height}"
+                    Background="{TemplateBinding Background}"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+              <Path Fill="{TemplateBinding Foreground}"
+                    Data="{DynamicResource DataGridRowGroupHeaderIconClosedPath}"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Stretch="Uniform" />
+            </Border>
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^:checked /template/ Path">
+          <Setter Property="Data" Value="{DynamicResource DataGridRowGroupHeaderIconOpenedPath}" />
+        </Style>
+      </ControlTheme>
+
+      <!-- DataGridRowGroupHeader -->
+      <ControlTheme x:Key="{x:Type DataGridRowGroupHeader}" TargetType="DataGridRowGroupHeader">
+        <Setter Property="Foreground" Value="{DynamicResource DataGridRowGroupHeaderForegroundBrush}" />
+        <Setter Property="Background" Value="{DynamicResource DataGridRowGroupHeaderBackgroundBrush}" />
+        <Setter Property="FontSize" Value="{DynamicResource DataGridRowGroupHeaderFontSize}" />
+        <Setter Property="MinHeight" Value="{DynamicResource DataGridRowGroupHeaderMinHeight}" />
+        <Setter Property="Template">
+          <ControlTemplate x:DataType="collections:DataGridCollectionViewGroup">
+            <DataGridFrozenGrid Name="PART_Root"
+                                Background="{TemplateBinding Background}"
+                                MinHeight="{TemplateBinding MinHeight}"
+                                ColumnDefinitions="Auto,Auto,Auto,Auto,*"
+                                RowDefinitions="*,Auto,Auto">
+
+              <Rectangle Name="PART_IndentSpacer"
+                         Grid.Column="1" />
+              <ToggleButton Name="PART_ExpanderButton"
+                            Grid.Column="2"
+                            Margin="{DynamicResource DataGridRowGroupHeaderExpanderMargin}"
+                            VerticalAlignment="{TemplateBinding ContentVerticalAlignment}"
+                            Theme="{StaticResource DataGridRowGroupExpanderButtonTheme}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            IsTabStop="False"
+                            Foreground="{TemplateBinding Foreground}" />
+
+              <StackPanel Grid.Column="3"
+                          Orientation="Horizontal"
+                          VerticalAlignment="{TemplateBinding ContentVerticalAlignment}"
+                          Margin="{DynamicResource DataGridRowGroupHeaderContentMargin}">
+                <TextBlock Name="PART_PropertyNameElement"
+                           Margin="{DynamicResource DataGridRowGroupHeaderTextMargin}"
+                           IsVisible="{TemplateBinding IsPropertyNameVisible}"
+                           Foreground="{TemplateBinding Foreground}" />
+                <TextBlock Margin="{DynamicResource DataGridRowGroupHeaderTextMargin}"
+                           Text="{Binding Key}"
+                           Foreground="{TemplateBinding Foreground}" />
+                <TextBlock Name="PART_ItemCountElement"
+                           Margin="{DynamicResource DataGridRowGroupHeaderTextMargin}"
+                           IsVisible="{TemplateBinding IsItemCountVisible}"
+                           Foreground="{TemplateBinding Foreground}" />
+              </StackPanel>
+
+              <Rectangle x:Name="CurrencyVisual"
+                         Grid.ColumnSpan="5"
+                         IsVisible="False"
+                         HorizontalAlignment="Stretch"
+                         VerticalAlignment="Stretch"
+                         Fill="Transparent"
+                         IsHitTestVisible="False"
+                         Stroke="{DynamicResource DataGridCurrencyVisualPrimaryBrush}"
+                         StrokeThickness="{DynamicResource DataGridRowGroupCurrencyStrokeThickness}" />
+              <Grid x:Name="FocusVisual"
+                    Grid.ColumnSpan="5"
+                    IsVisible="False"
+                    IsHitTestVisible="False">
+                <Rectangle HorizontalAlignment="Stretch"
+                           VerticalAlignment="Stretch"
+                           Fill="Transparent"
+                           IsHitTestVisible="False"
+                           Stroke="{DynamicResource DataGridCellFocusVisualPrimaryBrush}"
+                           StrokeThickness="{DynamicResource DataGridRowGroupFocusPrimaryStrokeThickness}" />
+                <Rectangle Margin="{DynamicResource DataGridRowGroupFocusSecondaryMargin}"
+                           HorizontalAlignment="Stretch"
+                           VerticalAlignment="Stretch"
+                           Fill="Transparent"
+                           IsHitTestVisible="False"
+                           Stroke="{DynamicResource DataGridCellFocusVisualSecondaryBrush}"
+                           StrokeThickness="{DynamicResource DataGridRowGroupFocusSecondaryStrokeThickness}" />
+              </Grid>
+
+              <DataGridRowHeader Name="PART_RowHeader"
+                                 Grid.RowSpan="3"
+                                 DataGridFrozenGrid.IsFrozen="True" />
+
+              <controls:DataGridSummaryRow Name="PART_SummaryRow"
+                                           Grid.Row="1"
+                                           Grid.ColumnSpan="5"
+                                           IsVisible="False" />
+
+              <Rectangle x:Name="PART_BottomGridLine"
+                         Grid.Row="2"
+                         Grid.ColumnSpan="5"
+                         Height="{DynamicResource DataGridRowGroupBottomGridLineHeight}" />
+            </DataGridFrozenGrid>
+          </ControlTemplate>
+        </Setter>
+      </ControlTheme>
+
+      <!-- DataGridSummaryRow -->
+      <ControlTheme x:Key="{x:Type controls:DataGridSummaryRow}" TargetType="controls:DataGridSummaryRow">
+        <Setter Property="Background" Value="{DynamicResource DataGridSummaryRowBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource DataGridSummaryRowForegroundBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="MinHeight" Value="{DynamicResource DataGridSummaryRowMinHeight}" />
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border Background="{TemplateBinding Background}"
+                    BorderBrush="{DynamicResource DataGridGridLinesBrush}"
+                    BorderThickness="{DynamicResource DataGridSummaryRowBorderThickness}">
+              <controls:DataGridSummaryCellsPresenter Name="PART_CellsPresenter" />
+            </Border>
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^:total">
+          <Setter Property="Background" Value="{DynamicResource DataGridTotalSummaryRowBackgroundBrush}" />
+        </Style>
+        <Style Selector="^:group">
+          <Setter Property="Background" Value="{DynamicResource DataGridGroupSummaryRowBackgroundBrush}" />
+        </Style>
+      </ControlTheme>
+
+      <!-- DataGridSummaryCell -->
+      <ControlTheme x:Key="{x:Type controls:DataGridSummaryCell}" TargetType="controls:DataGridSummaryCell">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource DataGridSummaryRowForegroundBrush}" />
+        <Setter Property="Padding" Value="{DynamicResource DataGridCellTextBlockMargin}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border Background="{TemplateBinding Background}"
+                    BorderBrush="{DynamicResource DataGridGridLinesBrush}"
+                    BorderThickness="{DynamicResource DataGridSummaryCellBorderThickness}"
+                    Padding="{TemplateBinding Padding}">
+              <ContentPresenter Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+            </Border>
+          </ControlTemplate>
+        </Setter>
+      </ControlTheme>
+
+      <!-- DataGridColumnChooser -->
+      <ControlTheme x:Key="{x:Type controls:DataGridColumnChooser}" TargetType="controls:DataGridColumnChooser">
+        <Setter Property="Header" Value="Columns" />
+        <Setter Property="ItemTemplate" Value="{StaticResource DataGridColumnChooserItemTemplate}" />
+        <Setter Property="ItemsPanel">
+          <ItemsPanelTemplate>
+            <StackPanel Spacing="{DynamicResource DataGridColumnChooserItemsSpacing}" />
+          </ItemsPanelTemplate>
+        </Setter>
+        <Setter Property="Template">
+          <ControlTemplate>
+            <DropDownButton Content="{TemplateBinding Header}"
+                            ContentTemplate="{TemplateBinding HeaderTemplate}"
+                            HorizontalContentAlignment="Left"
+                            VerticalContentAlignment="Center">
+              <DropDownButton.Flyout>
+                <Flyout ShowMode="Transient"
+                        Placement="BottomEdgeAlignedLeft">
+                  <Border Padding="{DynamicResource DataGridColumnChooserFlyoutPadding}"
+                          MaxWidth="{DynamicResource DataGridColumnChooserFlyoutMaxWidth}"
+                          MaxHeight="{DynamicResource DataGridColumnChooserFlyoutMaxHeight}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                      <ItemsPresenter />
+                    </ScrollViewer>
+                  </Border>
+                </Flyout>
+              </DropDownButton.Flyout>
+            </DropDownButton>
+          </ControlTemplate>
+        </Setter>
+      </ControlTheme>
+
+      <!-- DataGridRowGroupFooter -->
+      <ControlTheme x:Key="{x:Type controls:DataGridRowGroupFooter}" TargetType="controls:DataGridRowGroupFooter">
+        <Setter Property="Background" Value="{DynamicResource DataGridGroupSummaryRowBackgroundBrush}" />
+        <Setter Property="MinHeight" Value="{DynamicResource DataGridSummaryRowMinHeight}" />
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border Name="PART_Root"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{DynamicResource DataGridGridLinesBrush}"
+                    BorderThickness="{DynamicResource DataGridRowGroupFooterBorderThickness}">
+              <controls:DataGridSummaryRow Name="PART_SummaryRow" />
+            </Border>
+          </ControlTemplate>
+        </Setter>
+      </ControlTheme>
+
+      <!-- DataGrid -->
+      <ControlTheme x:Key="{x:Type DataGrid}" TargetType="DataGrid">
+        <Setter Property="RowBackground" Value="{DynamicResource DataGridRowBackgroundBrush}" />
+        <Setter Property="Background" Value="{DynamicResource DataGridBackgroundBrush}" />
+        <Setter Property="HeadersVisibility" Value="Column" />
+        <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="SelectionMode" Value="Extended" />
+        <Setter Property="GridLinesVisibility" Value="{DynamicResource DataGridGridLinesVisibility}" />
+        <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource DataGridGridLinesBrush}" />
+        <Setter Property="VerticalGridLinesBrush" Value="{DynamicResource DataGridGridLinesBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DataGridBorderBrush}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource DataGridBorderThickness}" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="DropLocationIndicatorTemplate">
+          <Template>
+            <Rectangle Fill="{DynamicResource DataGridDropLocationIndicatorBrush}"
+                       Width="{DynamicResource DataGridDropLocationIndicatorWidth}" />
+          </Template>
+        </Setter>
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border x:Name="DataGridBorder"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{TemplateBinding CornerRadius}">
+              <Grid ColumnDefinitions="Auto,*,Auto"
+                    RowDefinitions="Auto,Auto,*,Auto,Auto"
+                    ClipToBounds="True">
+                <DataGridColumnHeader Name="PART_TopLeftCornerHeader"
+                                      Theme="{StaticResource DataGridTopLeftColumnHeader}" />
+                <DataGridColumnHeadersPresenter Name="PART_ColumnHeadersPresenter"
+                                                Grid.Column="1"
+                                                Grid.Row="0" Grid.ColumnSpan="2" />
+                <Rectangle Name="PART_ColumnHeadersAndRowsSeparator"
+                           Grid.Row="0" Grid.ColumnSpan="3" Grid.Column="0"
+                           VerticalAlignment="Bottom"
+                           Height="{DynamicResource DataGridColumnHeadersSeparatorHeight}"
+                           Fill="{DynamicResource DataGridGridLinesBrush}" />
+
+                <DataGridRowsPresenter Name="PART_RowsPresenter"
+                                       Grid.Row="2"
+                                       Grid.Column="0"
+                                       ScrollViewer.IsScrollInertiaEnabled="{TemplateBinding IsScrollInertiaEnabled}">
+                  <DataGridRowsPresenter.GestureRecognizers>
+                    <ScrollGestureRecognizer CanHorizontallyScroll="True"
+                                             CanVerticallyScroll="True"
+                                             IsScrollInertiaEnabled="{Binding (ScrollViewer.IsScrollInertiaEnabled), ElementName=PART_RowsPresenter}" />
+                  </DataGridRowsPresenter.GestureRecognizers>
+                </DataGridRowsPresenter>
+                <controls:DataGridSelectionOverlay Name="PART_SelectionOverlay"
+                        Grid.Row="2"
+                        Grid.Column="0"
+                        Grid.RowSpan="2"
+                        Grid.ColumnSpan="3"
+                        ClipToBounds="True"
+                        IsHitTestVisible="True"
+                        Panel.ZIndex="5">
+                  <Border Name="PART_SelectionOutline"
+                          BorderBrush="{DynamicResource DataGridSelectionOutlineBrush}"
+                          BorderThickness="{DynamicResource DataGridSelectionOutlineThickness}"
+                          Background="{x:Null}"
+                          IsHitTestVisible="False"
+                          IsVisible="False"
+                          Width="{DynamicResource DataGridSelectionOverlayInitialSize}"
+                          Height="{DynamicResource DataGridSelectionOverlayInitialSize}" />
+                  <Border Name="PART_FillHandle"
+                          Width="{DynamicResource DataGridFillHandleSize}"
+                          Height="{DynamicResource DataGridFillHandleSize}"
+                          Background="{DynamicResource DataGridFillHandleBrush}"
+                          BorderBrush="{DynamicResource DataGridSelectionOutlineBrush}"
+                          BorderThickness="{DynamicResource DataGridFillHandleBorderThickness}"
+                          CornerRadius="{DynamicResource DataGridFillHandleCornerRadius}"
+                          Cursor="Cross"
+                          IsVisible="False" />
+                </controls:DataGridSelectionOverlay>
+                <controls:DataGridSummaryRow Name="PART_TotalSummaryRow"
+                                              Grid.Row="4"
+                                              Grid.Column="0"
+                                              Grid.ColumnSpan="2"
+                                              IsVisible="False" />
+                <Rectangle Name="PART_BottomRightCorner"
+                           Fill="{DynamicResource DataGridScrollBarsSeparatorBackground}"
+                           Grid.Column="2"
+                           Grid.Row="3" />
+                <ScrollBar Name="PART_VerticalScrollbar"
+                           AllowAutoHide="{Binding Path=(ScrollViewer.AllowAutoHide), RelativeSource={RelativeSource TemplatedParent}}"
+                           Orientation="Vertical"
+                           Grid.Column="2"
+                           Grid.Row="2"
+                           Width="{DynamicResource ScrollBarSize}" />
+
+                <Grid Grid.Column="1"
+                      Grid.Row="3"
+                      ColumnDefinitions="Auto,*,Auto">
+                  <Rectangle Name="PART_FrozenColumnScrollBarSpacer" />
+                  <ScrollBar Name="PART_HorizontalScrollbar"
+                             AllowAutoHide="{Binding Path=(ScrollViewer.AllowAutoHide), RelativeSource={RelativeSource TemplatedParent}}"
+                             Grid.Column="1"
+                             Orientation="Horizontal"
+                             Height="{DynamicResource ScrollBarSize}" />
+                  <Rectangle Name="PART_FrozenColumnScrollBarSpacerRight"
+                             Grid.Column="2" />
+                </Grid>
+                <Border x:Name="PART_DisabledVisualElement"
+                        Grid.ColumnSpan="3" Grid.Column="0"
+                        Grid.Row="0" Grid.RowSpan="5"
+                        IsHitTestVisible="False"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Background="{DynamicResource DataGridDisabledVisualElementBackground}"
+                        IsVisible="{Binding !$parent[DataGrid].IsEnabled}" />
+              </Grid>
+            </Border>
+          </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:summary-top /template/ controls|DataGridSummaryRow#PART_TotalSummaryRow">
+          <Setter Property="Grid.Row" Value="1" />
+        </Style>
+
+        <Style Selector="^:empty-columns">
+          <Style Selector="^ /template/ DataGridColumnHeader#PART_TopLeftCornerHeader">
+            <Setter Property="IsVisible" Value="False" />
+          </Style>
+          <Style Selector="^ /template/ DataGridColumnHeadersPresenter#PART_ColumnHeadersPresenter">
+            <Setter Property="IsVisible" Value="False" />
+          </Style>
+          <Style Selector="^ /template/ Rectangle#PART_ColumnHeadersAndRowsSeparator">
+            <Setter Property="IsVisible" Value="False" />
+          </Style>
+        </Style>
+        <Style Selector="^ /template/ DataGridRowsPresenter#PART_RowsPresenter">
+          <Setter Property="Grid.RowSpan" Value="2" />
+          <Setter Property="Grid.ColumnSpan" Value="3" />
+        </Style>
+      </ControlTheme>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <Style Selector="DataGridCell DataValidationErrors">
+    <Setter Property="Theme" Value="{DynamicResource DataGridCellDataValidationErrorsTheme}" />
+  </Style>
+  <Style Selector="DataGridCell:warning DataValidationErrors">
+    <Setter Property="Theme" Value="{DynamicResource DataGridCellDataValidationWarningsTheme}" />
+  </Style>
+  <Style Selector="DataGridCell:info DataValidationErrors">
+    <Setter Property="Theme" Value="{DynamicResource DataGridCellDataValidationInfoTheme}" />
+  </Style>
+
+  <!-- Pivot table styles -->
+  <Style Selector="DataGridColumnHeader.pivot-row-header">
+    <Setter Property="Background" Value="{DynamicResource DataGridRowGroupHeaderBackgroundBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource DataGridRowGroupHeaderForegroundBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="DataGridCell.pivot-row-header:not(:cell-selected)">
+    <Setter Property="Background" Value="{DynamicResource DataGridRowGroupHeaderBackgroundBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource DataGridRowGroupHeaderForegroundBrush}" />
+  </Style>
+
+  <Style Selector="DataGridColumnHeader.pivot-values-header">
+    <Setter Property="FontStyle" Value="Italic" />
+  </Style>
+  <Style Selector="DataGridCell.pivot-values-header">
+    <Setter Property="FontStyle" Value="Italic" />
+  </Style>
+
+  <Style Selector="DataGridColumnHeader.pivot-subtotal">
+    <Setter Property="Background" Value="{DynamicResource DataGridRowGroupHeaderBackgroundBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource DataGridRowGroupHeaderForegroundBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="DataGridCell.pivot-subtotal:not(:cell-selected)">
+    <Setter Property="Background" Value="{DynamicResource DataGridRowGroupHeaderBackgroundBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource DataGridRowGroupHeaderForegroundBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <Style Selector="DataGridColumnHeader.pivot-grandtotal">
+    <Setter Property="Background" Value="{DynamicResource DataGridRowGroupHeaderBackgroundBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource DataGridRowGroupHeaderForegroundBrush}" />
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+  <Style Selector="DataGridCell.pivot-grandtotal:not(:cell-selected)">
+    <Setter Property="Background" Value="{DynamicResource DataGridRowGroupHeaderBackgroundBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource DataGridRowGroupHeaderForegroundBrush}" />
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+
+  <!-- Selection-unit specific hover visuals -->
+  <Style Selector="DataGrid[SelectionUnit=Cell] DataGridCell:pointerover:not(:cell-selected):not(:searchmatch):not(:searchcurrent)">
+    <Setter Property="Background" Value="{DynamicResource DataGridCellHoveredBackgroundBrush}" />
+  </Style>
+  <Style Selector="DataGrid[SelectionUnit=CellOrRowHeader] DataGridCell:pointerover:not(:cell-selected):not(:searchmatch):not(:searchcurrent)">
+    <Setter Property="Background" Value="{DynamicResource DataGridCellHoveredBackgroundBrush}" />
+  </Style>
+  <Style Selector="DataGrid[SelectionUnit=CellOrColumnHeader] DataGridCell:pointerover:not(:cell-selected):not(:searchmatch):not(:searchcurrent)">
+    <Setter Property="Background" Value="{DynamicResource DataGridCellHoveredBackgroundBrush}" />
+  </Style>
+  <Style Selector="DataGrid[SelectionUnit=CellOrRowOrColumnHeader] DataGridCell:pointerover:not(:cell-selected):not(:searchmatch):not(:searchcurrent)">
+    <Setter Property="Background" Value="{DynamicResource DataGridCellHoveredBackgroundBrush}" />
+  </Style>
+  <Style Selector="DataGrid[SelectionUnit=CellOrRowHeader] DataGridRowHeader:pointerover /template/ Rectangle#BackgroundRectangle">
+    <Setter Property="Fill" Value="{DynamicResource DataGridRowHoveredBackgroundBrush}" />
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="DataGrid[SelectionUnit=CellOrRowOrColumnHeader] DataGridRowHeader:pointerover /template/ Rectangle#BackgroundRectangle">
+    <Setter Property="Fill" Value="{DynamicResource DataGridRowHoveredBackgroundBrush}" />
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+
+  <!-- Drag and Drop Styles -->
+  <Style Selector="DataGrid:column-drag-enabled:column-drag-handle-visible DataGridColumnHeader:pointerover /template/ Border#DragGrip">
+    <Setter Property="IsVisible" Value="True" />
+    <Setter Property="Cursor" Value="SizeAll" />
+  </Style>
+
+  <Style Selector="DataGrid:row-drag-enabled:row-drag-handle-visible DataGridRowHeader:pointerover">
+    <Setter Property="Cursor" Value="SizeAll" />
+  </Style>
+
+  <Style Selector="DataGrid:row-drag-enabled:row-drag-handle-visible DataGridRowHeader:pointerover /template/ Border#DragGrip">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+
+  <Style Selector="DataGridRow:placeholder DataGridRowHeader">
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+
+  <Style Selector="DataGridRow:placeholder DataGridRowHeader /template/ Border#DragGrip">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+</Styles>

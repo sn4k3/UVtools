@@ -1,0 +1,23 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+
+    <Product>ProDataGrid</Product>
+    <Version>12.2.0.1</Version>
+    <Authors>Wiesław Šoltés</Authors>
+    <Copyright>Copyright (c) Wiesław Šoltés</Copyright>
+    <SignAssembly>true</SignAssembly>
+    <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)build/avalonia.snk</AssemblyOriginatorKeyFile>
+
+    <!-- Share the output layout without importing UVtools versions or signing settings. -->
+    <SyncArtifactsRepositoryRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..'))</SyncArtifactsRepositoryRoot>
+    <ArtifactsPath>$(SyncArtifactsRepositoryRoot)artifacts</ArtifactsPath>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+  <Import Project="../SyncArtifacts.props" />
+</Project>

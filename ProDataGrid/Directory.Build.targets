@@ -1,0 +1,2 @@
+<!-- Keep UVtools' application publishing targets out of the vendored projects. -->
+<Project />

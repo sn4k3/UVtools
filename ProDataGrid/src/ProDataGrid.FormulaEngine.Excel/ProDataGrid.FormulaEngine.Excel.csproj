@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <PackageId>ProDataGrid.FormulaEngine.Excel</PackageId>
+    <PackageDescription>Excel formula parser and function library for ProDataGrid.</PackageDescription>
+    <PackageTags>prodatagrid;formula;excel;calculation</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\\ProDataGrid.FormulaEngine\\ProDataGrid.FormulaEngine.csproj" />
+  </ItemGroup>
+
+</Project>

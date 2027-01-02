@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <PackageId>ProDataGrid.FormulaEngine</PackageId>
+    <PackageDescription>Excel-compatible formula engine core for ProDataGrid.</PackageDescription>
+    <PackageTags>prodatagrid;formula;excel;calculation</PackageTags>
+  </PropertyGroup>
+
+</Project>
