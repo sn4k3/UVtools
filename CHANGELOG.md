@@ -1,5 +1,10 @@
 # Changelog
 
+## /01/2027 - v7.2.6
+
+- (Fix) Issue detection: Repeated scans of the same file now report the same resin traps, and connected branches of
+  resin traps and suction cups are grouped together.
+
 ## 30/12/2026 - v7.2.5
 
 - **Machine presets:** (#1181)

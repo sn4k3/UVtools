@@ -3,6 +3,7 @@ using Emgu.CV;
 using Emgu.CV.CvEnum;
 using Emgu.CV.Util;
 using System;
+using System.Buffers;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -660,61 +661,16 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
 
                 //currentAirMap.Save($"D:\\dump\\{layerIndex}_e.png");
 
-                if (hollows[layerIndex] is not null)
+                if (hollows[layerIndex] is { } layerHollows)
                 {
-                    resinTraps[layerIndex] = [];
-                    airContours[layerIndex] = [];
-                    Parallel.For(0, hollows[layerIndex].Count, CoreSettings.ParallelOptions, i =>
-                    {
-                        progress.PauseIfRequested();
-                        //for (var i = 0; i < hollows[layerIndex].Count; i++)
-                        //{
-                        if (progress.Token.IsCancellationRequested) return;
-                        if (resinTrapsContoursArea[layerIndex][i] < resinTrapConfig.RequiredAreaToProcessCheck) return;
-
-                        /* intersect current contour, with the current airmap.
-                         * Everything is confined to the contour's own bounding box: drawing into a
-                         * layer-sized mat here meant allocating + zeroing the full layer and then
-                         * scanning the whole image three times (and/count/or) for a contour that
-                         * usually covers a tiny fraction of it. */
-                        var contourRoi = GetContourGroupRoi(hollows[layerIndex][i], curLayer.Size);
-                        if (contourRoi.IsEmpty) return;
-
-                        using var currentContour = EmguCvExtensions.InitMat(contourRoi.Size);
-                        using var currentAirMapRoi = new Mat(currentAirMap, contourRoi);
-                        using var airOverlap = new Mat();
-                        CvInvoke.DrawContours(currentContour, hollows[layerIndex][i], -1, EmguCvExtensions.WhiteColor,
-                            -1,
-                            LineType.EightConnected, null, int.MaxValue, new Point(-contourRoi.X, -contourRoi.Y));
-                        CvInvoke.BitwiseAnd(currentAirMapRoi, currentContour, airOverlap);
-                        var overlapCount = CvInvoke.CountNonZero(airOverlap);
-
-                        lock (SlicerFile[layerIndex].Mutex)
+                    var layerTraps = resinTraps[layerIndex] = [];
+                    var layerAirContours = airContours[layerIndex] = [];
+                    ProcessHollows(layerHollows, currentAirMap!, resinTrapsContoursArea[layerIndex],
+                        (contour, overlap, drains) =>
                         {
-                            if (overlapCount == 0)
-                            {
-                                /* this countour does *not* overlap known air */
-
-                                /* add a resin trap (for now... will be revisited in part 2) */
-                                resinTraps[layerIndex].Add(hollows[layerIndex][i]);
-                            }
-                            else
-                            {
-                                if (overlapCount >= resinTrapConfig.RequiredBlackPixelsToDrain)
-                                {
-                                    /* this contour does overlap air, add it to the current air map and remember this contour was air-connected for 2nd pass */
-                                    airContours[layerIndex].Add(hollows[layerIndex][i]);
-
-                                    CvInvoke.BitwiseOr(currentContour, currentAirMapRoi, currentAirMapRoi);
-                                }
-                                else
-                                {
-                                    /* it overlapped ,but not by enough, treat as solid */
-                                    CvInvoke.Subtract(currentAirMapRoi, currentContour, currentAirMapRoi);
-                                }
-                            }
-                        }
-                    });
+                            if (overlap == 0) layerTraps.Add(contour);
+                            else if (drains) layerAirContours.Add(contour);
+                        });
                 }
 
                 progress++;
@@ -753,162 +709,52 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
                 GenerateAirMap(curLayer, layerAirMap, externalContours[layerIndex]);
 
                 /* Update air map with any hollows that were found to be air-connected during first pass */
-                if (airContours[layerIndex] is not null)
+                if (airContours[layerIndex] is { } knownAir)
                 {
-                    Parallel.ForEach(airContours[layerIndex], CoreSettings.ParallelOptions, vec =>
-                        {
-                            progress.PauseIfRequested();
-                            CvInvoke.DrawContours(layerAirMap, vec, -1, EmguCvExtensions.WhiteColor, -1);
-                        }
-                    );
+                    foreach (var contour in knownAir)
+                    {
+                        progress.PauseIfRequested();
+                        CvInvoke.DrawContours(layerAirMap, contour, -1, EmguCvExtensions.WhiteColor, -1);
+                    }
                 }
 
                 /* remove solid areas of current layer from the air map, then add in areas of air in current layer to it */
                 SubtractAndOr(currentAirMap!, curLayer, layerAirMap);
 
-                if (resinTraps[layerIndex] is not null)
+                if (resinTraps[layerIndex] is { } layerTraps)
                 {
-                    suctionCups[layerIndex] = [];
-                    /* here we don't worry about finding contours on the layer, the bottom to top pass did that already */
-                    /* all we care about is contours the first pass thought were resin traps, since there was no access to air from the bottom */
-                    Parallel.For(0, resinTraps[layerIndex].Count, CoreSettings.ParallelOptions, x =>
+                    var layerSuctionCups = suctionCups[layerIndex] = [];
+                    ProcessHollows(layerTraps, currentAirMap!, null, (contour, _, drains) =>
                     {
-                        progress.PauseIfRequested();
-                        if (progress.Token.IsCancellationRequested) return;
-
-                        /* check if each contour overlaps known air, confined to the contour's bounding box */
-                        var contourRoi = GetContourGroupRoi(resinTraps[layerIndex][x], curLayer.Size);
-                        if (contourRoi.IsEmpty) return;
-
-                        using var currentContour = EmguCvExtensions.InitMat(contourRoi.Size);
-                        using var currentAirMapRoi = new Mat(currentAirMap, contourRoi);
-                        using var airOverlap = new Mat();
-                        CvInvoke.DrawContours(currentContour, resinTraps[layerIndex][x], -1,
-                            EmguCvExtensions.WhiteColor, -1,
-                            LineType.EightConnected, null, int.MaxValue, new Point(-contourRoi.X, -contourRoi.Y));
-
-                        CvInvoke.BitwiseAnd(currentAirMapRoi, currentContour, airOverlap);
-                        var overlapCount = CvInvoke.CountNonZero(airOverlap);
-
-                        //lock (SlicerFile[layerIndex].Mutex)
-                        //{
-                        if (overlapCount >= resinTrapConfig.RequiredBlackPixelsToDrain)
-                        {
-                            /* this contour does overlap air, add this it our air map */
-                            CvInvoke.BitwiseOr(currentContour, currentAirMapRoi, currentAirMapRoi, currentContour);
-                            /* Always add the removed contour to suctionTraps (even if we aren't reporting suction traps)
-                             * This is because contours that are placed on here get removed from resin traps in the next stage
-                             * if you don't put them here, they never get removed even if they should :) */
-
-                            /* if we haven't defined a suctionTrap list for this layer, do so */
-
-                            lock (SlicerFile[layerIndex].Mutex)
-                            {
-                                /* since we know it isn't a resin trap, it becomes a suction trap */
-                                suctionCups[layerIndex].Add(resinTraps[layerIndex][x]);
-
-                                for (var groupIndex = resinTrapGroups.Count - 1; groupIndex >= 0; groupIndex--)
-                                {
-                                    var group = resinTrapGroups[groupIndex];
-                                    if (group[^1].layerIndex > layerIndex + 1)
-                                    {
-                                        // this group is disconnected from current layer by at least 1 layer, no need to process anything from here anymore
-                                        //group.Clear();
-                                        //resinTrapGroups.Remove(group);
-                                        continue;
-                                    }
-
-                                    for (var contourIndex = group.Count - 1; contourIndex >= 0; contourIndex--)
-                                    {
-                                        if (group[contourIndex].layerIndex > layerIndex + 1) break;
-                                        var testContour = group[contourIndex].contour;
-
-                                        if (!EmguContours.ContoursIntersect(testContour, resinTraps[layerIndex][x]))
-                                            continue;
-                                        // if any contours in this group, that are on the previous layer, overlap the new suction area, they are all suction areas
-
-                                        foreach (var item in group)
-                                        {
-                                            suctionCups[item.layerIndex].Add(item.contour);
-                                            if (item.layerIndex != layerIndex)
-                                            {
-                                                resinTraps[item.layerIndex].Remove(item.contour);
-                                            }
-                                        }
-
-                                        group.Clear();
-                                        resinTrapGroups.Remove(group);
-                                        break;
-                                    }
-                                }
-                            }
-                            /* to keep things tidy while we iterate resin traps, it will be left in the list for now, and removed later */
-                        }
-                        else
-                        {
-                            /* doesn't overlap by enough, remove from air map */
-                            CvInvoke.Subtract(currentAirMapRoi, currentContour, currentAirMapRoi, currentContour);
-
-                            lock (SlicerFile[layerIndex].Mutex)
-                            {
-                                /* put it in a group of resin traps, used when a subsequent layer becomes a suction cup, it can convert any overlapping groups to suction cup */
-                                /* select new LayerIssue(this[layerIndex], LayerIssue.IssueType.ResinTrap, area.Contour, area.BoundingRectangle)) */
-                                var overlappingGroupIndexes = new List<int>();
-                                for (var groupIndex = 0; groupIndex < resinTrapGroups.Count; groupIndex++)
-                                {
-                                    if (resinTrapGroups[groupIndex][^1].layerIndex != layerIndex &&
-                                        resinTrapGroups[groupIndex][^1].layerIndex != layerIndex + 1) continue;
-
-                                    if (EmguContours.ContoursIntersect(resinTrapGroups[groupIndex][^1].contour,
-                                            resinTraps[layerIndex][x]))
-                                    {
-                                        overlappingGroupIndexes.Add(groupIndex);
-                                    }
-                                }
-
-                                if (overlappingGroupIndexes.Count == 0)
-                                {
-                                    // no overlaps, make a single issue
-                                    resinTrapGroups.Add([(resinTraps[layerIndex][x], (uint)layerIndex)]);
-                                }
-                                else if (overlappingGroupIndexes.Count == 1)
-                                {
-                                    resinTrapGroups[overlappingGroupIndexes[0]]
-                                        .Add((resinTraps[layerIndex][x], (uint)layerIndex));
-                                }
-                                else
-                                {
-                                    var combinedGroup = new List<(VectorOfVectorOfPoint contour, uint layerIndex)>();
-                                    foreach (var index in overlappingGroupIndexes)
-                                    {
-                                        combinedGroup.AddRange(resinTrapGroups[index]);
-                                    }
-
-                                    for (var index = overlappingGroupIndexes.Count - 1; index >= 0; index--)
-                                    {
-                                        resinTrapGroups[overlappingGroupIndexes[index]].Clear();
-                                        resinTrapGroups.RemoveAt(overlappingGroupIndexes[index]);
-                                    }
-
-                                    combinedGroup.Add((resinTraps[layerIndex][x], (uint)layerIndex));
-                                    resinTrapGroups.Add(combinedGroup);
-                                }
-                            }
-                        }
-                        //}
+                        if (drains) layerSuctionCups.Add(contour);
+                        else AddTrapToGroup(contour, (uint)layerIndex);
                     });
 
-                    /* anything that converted to a suction trap needs to removed from resinTraps. Loop backwards so indexes don't shift */
-                    if (suctionCups[layerIndex] is not null)
+                    // All undrained contours on this layer must be grouped before any connected group is vented.
+                    var directlyVentedCount = layerSuctionCups.Count;
+                    for (var cupIndex = 0; cupIndex < directlyVentedCount; cupIndex++)
                     {
-                        for (var i = suctionCups[layerIndex].Count - 1; i >= 0; i--)
+                        var cup = layerSuctionCups[cupIndex];
+                        for (var groupIndex = resinTrapGroups.Count - 1; groupIndex >= 0; groupIndex--)
                         {
-                            resinTraps[layerIndex].Remove(suctionCups[layerIndex][i]);
-                            if (resinTraps[layerIndex].Count > 0) continue;
-                            resinTraps[layerIndex] = null!;
-                            break;
+                            var group = resinTrapGroups[groupIndex];
+                            if (!IntersectsHollowGroup(group, (uint)layerIndex, cup,
+                                    static item => item.layerIndex,
+                                    static (item, other) => EmguContours.ContoursIntersect(item.contour, other))) continue;
+
+                            foreach (var item in group)
+                            {
+                                suctionCups[item.layerIndex]!.Add(item.contour);
+                                if (item.layerIndex != layerIndex)
+                                    resinTraps[item.layerIndex]!.Remove(item.contour);
+                            }
+                            resinTrapGroups.RemoveAt(groupIndex);
                         }
                     }
+
+                    foreach (var cup in layerSuctionCups)
+                        layerTraps.Remove(cup);
+                    if (layerTraps.Count == 0) resinTraps[layerIndex] = null;
                 }
 
                 progress++;
@@ -921,6 +767,120 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
             }
 
             if (progress.Token.IsCancellationRequested) return GetResult();
+
+            void ProcessHollows(List<VectorOfVectorOfPoint> contours, Mat airMap, double[]? contourAreas,
+                Action<VectorOfVectorOfPoint, int, bool> collect)
+            {
+                if (contours.Count == 0) return;
+
+                var observations = ArrayPool<(Mat? Mask, Mat? Air, int Overlap)>.Shared.Rent(contours.Count);
+                Array.Clear(observations, 0, contours.Count);
+                try
+                {
+                    // Contour masks can share boundary pixels. Read the same layer air map before any writes.
+                    Parallel.For(0, contours.Count, CoreSettings.ParallelOptions, i =>
+                    {
+                        progress.PauseIfRequested();
+                        if (progress.Token.IsCancellationRequested) return;
+                        if (contourAreas is not null &&
+                            contourAreas[i] < resinTrapConfig.RequiredAreaToProcessCheck) return;
+
+                        var contour = contours[i];
+                        var roi = GetContourGroupRoi(contour, airMap.Size);
+                        if (roi.IsEmpty) return;
+
+                        var mask = observations[i].Mask = EmguCvExtensions.InitMat(roi.Size);
+                        var air = observations[i].Air = new Mat(airMap, roi);
+                        using var airOverlap = new Mat();
+                        CvInvoke.DrawContours(mask, contour, -1, EmguCvExtensions.WhiteColor, -1,
+                            LineType.EightConnected, null, int.MaxValue, new Point(-roi.X, -roi.Y));
+                        CvInvoke.BitwiseAnd(air, mask, airOverlap);
+                        observations[i].Overlap = CvInvoke.CountNonZero(airOverlap);
+                    });
+
+                    if (progress.Token.IsCancellationRequested) return;
+
+                    // When masks share pixels, known air takes priority over an undrained boundary.
+                    for (var i = 0; i < contours.Count; i++)
+                    {
+                        if (observations[i] is not ({ } mask, { } air, var overlap)) continue;
+                        if (!Drains(overlap) && (overlap > 0 || contourAreas is null))
+                            CvInvoke.Subtract(air, mask, air, mask);
+                    }
+
+                    for (var i = 0; i < contours.Count; i++)
+                    {
+                        if (observations[i] is not ({ } mask, { } air, var overlap)) continue;
+                        var drains = Drains(overlap);
+                        if (drains) CvInvoke.BitwiseOr(mask, air, air, mask);
+                        collect(contours[i], overlap, drains);
+                    }
+                }
+                finally
+                {
+                    for (var i = 0; i < contours.Count; i++)
+                    {
+                        observations[i].Air?.Dispose();
+                        observations[i].Mask?.Dispose();
+                    }
+                    ArrayPool<(Mat? Mask, Mat? Air, int Overlap)>.Shared.Return(observations, clearArray: true);
+                }
+
+                bool Drains(int overlap) => overlap >= resinTrapConfig.RequiredBlackPixelsToDrain &&
+                                            (overlap > 0 || contourAreas is null);
+            }
+
+            void AddTrapToGroup(VectorOfVectorOfPoint contour, uint layerIndex)
+            {
+                var overlappingGroupIndexes = new List<int>();
+                for (var groupIndex = 0; groupIndex < resinTrapGroups.Count; groupIndex++)
+                {
+                    if (IntersectsHollowGroup(resinTrapGroups[groupIndex], layerIndex, contour,
+                            static item => item.layerIndex,
+                            static (item, other) => EmguContours.ContoursIntersect(item.contour, other)))
+                        overlappingGroupIndexes.Add(groupIndex);
+                }
+
+                if (overlappingGroupIndexes.Count == 0)
+                {
+                    resinTrapGroups.Add([(contour, layerIndex)]);
+                }
+                else if (overlappingGroupIndexes.Count == 1)
+                {
+                    resinTrapGroups[overlappingGroupIndexes[0]].Add((contour, layerIndex));
+                }
+                else
+                {
+                    var combinedGroup = new List<(VectorOfVectorOfPoint contour, uint layerIndex)>();
+                    foreach (var index in overlappingGroupIndexes)
+                        combinedGroup.AddRange(resinTrapGroups[index]);
+                    for (var i = overlappingGroupIndexes.Count - 1; i >= 0; i--)
+                        resinTrapGroups.RemoveAt(overlappingGroupIndexes[i]);
+
+                    combinedGroup.Add((contour, layerIndex));
+                    combinedGroup.Sort(static (left, right) => right.layerIndex.CompareTo(left.layerIndex));
+                    resinTrapGroups.Add(combinedGroup);
+                }
+            }
+
+            static bool IntersectsHollowGroup<T>(List<T> group, uint layerIndex, VectorOfVectorOfPoint contour,
+                Func<T, uint> getLayerIndex, Func<T, VectorOfVectorOfPoint, bool> intersects)
+            {
+                // Groups are kept in descending layer order. A cavity can have several contours on either layer.
+                for (var i = group.Count - 1; i >= 0; i--)
+                {
+                    var candidate = group[i];
+                    if (getLayerIndex(candidate) > layerIndex + 1) break;
+                    if (intersects(candidate, contour)) return true;
+                }
+                return false;
+            }
+
+            static bool IntersectsReportedHollow(IssueOfContours issue, VectorOfVectorOfPoint contour)
+            {
+                using var previous = new VectorOfVectorOfPoint(issue.Contours);
+                return EmguContours.ContoursIntersect(contour, previous);
+            }
 
             /* translate all contour points by ROI x and y */
             var offsetBy = new Point(SlicerFile.BoundingRectangle.X, SlicerFile.BoundingRectangle.Y);
@@ -977,14 +937,9 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
                             var overlappingGroupIndexes = new List<int>();
                             for (var x = 0; x < resinTrapGroups.Count; x++)
                             {
-                                if (resinTrapGroups[x][^1].LayerIndex != layerIndex &&
-                                    resinTrapGroups[x][^1].LayerIndex != layerIndex + 1) continue;
-
-                                using var vec = new VectorOfVectorOfPoint(resinTrapGroups[x][^1].Contours);
-                                if (EmguContours.ContoursIntersect(trap, vec))
-                                {
+                                if (IntersectsHollowGroup(resinTrapGroups[x], (uint)layerIndex, trap,
+                                        static issue => issue.LayerIndex, IntersectsReportedHollow))
                                     overlappingGroupIndexes.Add(x);
-                                }
                             }
 
                             if (overlappingGroupIndexes.Count == 0)
@@ -1011,6 +966,7 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
                                 }
 
                                 combinedGroup.Add(trapIssue);
+                                combinedGroup.Sort(static (left, right) => right.LayerIndex.CompareTo(left.LayerIndex));
                                 resinTrapGroups.Add(combinedGroup);
                             }
                         }
@@ -1052,13 +1008,9 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
                                 var overlappingGroupIndexes = new List<int>();
                                 for (var x = 0; x < suctionGroups.Count; x++)
                                 {
-                                    if (suctionGroups[x][^1].LayerIndex != layerIndex &&
-                                        suctionGroups[x][^1].LayerIndex != layerIndex + 1) continue;
-                                    using var vec = new VectorOfVectorOfPoint(suctionGroups[x][^1].Contours);
-                                    if (EmguContours.ContoursIntersect(trap, vec))
-                                    {
+                                    if (IntersectsHollowGroup(suctionGroups[x], (uint)layerIndex, trap,
+                                            static issue => issue.LayerIndex, IntersectsReportedHollow))
                                         overlappingGroupIndexes.Add(x);
-                                    }
                                 }
 
                                 if (overlappingGroupIndexes.Count == 0)
@@ -1083,6 +1035,7 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
                                     }
 
                                     combinedGroup.Add(trapIssue);
+                                    combinedGroup.Sort(static (left, right) => right.LayerIndex.CompareTo(left.LayerIndex));
                                     suctionGroups.Add(combinedGroup);
                                 }
                             }
