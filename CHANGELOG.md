@@ -1,6 +1,6 @@
 # Changelog
 
-## /01/2027 - v7.2.6
+## 02/01/2027 - v7.2.6
 
 - **Issue detection**
   - (Fix) Shallow gaps in rafts, closed by the build plate, were reported as suction cups. Suction cups on the build plate up to 1 mm tall are now ignored, change or disable (0) the limit in the suction cup settings (#1184)
