@@ -3,8 +3,7 @@
 ## /01/2027 - v7.2.6
 
 - **Issue detection**
-  - (Fix) Shallow gaps in rafts, closed by the build plate, were reported as suction cups. Suction cups on the build
-    plate up to 1 mm tall are now ignored, change or disable (0) the limit in the suction cup settings (#1184)
+  - (Fix) Shallow gaps in rafts, closed by the build plate, were reported as suction cups. Suction cups on the build plate up to 1 mm tall are now ignored, change or disable (0) the limit in the suction cup settings (#1184)
   - (Fix) Repeated scans of the same file now report the same resin traps, and connected branches of resin traps and suction cups are grouped together.
   - (Fix) Measure touching pixels from the image edges and count each pixel once when margins overlap
   - (Fix) Report every layer above the printer's height limit, even when the last layer is within the limit
