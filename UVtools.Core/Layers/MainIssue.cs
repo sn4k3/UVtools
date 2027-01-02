@@ -134,11 +134,13 @@ public class MainIssue : IReadOnlyList<Issue>
     public MainIssue(IssueType type, IEnumerable<Issue> issues) : this(type)
     {
         Childs = issues.AsValueEnumerable().OrderBy(issue => issue.LayerIndex).ToArray();
+        var singleLayer = Childs.Length > 0 && Childs[0].LayerIndex == Childs[^1].LayerIndex;
         foreach (var issue in Childs)
         {
             issue.Parent = this;
-            var layerHeightInPixels = issue.Layer.SlicerFile.MillimetersToPixelsF(issue.Layer.LayerHeight, 20);
-            Area += issue.Area * layerHeightInPixels;
+            Area += singleLayer
+                ? issue.Area
+                : issue.Area * issue.Layer.SlicerFile.MillimetersToPixelsF(issue.Layer.LayerHeight, 20);
             PixelCount += issue.PixelsCount;
             if (issue.BoundingRectangle.IsEmpty) continue;
             if (BoundingRectangle.IsEmpty)
@@ -149,9 +151,6 @@ public class MainIssue : IReadOnlyList<Issue>
 
             BoundingRectangle = Rectangle.Union(BoundingRectangle, issue.BoundingRectangle);
         }
-
-        // A single layer has an area, not a volume
-        if (Childs.Length == 1) Area = Childs[0].Area;
 
         Area = Math.Round(Area, 3);
     }

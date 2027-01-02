@@ -1,4 +1,4 @@
-﻿using CommunityToolkit.HighPerformance;
+using CommunityToolkit.HighPerformance;
 using Emgu.CV;
 using Emgu.CV.CvEnum;
 using Emgu.CV.Util;
@@ -139,7 +139,7 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
 
     public List<MainIssue> DetectIssues(IssuesDetectionConfiguration? config = null, OperationProgress? progress = null)
     {
-        if (SlicerFile.DecodeType == FileFormat.FileDecodeType.Partial) return [];
+        if (SlicerFile.DecodeType == FileFormat.FileDecodeType.Partial || !SlicerFile.HaveLayers) return [];
 
         config ??= new IssuesDetectionConfiguration();
         var (
@@ -151,7 +151,10 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
             emptyLayerConfig
             ) = config;
 
+        var disposeProgress = progress is null;
         progress ??= new OperationProgress();
+        using var ownedProgress = disposeProgress ? progress : null;
+        if (!ContinueDetection(progress)) return [];
 
         var result = new ConcurrentBag<MainIssue>();
         //var layerHollowAreas = new ConcurrentDictionary<uint, List<LayerHollowArea>>();
@@ -225,15 +228,15 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
 
         if (printHeightConfig.Enabled && SlicerFile.MachineZ > 0)
         {
-            float printHeightWithOffset = Layer.RoundHeight(SlicerFile.MachineZ + printHeightConfig.Offset);
-            if (SlicerFile.PrintHeight > printHeightWithOffset)
+            var limit = Layer.RoundHeight(SlicerFile.MachineZ + printHeightConfig.Offset);
+            var issues = new List<Issue>();
+            foreach (var layer in SlicerFile)
             {
-                var issues = (from layer in SlicerFile
-                    where layer.PositionZ > printHeightWithOffset
-                    select new Issue(layer)).ToList();
-
-                if (issues.Count > 0) AddIssue(new MainIssue(MainIssue.IssueType.PrintHeight, issues));
+                if (progress.Token.IsCancellationRequested) return GetResult();
+                if (layer.PositionZ > limit) issues.Add(new Issue(layer));
             }
+
+            if (issues.Count > 0) AddIssue(new MainIssue(MainIssue.IssueType.PrintHeight, issues));
         }
 
         if (emptyLayerConfig.Enabled)
@@ -258,6 +261,7 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
 
             for (var layerIndex = 0; layerIndex < SlicerFile.Count; layerIndex++)
             {
+                if (progress.Token.IsCancellationRequested) return GetResult();
                 var layer = SlicerFile[layerIndex];
                 if (!layer.IsEmpty) continue;
 
@@ -284,7 +288,8 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
             }
         }
 
-        if (islandConfig.Enabled || overhangConfig.Enabled || resinTrapConfig.Enabled || touchBoundConfig.Enabled)
+        var checkHollows = resinTrapConfig.Enabled && resinTrapConfig.StartLayerIndex < SlicerFile.LayerCount;
+        if (islandConfig.Enabled || overhangConfig.Enabled || checkHollows || touchBoundConfig.Enabled)
         {
             progress.Reset(OperationProgress.StatusIslands, SlicerFile.LayerCount);
 
@@ -312,11 +317,7 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
 
             Parallel.For(0, SlicerFile.LayerCount, CoreSettings.ParallelOptions, layerIndexInt =>
             {
-                progress.PauseIfRequested();
-                if (progress.Token.IsCancellationRequested)
-                {
-                    return;
-                }
+                if (!ContinueDetection(progress)) return;
 
                 uint layerIndex = (uint)layerIndexInt;
                 var layer = SlicerFile[layerIndex];
@@ -333,7 +334,7 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
                                      (overhangWhiteList is null || overhangWhiteList.Contains(layerIndex));
                 var checkIslands = canHaveIslandsOrOverhangs && islandConfig.Enabled &&
                                    (islandWhiteList is null || islandWhiteList.Contains(layerIndex));
-                var checkResinTraps = resinTrapConfig.Enabled && layerIndex >= resinTrapConfig.StartLayerIndex;
+                var checkResinTraps = checkHollows && layerIndex >= resinTrapConfig.StartLayerIndex;
 
                 // Spare a decoding cycle
                 if (!touchBoundConfig.Enabled && !checkResinTraps && !checkOverhangs && !checkIslands)
@@ -400,18 +401,25 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
                                     var contoursInGroups =
                                         EmguContours.GetPositiveContoursInGroups(contours, hierarchy);
 
-                                    foreach (var contourGroup in contoursInGroups)
+                                    try
                                     {
-                                        if (contourGroup[0].Size < 3) continue; // Single contour, single line, ignore
-                                        var area = EmguContours.GetContourArea(contourGroup);
-                                        if (area >= overhangConfig.RequiredPixelsToConsider)
+                                        foreach (var contourGroup in contoursInGroups)
                                         {
+                                            if (contourGroup[0].Size < 3) continue; // Single contour, single line, ignore
+                                            var area = GetNestedContourArea(contourGroup);
+                                            if (area < overhangConfig.RequiredPixelsToConsider) continue;
+
                                             var rect = CvInvoke.BoundingRectangle(contourGroup[0]);
                                             var overhangIssue = new MainIssue(MainIssue.IssueType.Overhang,
                                                 new IssueOfContours(layer, contourGroup.ToArrayOfArray(), rect, area));
                                             overhangs.Add(overhangIssue);
                                             AddIssue(overhangIssue);
                                         }
+                                    }
+                                    finally
+                                    {
+                                        foreach (var contourGroup in contoursInGroups)
+                                            contourGroup.Dispose();
                                     }
                                 }
                             }
@@ -552,7 +560,8 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
                                 }
 
                                 labeler.TrimExcess();
-                            }                        }
+                            }
+                        }
                         finally
                         {
                             overhangMask?.Dispose();
@@ -582,8 +591,10 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
                             using var contours = (thresholdedModel ?? modelView).FindContours(out var hierarchy,
                                 RetrType.Tree);
                             externalContours[layerIndex] = EmguContours.GetExternalContours(contours, hierarchy);
-                            hollows[layerIndex] = EmguContours.GetNegativeContoursInGroups(contours, hierarchy);
-                            resinTrapsContoursArea[layerIndex] = EmguContours.GetContoursArea(hollows[layerIndex]);
+                            var groups = hollows[layerIndex] = EmguContours.GetNegativeContoursInGroups(contours, hierarchy);
+                            var areas = resinTrapsContoursArea[layerIndex] = new double[groups.Count];
+                            for (var i = 0; i < groups.Count; i++)
+                                areas[i] = GetNestedContourArea(groups[i]);
                         }
                         finally
                         {
@@ -606,14 +617,16 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
 
         if (progress.Token.IsCancellationRequested) return GetResult();
 
-        if (resinTrapConfig.Enabled)
+        if (checkHollows)
         {
+            var modelBoundingRectangle = SlicerFile.BoundingRectangle;
+            if (modelBoundingRectangle.Width <= 0 || modelBoundingRectangle.Height <= 0) return GetResult();
+
             //progress.Reset("Detecting Air Boundaries (Resin traps)", LayerCount);
             //if (progress.Token.IsCancellationRequested) return result.OrderBy(issue => issue.Type).ThenBy(issue => issue.LayerIndex).ThenBy(issue => issue.Area).ToList();
             progress.Reset("Detection pass 1 of 2 (Resin traps)", SlicerFile.LayerCount,
                 resinTrapConfig.StartLayerIndex);
 
-            var modelBoundingRectangle = SlicerFile.BoundingRectangle;
             var lookahead = Math.Clamp(Environment.ProcessorCount, 4, 16);
 
             Mat DecodeModelLayer(int layerIndex)
@@ -634,11 +647,11 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
             /* define all mats up front, reducing allocations */
 
             using var layerAirMap = new Mat();
-            Mat? currentAirMap = null;
+            using var currentAirMap = new Mat();
             /* the first pass does bottom to top, and tracks anything it thinks is a resin trap */
             for (var layerIndex = resinTrapConfig.StartLayerIndex; layerIndex < SlicerFile.LayerCount; layerIndex++)
             {
-                if (progress.Token.IsCancellationRequested) return GetResult();
+                if (!ContinueDetection(progress)) return GetResult();
 
                 using var curLayer = prefetcherPass1.Next();
 
@@ -651,13 +664,13 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
 
                 if (layerIndex == resinTrapConfig.StartLayerIndex)
                 {
-                    currentAirMap = layerAirMap.Clone();
+                    layerAirMap.CopyTo(currentAirMap);
                 }
 
                 //currentAirMap.Save($"D:\\dump\\{layerIndex}_c.png");
 
                 /* remove solid areas of current layer from the air map, then add in areas of air in current layer to it */
-                SubtractAndOr(currentAirMap!, curLayer, layerAirMap);
+                SubtractAndOr(currentAirMap, curLayer, layerAirMap);
 
                 //currentAirMap.Save($"D:\\dump\\{layerIndex}_e.png");
 
@@ -665,7 +678,7 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
                 {
                     var layerTraps = resinTraps[layerIndex] = [];
                     var layerAirContours = airContours[layerIndex] = [];
-                    ProcessHollows(layerHollows, currentAirMap!, resinTrapsContoursArea[layerIndex],
+                    ProcessHollows(layerHollows, currentAirMap, resinTrapsContoursArea[layerIndex],
                         (contour, overlap, drains) =>
                         {
                             if (overlap == 0) layerTraps.Add(contour);
@@ -680,12 +693,6 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
             progress.Reset("Detection pass 2 of 2 (Resin traps)", SlicerFile.LayerCount,
                 resinTrapConfig.StartLayerIndex);
             /* starting over again but this time from the top to the bottom */
-            if (currentAirMap is not null)
-            {
-                currentAirMap.Dispose();
-                currentAirMap = null;
-            }
-
             var resinTrapGroups = new List<List<(VectorOfVectorOfPoint contour, uint layerIndex)>>();
 
             using var prefetcherPass2 = new LayerMatPrefetcher((int)SlicerFile.LastLayerIndex,
@@ -693,7 +700,7 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
 
             for (int layerIndex = resinTraps.Length - 1; layerIndex >= resinTrapConfig.StartLayerIndex; layerIndex--)
             {
-                if (progress.Token.IsCancellationRequested) return GetResult();
+                if (!ContinueDetection(progress)) return GetResult();
 
                 using var curLayer = prefetcherPass2.Next();
 
@@ -701,7 +708,6 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
                 {
                     /* this is subtly different that for the first pass, we don't use GenerateAirMap for the initial airmap */
                     /* instead we use a bitwise not, this way anything that is open/hollow on the top layer is treated as air */
-                    currentAirMap = new Mat();
                     CvInvoke.BitwiseNot(curLayer, currentAirMap);
                 }
 
@@ -713,18 +719,18 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
                 {
                     foreach (var contour in knownAir)
                     {
-                        progress.PauseIfRequested();
+                        if (!ContinueDetection(progress)) return GetResult();
                         CvInvoke.DrawContours(layerAirMap, contour, -1, EmguCvExtensions.WhiteColor, -1);
                     }
                 }
 
                 /* remove solid areas of current layer from the air map, then add in areas of air in current layer to it */
-                SubtractAndOr(currentAirMap!, curLayer, layerAirMap);
+                SubtractAndOr(currentAirMap, curLayer, layerAirMap);
 
                 if (resinTraps[layerIndex] is { } layerTraps)
                 {
                     var layerSuctionCups = suctionCups[layerIndex] = [];
-                    ProcessHollows(layerTraps, currentAirMap!, null, (contour, _, drains) =>
+                    ProcessHollows(layerTraps, currentAirMap, null, (contour, _, drains) =>
                     {
                         if (drains) layerSuctionCups.Add(contour);
                         else AddTrapToGroup(contour, (uint)layerIndex);
@@ -760,12 +766,6 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
                 progress++;
             }
 
-            if (currentAirMap is not null)
-            {
-                currentAirMap.Dispose();
-                currentAirMap = null;
-            }
-
             if (progress.Token.IsCancellationRequested) return GetResult();
 
             void ProcessHollows(List<VectorOfVectorOfPoint> contours, Mat airMap, double[]? contourAreas,
@@ -780,8 +780,7 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
                     // Contour masks can share boundary pixels. Read the same layer air map before any writes.
                     Parallel.For(0, contours.Count, CoreSettings.ParallelOptions, i =>
                     {
-                        progress.PauseIfRequested();
-                        if (progress.Token.IsCancellationRequested) return;
+                        if (!ContinueDetection(progress)) return;
                         if (contourAreas is not null &&
                             contourAreas[i] < resinTrapConfig.RequiredAreaToProcessCheck) return;
 
@@ -886,9 +885,9 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
             var offsetBy = new Point(SlicerFile.BoundingRectangle.X, SlicerFile.BoundingRectangle.Y);
             foreach (var listOfLayers in new[] { resinTraps, suctionCups })
             {
-                Parallel.ForEach(listOfLayers.Where(list => list is not null), contoursGroups =>
+                Parallel.ForEach(listOfLayers.OfType<List<VectorOfVectorOfPoint>>(), contoursGroups =>
                 {
-                    progress.PauseIfRequested();
+                    if (!ContinueDetection(progress)) return;
                     for (var groupIndex = 0; groupIndex < contoursGroups.Count; groupIndex++)
                     {
                         var contours = contoursGroups[groupIndex];
@@ -921,15 +920,13 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
 
                     for (var layerIndex = resinTraps.Length - 1; layerIndex >= 0; layerIndex--)
                     {
-                        if (resinTraps[layerIndex] is null) continue;
+                        if (resinTraps[layerIndex] is not { } layerTraps) continue;
 
-                        /* select new LayerIssue(this[layerIndex], LayerIssue.IssueType.ResinTrap, area.Contour, area.BoundingRectangle)) */
-                        foreach (var trap in resinTraps[layerIndex])
+                        foreach (var trap in layerTraps)
                         {
-                            progress.PauseIfRequested();
-                            if (progress.Token.IsCancellationRequested) return;
+                            if (!ContinueDetection(progress)) return;
 
-                            var area = EmguContours.GetContourArea(trap);
+                            var area = GetNestedContourArea(trap);
                             var rect = CvInvoke.BoundingRectangle(trap[0]);
                             var trapIssue = new IssueOfContours(SlicerFile[layerIndex], trap.ToArrayOfArray(), rect,
                                 area);
@@ -991,14 +988,13 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
 
                         for (var layerIndex = suctionCups.Length - 1; layerIndex >= 0; layerIndex--)
                         {
-                            if (suctionCups[layerIndex] is null) continue;
+                            if (suctionCups[layerIndex] is not { } layerCups) continue;
 
-                            foreach (var trap in suctionCups[layerIndex])
+                            foreach (var trap in layerCups)
                             {
-                                progress.PauseIfRequested();
-                                if (progress.Token.IsCancellationRequested) return;
+                                if (!ContinueDetection(progress)) return;
 
-                                var area = EmguContours.GetContourArea(trap);
+                                var area = GetNestedContourArea(trap);
                                 if (area < minimumSuctionArea) continue;
                                 var rect = CvInvoke.BoundingRectangle(trap[0]);
 
@@ -1059,6 +1055,28 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
         return GetResult();
     }
 
+    private static bool ContinueDetection(OperationProgress progress)
+    {
+        var token = progress.Token;
+        if (!token.IsCancellationRequested && !progress.ManualReset.WaitOne(0))
+            WaitHandle.WaitAny([progress.ManualReset, token.WaitHandle]);
+
+        MemoryGovernor.Throttle(token);
+        return !token.IsCancellationRequested;
+    }
+
+    private static double GetNestedContourArea(VectorOfVectorOfPoint contours)
+    {
+        // Tree contours alternate winding between solid and empty at each depth.
+        var rootArea = CvInvoke.ContourArea(contours[0], true);
+        var area = rootArea;
+        var count = contours.Size;
+        for (var i = 1; i < count; i++)
+            area += CvInvoke.ContourArea(contours[i], true);
+
+        return rootArea < 0 ? -area : area;
+    }
+
     /// <summary>
     /// Detects the pixels of a layer that touch the bounds of the image.
     /// </summary>
@@ -1069,10 +1087,14 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
         var width = (int)layer.ResolutionX;
         var height = (int)layer.ResolutionY;
 
-        bool touchTop = bounds.Top <= config.MarginTop;
-        bool touchBottom = bounds.Bottom >= height - config.MarginBottom;
-        bool touchLeft = bounds.Left <= config.MarginLeft;
-        bool touchRight = bounds.Right >= width - config.MarginRight;
+        var topEnd = Math.Clamp(config.MarginTop, bounds.Top, bounds.Bottom);
+        var bottomStart = Math.Clamp(height - config.MarginBottom, topEnd, bounds.Bottom);
+        var leftEnd = Math.Clamp(config.MarginLeft, bounds.Left, bounds.Right);
+        var rightStart = Math.Clamp(width - config.MarginRight, leftEnd, bounds.Right);
+        var touchTop = topEnd > bounds.Top;
+        var touchBottom = bottomStart < bounds.Bottom;
+        var touchLeft = leftEnd > bounds.Left;
+        var touchRight = rightStart < bounds.Right;
 
         // The layer pixels are only needed when the layer is actually close to a border
         if (!touchTop && !touchBottom && !touchLeft && !touchRight) return;
@@ -1092,7 +1114,7 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
             {
                 if (touchTop)
                 {
-                    for (int y = bounds.Y; y < config.MarginTop; y++) // Top
+                    for (int y = bounds.Y; y < topEnd; y++) // Top
                     {
                         if (sourceSpan.DangerousGetReferenceAt(y, x) >= config.MinimumPixelBrightness)
                         {
@@ -1107,7 +1129,7 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
 
                 if (touchBottom)
                 {
-                    for (int y = height - config.MarginBottom; y < bounds.Bottom; y++) // Bottom
+                    for (int y = bottomStart; y < bounds.Bottom; y++) // Bottom
                     {
                         if (sourceSpan.DangerousGetReferenceAt(y, x) >= config.MinimumPixelBrightness)
                         {
@@ -1125,14 +1147,11 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
         if (touchLeft || touchRight)
         {
             // Rows already covered by the top and bottom checks are skipped to not count them twice
-            var sideStart = touchTop ? Math.Max(bounds.Y, config.MarginTop) : bounds.Y;
-            var sideEnd = touchBottom ? Math.Min(bounds.Bottom, height - config.MarginBottom) : bounds.Bottom;
-
-            for (int y = sideStart; y < sideEnd; y++) // Check Left and Right bounds
+            for (int y = topEnd; y < bottomStart; y++) // Check Left and Right bounds
             {
                 if (touchLeft)
                 {
-                    for (int x = bounds.X; x < config.MarginLeft; x++) // Left
+                    for (int x = bounds.X; x < leftEnd; x++) // Left
                     {
                         if (sourceSpan.DangerousGetReferenceAt(y, x) >= config.MinimumPixelBrightness)
                         {
@@ -1147,7 +1166,7 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
 
                 if (touchRight)
                 {
-                    for (int x = bounds.Right - config.MarginRight; x < bounds.Right; x++) // Right
+                    for (int x = rightStart; x < bounds.Right; x++) // Right
                     {
                         if (sourceSpan.DangerousGetReferenceAt(y, x) >= config.MinimumPixelBrightness)
                         {
@@ -1233,8 +1252,7 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
 
         for (var layerIndex = firstLayerIndex; layerIndex < SlicerFile.LayerCount; layerIndex++)
         {
-            progress.PauseIfRequested();
-            if (progress.Token.IsCancellationRequested) return [];
+            if (!ContinueDetection(progress)) return [];
             progress++;
 
             seedsByLayer.TryGetValue(layerIndex, out var seeds);
