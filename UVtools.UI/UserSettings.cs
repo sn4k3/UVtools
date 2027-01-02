@@ -1028,6 +1028,9 @@ public partial class UserSettings : ObservableObject
         public partial decimal SuctionCupRequiredHeightToConsider { get; set; } = 0.5m;
 
         [ObservableProperty]
+        public partial decimal SuctionCupMaximumHeightToIgnoreOnPlate { get; set; } = 1m;
+
+        [ObservableProperty]
         public partial byte TouchingBoundMinimumPixelBrightness { get; set; } = 127;
 
         public byte TouchingBoundMarginLeft

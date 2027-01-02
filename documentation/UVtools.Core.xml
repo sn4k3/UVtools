@@ -7015,6 +7015,14 @@
             Required minimum height (in mm) to be considered a suction cup
             </summary>
         </member>
+        <member name="P:UVtools.Core.Layers.ResinTrapDetectionConfiguration.MaximumHeightToIgnoreSuctionCupOnPlate">
+            <summary>
+            Gets or sets the maximum height (in mm) of a suction cup that reaches the first layer, on the build plate, to be
+            ignored. The gaps of a raft are closed by the plate and show as shallow suction cups.
+            Unlike <see cref="P:UVtools.Core.Layers.ResinTrapDetectionConfiguration.RequiredHeightToConsiderSuctionCup"/>, it doesn't affect suction cups away from the plate.
+            Set to 0 to disable and report them.
+            </summary>
+        </member>
         <member name="P:UVtools.Core.Layers.TouchingBoundDetectionConfiguration.MinimumPixelBrightness">
             <summary>
             Gets the minimum pixel brightness to be a touching bound

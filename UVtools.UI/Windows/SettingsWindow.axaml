@@ -2605,6 +2605,22 @@
                         ToolTip.Tip="Objects with a smaller height than this value will not be reported during suction cup detection."
                       />
                     </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                      <NumericUpDown
+                        Width="150"
+                        suki:NumericUpDownExtensions.Unit="mm"
+                        FormatString="F2"
+                        Increment="0.05"
+                        Maximum="4294967295"
+                        Minimum="0"
+                        Value="{Binding Settings.Issues.SuctionCupMaximumHeightToIgnoreOnPlate}"
+                      />
+                      <TextBlock
+                        VerticalAlignment="Center"
+                        Text="Ignore suction cups on the build plate up to this height (0 = off)"
+                        ToolTip.Tip="The build plate closes the gaps of a raft, which then show as shallow suction cups.&#x0a;A suction cup that reaches the first layer is not reported if its height is equal to or below this value.&#x0a;The minimum height above applies to every suction cup, this limit only to the ones on the build plate.&#x0a;A real shallow hollow printed directly on the plate is hidden too. Set to 0 to report them all."
+                      />
+                    </StackPanel>
                   </StackPanel>
                 </suki:GroupBox>
               </suki:GlassCard>

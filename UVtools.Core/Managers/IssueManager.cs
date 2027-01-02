@@ -1048,6 +1048,11 @@ public sealed class IssueManager : RangeObservableCollection<MainIssue>
                         foreach (var group in suctionGroups)
                         {
                             var mainIssue = new MainIssue(MainIssue.IssueType.SuctionCup, group);
+                            /* Shallow pockets closed by the build plate are raft gaps rather than suction cups */
+                            if (mainIssue.StartLayerIndex == 0 &&
+                                (decimal)mainIssue.TotalHeight <= resinTrapConfig.MaximumHeightToIgnoreSuctionCupOnPlate)
+                                continue;
+
                             if ((decimal)mainIssue.TotalHeight >= resinTrapConfig.RequiredHeightToConsiderSuctionCup)
                             {
                                 AddIssue(mainIssue);

@@ -1032,7 +1032,8 @@ public partial class MainWindow
             MaximumPixelBrightnessToDrain = Settings.Issues.ResinTrapMaximumPixelBrightnessToDrain,
             DetectSuctionCups = Settings.Issues.ComputeSuctionCups,
             RequiredAreaToConsiderSuctionCup = Settings.Issues.SuctionCupRequiredAreaToConsider,
-            RequiredHeightToConsiderSuctionCup = Settings.Issues.SuctionCupRequiredHeightToConsider
+            RequiredHeightToConsiderSuctionCup = Settings.Issues.SuctionCupRequiredHeightToConsider,
+            MaximumHeightToIgnoreSuctionCupOnPlate = Settings.Issues.SuctionCupMaximumHeightToIgnoreOnPlate
         };
     }
 

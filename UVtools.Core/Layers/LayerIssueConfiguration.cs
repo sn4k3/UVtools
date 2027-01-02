@@ -265,6 +265,14 @@ public sealed class ResinTrapDetectionConfiguration : DetectionConfiguration
     /// </summary>
     public decimal RequiredHeightToConsiderSuctionCup { get; set; } = 0.5m;
 
+    /// <summary>
+    /// Gets or sets the maximum height (in mm) of a suction cup that reaches the first layer, on the build plate, to be
+    /// ignored. The gaps of a raft are closed by the plate and show as shallow suction cups.
+    /// Unlike <see cref="RequiredHeightToConsiderSuctionCup"/>, it doesn't affect suction cups away from the plate.
+    /// Set to 0 to disable and report them.
+    /// </summary>
+    public decimal MaximumHeightToIgnoreSuctionCupOnPlate { get; set; } = 1m;
+
 
     public ResinTrapDetectionConfiguration()
     { }
