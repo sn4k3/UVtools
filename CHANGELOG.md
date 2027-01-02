@@ -9,8 +9,7 @@
   - (Fix) Cancel paused scans promptly and release native image buffers when detection ends
   - (Improvement) Group resin traps and suction cups faster, with fewer allocations on prints with many cavities
 - (Fix) Fix swapped display size of the Prusa SL1S SPEED preset by @Nezhinskiy (#1185)
-- (Fix) Issue detection: Repeated scans of the same file now report the same resin traps, and connected branches of
-  resin traps and suction cups are grouped together.
+- (Fix) Issue detection: Repeated scans of the same file now report the same resin traps, and connected branches of resin traps and suction cups are grouped together.
 
 ## 30/12/2026 - v7.2.5
 
