@@ -2,6 +2,7 @@
 
 ## /01/2027 - v7.2.6
 
+- (Fix) Fix swapped display size of the Prusa SL1S SPEED preset by @Nezhinskiy (#1185)
 - (Fix) Issue detection: Repeated scans of the same file now report the same resin traps, and connected branches of
   resin traps and suction cups are grouped together.
 
